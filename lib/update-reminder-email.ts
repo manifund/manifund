@@ -34,17 +34,21 @@ function thumbnail(url: string) {
 function face(p: AudiencePerson) {
   const name = escapeHtml(p.full_name || p.username)
   const inner = p.avatar_url
-    ? `<img src="${escapeHtml(thumbnail(p.avatar_url))}" width="28" height="28" alt="${name}" style="display: block; width: 28px; height: 28px; border-radius: 50%; border: 0; object-fit: cover;" />`
+    ? `<img src="${escapeHtml(thumbnail(p.avatar_url))}" width="28" height="28" alt="${name}" style="display: block; width: 28px; min-width: 28px; max-width: 28px; height: 28px; border-radius: 50%; border: 0; object-fit: cover;" />`
     : `<div style="width: 28px; height: 28px; border-radius: 50%; background: #e5e7eb; color: #4b5563; font-size: 13px; line-height: 28px; text-align: center;">${escapeHtml(firstName(p).slice(0, 1).toUpperCase())}</div>`
-  return `<td style="padding: 0 4px 0 0;"><a href="${escapeHtml(`${SITE}/${p.username}`)}" target="_blank" title="${name}" style="text-decoration: none; display: block;">${inner}</a></td>`
+  // A fixed-width cell: the template's img { max-width: 100% } would otherwise let the sentence
+  // beside the faces squeeze the cell, narrowing each photo into an oval.
+  return `<td width="32" style="width: 32px; min-width: 32px; padding: 0; vertical-align: middle;"><a href="${escapeHtml(`${SITE}/${p.username}`)}" target="_blank" title="${name}" style="text-decoration: none; display: block;">${inner}</a></td>`
 }
 
+// The faces on a line of their own, the sentence under them: nothing beside the faces competes
+// for width, on narrow phone screens too.
 function readerRow(people: AudiencePerson[], html: string) {
   return (
-    `<table cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 0 0 10px;"><tr>` +
+    `<table cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 0 0 4px;"><tr>` +
     people.map(face).join('') +
-    `<td style="padding: 0 0 0 6px; font-size: 14px; line-height: 1.4em; color: #374151;">${html}</td>` +
-    `</tr></table>`
+    `</tr></table>` +
+    `<div style="font-size: 14px; line-height: 1.4em; color: #374151; margin: 0 0 12px;">${html}</div>`
   )
 }
 
