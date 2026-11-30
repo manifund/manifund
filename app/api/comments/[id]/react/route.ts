@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (typeof body?.reaction !== 'string') {
     return NextResponse.json({ error: 'reaction is required' }, { status: 400 })
   }
-  const result = await react(me.profile, id, body.reaction)
+  const result = await react(me.profile, id, body.reaction, me.admin)
   if (!result.ok) return NextResponse.json({ error: result.message }, { status: result.status })
   return NextResponse.json({ reacted: result.reacted, tipped: result.tipped })
 }

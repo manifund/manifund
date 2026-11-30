@@ -11,6 +11,7 @@ import { notify, templateEmail } from '@/lib/notifications/notify'
 import { sendDiscordAlert } from '@/utils/discord'
 import { CENTS_PER_DOLLAR } from '@/utils/constants'
 import { getBidsByUser } from '@/db/bid'
+import { hasOverdueReport, REPORT_OVERDUE_MESSAGE } from '@/lib/update-accountability'
 
 export const config = {
   runtime: 'edge',
@@ -57,6 +58,10 @@ export default async function handler(req: NextRequest) {
       },
       { status: 400 }
     )
+  }
+  // P30: no withdrawals while one of their projects has an overdue progress report.
+  if (await hasOverdueReport(user.id)) {
+    return NextResponse.json({ error: REPORT_OVERDUE_MESSAGE }, { status: 403 })
   }
   const profile = await getProfileById(supabase, user.id)
   if (!profile?.stripe_connect_id) {

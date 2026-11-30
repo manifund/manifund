@@ -20,10 +20,14 @@ type VerdictProps = {
   projectId: string
   adminComment: JSONContent | null
   publicBenefit: string
+  // Set on approval: the recipient is a 501(c)(3) (or fiscally sponsored by one), so its progress
+  // updates are optional (P28).
+  updatesOptional?: boolean
 }
 
 export async function POST(req: Request) {
-  const { approved, projectId, adminComment, publicBenefit } = (await req.json()) as VerdictProps
+  const { approved, projectId, adminComment, publicBenefit, updatesOptional } =
+    (await req.json()) as VerdictProps
   const supabase = await createServerSupabaseClient()
   const {
     data: { user },
@@ -57,6 +61,14 @@ export async function POST(req: Request) {
       { error: `Failed to execute grant verdict: ${error.message}` },
       { status: 500 }
     )
+  }
+
+  if (approved) {
+    await createAdminClient()
+      .from('projects')
+      .update({ updates_optional: !!updatesOptional })
+      .eq('id', projectId)
+      .throwOnError()
   }
 
   // The verdict is saved by now. A note that can't be posted is logged and reported to the admin

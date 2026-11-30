@@ -5,6 +5,7 @@ import { getBidsByUser } from '@/db/bid'
 import { calculateCashBalance } from '@/utils/math'
 import { getKnownPaymentMethod, getOpenWithdrawalRequest } from '@/db/withdrawal-request'
 import AuthModal from '@/components/auth/AuthModal'
+import { ReportOverdueNotice } from '@/components/report-overdue-notice'
 import { WithdrawRequestForm } from './withdraw-request-form'
 
 export const dynamic = 'force-dynamic'
@@ -23,6 +24,8 @@ export default async function WithdrawRequestPage() {
   if (!profile) {
     return null
   }
+  const overdueNotice = await ReportOverdueNotice({ userId: user.id, action: 'withdraw funds' })
+  if (overdueNotice) return overdueNotice
   const withdrawBalance = calculateCashBalance(txns, bids, user.id, profile.accreditation_status)
   const openRequest = await getOpenWithdrawalRequest(supabase, user.id)
   const knownPaymentMethod = profile.mercury_recipient_id

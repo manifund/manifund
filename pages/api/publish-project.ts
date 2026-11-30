@@ -10,6 +10,7 @@ import { getProposalValuation, getMinIncludingAmm } from '@/utils/math'
 import { programStartsActive, seedAmm } from '@/utils/activate-project'
 import { insertBid } from '@/db/bid'
 import { triggerProjectScoring } from '@/app/utils/trigger-scoring'
+import { hasOverdueReport, REPORT_OVERDUE_MESSAGE } from '@/lib/update-accountability'
 
 export const config = {
   runtime: 'edge',
@@ -24,6 +25,10 @@ export default async function handler(req: NextRequest) {
   const { supabase, user } = await getUserAndClient(req)
   if (!user) return NextResponse.error()
   if (await isHeld(user.id)) return NextResponse.json({ error: HELD_MESSAGE }, { status: 403 })
+  // P30: no new projects while one of theirs has an overdue progress report.
+  if (await hasOverdueReport(user.id)) {
+    return NextResponse.json({ error: REPORT_OVERDUE_MESSAGE }, { status: 403 })
+  }
   const existingProject = await getProjectById(supabase, projectId)
   if (existingProject.creator !== user.id) {
     return NextResponse.json({ error: 'Not your project' }, { status: 403 })

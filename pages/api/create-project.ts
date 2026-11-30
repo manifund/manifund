@@ -15,6 +15,7 @@ import { programStartsActive, seedAmm } from '@/utils/activate-project'
 import { upvoteOwnProject, giveCreatorShares } from '@/utils/upsert-project'
 import { triggerProjectScoring } from '@/app/utils/trigger-scoring'
 import { DISABLE_NEW_SIGNUPS_AND_PROJECTS, SIGNUP_DISABLED_MESSAGE } from '@/utils/constants'
+import { hasOverdueReport, REPORT_OVERDUE_MESSAGE } from '@/lib/update-accountability'
 
 export const config = {
   runtime: 'edge',
@@ -43,6 +44,10 @@ export default async function handler(req: NextRequest) {
   const { supabase, user } = await getUserAndClient(req)
   if (!user) return NextResponse.error()
   if (await isHeld(user.id)) return NextResponse.json({ error: HELD_MESSAGE }, { status: 403 })
+  // P30: no new projects while one of theirs has an overdue progress report.
+  if (await hasOverdueReport(user.id)) {
+    return NextResponse.json({ error: REPORT_OVERDUE_MESSAGE }, { status: 403 })
+  }
   const selectedPrize = requestedPrize ? await getOpenPrize(supabase, requestedPrize.slug) : null
   if (requestedPrize && !selectedPrize) {
     return NextResponse.json({ error: 'This program is not open' }, { status: 400 })

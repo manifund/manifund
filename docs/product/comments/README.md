@@ -269,6 +269,6 @@ Run locally (not in CI yet): see `tests/README.md`. Each test names the rules it
   C33).
 - **Browser**: posting and replying, editing and the history, a moderator removal, a profile comment, notifications,
   and that a refused comment keeps its text (C10).
-- **Unchanged behaviour**: creator badges and "gave $X" tags, reactions and tips, progress updates and the six-month
-  reminder, grants with rationales, admin verdicts, the donation "Reply", follows, account wipes, the regranting data
+- **Unchanged behaviour**: creator badges and "gave $X" tags, reactions and tips, progress updates (their
+  reminders and follow-up are now `../projects/` P24-P33), grants with rationales, admin verdicts, the donation "Reply", follows, account wipes, the regranting data
   page, ranking and digest counts, API pagination.

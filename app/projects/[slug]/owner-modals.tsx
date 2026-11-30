@@ -21,6 +21,7 @@ import { SelectCauses } from '@/components/select-causes'
 import { Modal } from '@/components/modal'
 import { Dialog } from '@headlessui/react'
 import { FireIcon } from '@heroicons/react/20/solid'
+import { UpdateAudienceRow } from './update-audience'
 
 // The modals behind the project's owner actions; ProjectActions opens them from its menu. Each
 // keeps its open state with the caller, so closing the menu doesn't unmount an open modal.
@@ -51,12 +52,9 @@ export function ProgressUpdate(props: { project: Project } & ModalControl) {
           <Dialog.Title as="h3" className="text-base font-semibold leading-6 text-gray-900">
             Post progress update
           </Dialog.Title>
-          <p className="text-sm text-gray-600">
-            This will be posted as a public comment and all of your{' '}
-            {project.type === 'cert' ? 'investors' : 'donors'} will be notified of your update.
-          </p>
         </div>
         <TextEditor editor={editor} />
+        <UpdateAudienceRow projectId={project.id} open={modalOpen} />
         <div className="sm:flex-2 mt-3 flex flex-col gap-3 sm:flex-row">
           <Button
             color="gray"

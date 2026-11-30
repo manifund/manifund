@@ -18,7 +18,7 @@ import { getViewerFunds } from './viewer-funds'
 import { ProposalRequirements } from './proposal-requirements'
 import { ProjectTimeline } from './project-timeline'
 import { VoteKarma } from './vote'
-import { CauseTag } from '@/components/tags'
+import { CauseTag, ReportOverdueTag } from '@/components/tags'
 import { NetworkLine } from '@/components/follows/network-tag'
 import type { NetworkItem } from '@/lib/follows/network'
 import type { GivingFund } from '@/db/fund'
@@ -184,6 +184,7 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
               )}
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
                 <StagePill stage={project.stage} />
+                {project.report_overdue_at && <ReportOverdueTag />}
                 {isCert && (
                   <Link
                     href="/about/impact-certificates"

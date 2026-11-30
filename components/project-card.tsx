@@ -14,7 +14,7 @@ import {
   CircleStackIcon,
 } from '@heroicons/react/20/solid'
 import { orderBy } from 'es-toolkit'
-import { CauseTag } from './tags'
+import { CauseTag, ReportOverdueTag } from './tags'
 import { UserAvatarAndBadge } from './user-link'
 import { Card } from './layout/card'
 import { Row } from './layout/row'
@@ -50,6 +50,7 @@ export function ProjectCard(props: { project: FullProject; valuation?: number })
           regrantorFunded={regrantorFunded}
           aiFraction={project.ai_fraction}
           highlyRated={highlyRated}
+          reportOverdue={!!project.report_overdue_at}
           karma={<Karma value={project.karma} breakdown={project.karma_breakdown} kind="project" />}
           projectRecipient={
             incompleteProjectTransfers.length > 0
@@ -137,6 +138,7 @@ export function ProjectCardHeader(props: {
   aiFraction?: number | null
   highlyRated?: boolean
   karma?: ReactNode
+  reportOverdue?: boolean
 }) {
   const {
     creator,
@@ -147,6 +149,7 @@ export function ProjectCardHeader(props: {
     aiFraction,
     highlyRated,
     karma,
+    reportOverdue,
   } = props
   return (
     <Row className="mt-1 items-start justify-between">
@@ -161,6 +164,7 @@ export function ProjectCardHeader(props: {
         )}
       </div>
       <Row className="items-center gap-1">
+        {reportOverdue && <ReportOverdueTag />}
         <AiWrittenIcon aiFraction={aiFraction ?? null} />
         {projectType === 'cert' && valuation && !isNaN(valuation) ? (
           <Tooltip text="valuation">

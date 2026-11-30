@@ -185,6 +185,7 @@ export function AgreementFlow(props: {
           project={project}
           values={values}
           excludeLobbyingClause={excludeLobbyingClause}
+          version={agreement?.signed_at ? agreement.org_agreement_version : undefined}
         />
       ) : (
         <IndividualGrantAgreement project={project} agreement={agreement} />

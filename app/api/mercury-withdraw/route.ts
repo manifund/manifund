@@ -16,6 +16,7 @@ import {
   MERCURY_REQUIRE_TAX_DOCUMENT,
   mercuryMinWithdrawal,
 } from '@/utils/constants'
+import { hasOverdueReport, REPORT_OVERDUE_MESSAGE } from '@/lib/update-accountability'
 
 export type MercuryWithdrawProps = {
   dollarAmount: number
@@ -54,6 +55,10 @@ export async function POST(req: NextRequest) {
   const profile = await getProfileById(supabase, user.id)
   if (!profile) {
     return NextResponse.json({ error: 'Profile not found.' }, { status: 400 })
+  }
+  // P30: no withdrawals while one of their projects has an overdue progress report.
+  if (await hasOverdueReport(user.id)) {
+    return NextResponse.json({ error: REPORT_OVERDUE_MESSAGE }, { status: 403 })
   }
 
   const txns = await getFullTxnsByUser(supabase, user.id)

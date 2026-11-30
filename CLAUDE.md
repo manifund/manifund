@@ -176,7 +176,7 @@ name the product rules they check (`C12`…); `bun run test:rules` lists rules w
 ## Cron Jobs (Vercel)
 
 - `close-grants` - daily 7 AM UTC
-- `request-updates` - Mondays 3 PM UTC
+- `request-updates` - daily 3 PM UTC (progress-update reminders, `utils/update-schedule.ts`)
 - `embeddings/sync` - daily 8 AM UTC
 - `weekly-digest` - Mondays 5 PM UTC
 - `karma/sync` - hourly at :30 (recomputes karma; formula in `utils/karma.ts`)

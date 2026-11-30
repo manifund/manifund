@@ -314,6 +314,8 @@ export type Database = {
       }
       comments: {
         Row: {
+          admin_seen_at: string | null
+          admin_seen_by: string | null
           commenter: string
           content: Json | null
           created_at: string
@@ -334,6 +336,8 @@ export type Database = {
           special_type: Database['public']['Enums']['comment_type'] | null
         }
         Insert: {
+          admin_seen_at?: string | null
+          admin_seen_by?: string | null
           commenter: string
           content?: Json | null
           created_at?: string
@@ -354,6 +358,8 @@ export type Database = {
           special_type?: Database['public']['Enums']['comment_type'] | null
         }
         Update: {
+          admin_seen_at?: string | null
+          admin_seen_by?: string | null
           commenter?: string
           content?: Json | null
           created_at?: string
@@ -374,6 +380,13 @@ export type Database = {
           special_type?: Database['public']['Enums']['comment_type'] | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'comments_admin_seen_by_fkey'
+            columns: ['admin_seen_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'comments_commenter_fkey'
             columns: ['commenter']
@@ -1676,12 +1689,16 @@ export type Database = {
           min_funding: number
           public_benefit: string | null
           quality_score: number | null
+          report_overdue_at: string | null
           round: string
           signed_agreement: boolean
           slug: string
           stage: Database['public']['Enums']['project_stage']
           title: string
           type: Database['public']['Enums']['project_type']
+          update_followup_at: string | null
+          update_interval_months: number
+          updates_optional: boolean
         }
         Insert: {
           ai_fraction?: number | null
@@ -1706,12 +1723,16 @@ export type Database = {
           min_funding: number
           public_benefit?: string | null
           quality_score?: number | null
+          report_overdue_at?: string | null
           round: string
           signed_agreement?: boolean
           slug?: string
           stage?: Database['public']['Enums']['project_stage']
           title?: string
           type?: Database['public']['Enums']['project_type']
+          update_followup_at?: string | null
+          update_interval_months?: number
+          updates_optional?: boolean
         }
         Update: {
           ai_fraction?: number | null
@@ -1736,12 +1757,16 @@ export type Database = {
           min_funding?: number
           public_benefit?: string | null
           quality_score?: number | null
+          report_overdue_at?: string | null
           round?: string
           signed_agreement?: boolean
           slug?: string
           stage?: Database['public']['Enums']['project_stage']
           title?: string
           type?: Database['public']['Enums']['project_type']
+          update_followup_at?: string | null
+          update_interval_months?: number
+          updates_optional?: boolean
         }
         Relationships: [
           {
@@ -1924,6 +1949,38 @@ export type Database = {
             columns: ['to_id']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      update_reminders: {
+        Row: {
+          due_on: string
+          id: number
+          project_id: string
+          sent_at: string
+          step: number
+        }
+        Insert: {
+          due_on: string
+          id?: never
+          project_id: string
+          sent_at?: string
+          step: number
+        }
+        Update: {
+          due_on?: string
+          id?: never
+          project_id?: string
+          sent_at?: string
+          step?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'update_reminders_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: false
+            referencedRelation: 'projects'
             referencedColumns: ['id']
           },
         ]

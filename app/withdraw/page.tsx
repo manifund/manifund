@@ -6,6 +6,7 @@ import { stripe } from '@/utils/stripe'
 import { getFullTxnsByUser } from '@/db/txn'
 import { getBidsByUser } from '@/db/bid'
 import AuthModal from '@/components/auth/AuthModal'
+import { ReportOverdueNotice } from '@/components/report-overdue-notice'
 
 export const revalidate = 60
 
@@ -23,6 +24,8 @@ export default async function WithdrawPage() {
   if (!profile) {
     return null
   }
+  const overdueNotice = await ReportOverdueNotice({ userId: user.id, action: 'withdraw funds' })
+  if (overdueNotice) return overdueNotice
   const withdrawBalance = calculateCashBalance(txns, bids, user.id, profile.accreditation_status)
   const account = profile.stripe_connect_id
     ? await stripe.accounts.retrieve(profile.stripe_connect_id)

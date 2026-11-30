@@ -13,7 +13,7 @@ export default async function ApprovalsPage() {
   const { data: projects } = await supabaseAdmin
     .from('projects')
     .select(
-      'id, title, slug, stage, approved, min_funding, lobbying, signed_agreement, alerts_paused, profiles!projects_creator_fkey(username, full_name), bids(amount, type, status)'
+      'id, title, slug, stage, approved, min_funding, lobbying, signed_agreement, alerts_paused, profiles!projects_creator_fkey(username, full_name), bids(amount, type, status), grant_agreements(recipient_entity_class)'
     )
     .eq('stage', 'proposal')
     .order('created_at', { ascending: false })
@@ -61,7 +61,13 @@ export default async function ApprovalsPage() {
               <PauseAlertsButton projectId={project.id} alertsPaused={project.alerts_paused} />
             </td>
             <td>
-              <GrantVerdict projectId={project.id} lobbying={project.lobbying} />
+              <GrantVerdict
+                projectId={project.id}
+                lobbying={project.lobbying}
+                suggestUpdatesOptional={
+                  [project.grant_agreements].flat()[0]?.recipient_entity_class === 'us_501c3'
+                }
+              />
             </td>
           </tr>
         ))}

@@ -209,6 +209,20 @@ export function SponsoredTag(props: { text: string; className?: string }) {
   )
 }
 
+// P30: a project whose progress report is overdue, shown publicly until the creator posts an update.
+export function ReportOverdueTag(props: { className?: string }) {
+  return (
+    <Tooltip text="This project hasn't posted a progress update required by its grant agreement. It can't take donations until it does.">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2 text-xs leading-5 text-rose-700 ring-1 ring-rose-200 ${props.className ?? ''}`}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden />
+        Report overdue
+      </span>
+    </Tooltip>
+  )
+}
+
 export function RequiredStar() {
   return <span className="relative bottom-1 mx-1 text-rose-500">*</span>
 }
