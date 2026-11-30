@@ -9,6 +9,7 @@ import { notify, templateEmail } from '@/lib/notifications/notify'
 import type { Profile } from '@/db/profile'
 import { freeRxns, tippedRxns } from './reaction-list'
 import { log } from '@/lib/log'
+import { markUpdateSeen } from '@/lib/update-accountability'
 import { commentHref, TARGET_EMBEDS, type TargetEmbeds } from './links'
 import { denied, type Result } from './types'
 
@@ -19,8 +20,16 @@ import { denied, type Result } from './types'
 export async function react(
   reactor: Profile,
   commentId: string,
-  reaction: string
+  reaction: string,
+  reactorIsAdmin = false
 ): Promise<Result<{ reacted: boolean; tipped: boolean }>> {
+  // An admin reacting to a progress update has read it (P32). Taking the reaction back doesn't
+  // unread it.
+  if (reactorIsAdmin) {
+    await markUpdateSeen(commentId, reactor.id).catch((e) =>
+      log.warn('comment.mark_update_seen_failed', { comment_id: commentId, error: e })
+    )
+  }
   const price = tippedRxns[reaction] ?? 0
   if (!price && !freeRxns.includes(reaction)) return denied(400, 'unknown reaction')
 

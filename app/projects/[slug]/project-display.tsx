@@ -18,7 +18,7 @@ import { getViewerFunds } from './viewer-funds'
 import { ProposalRequirements } from './proposal-requirements'
 import { ProjectTimeline } from './project-timeline'
 import { VoteKarma } from './vote'
-import { CauseTag } from '@/components/tags'
+import { CauseTag, ReportOverdueTag } from '@/components/tags'
 import { NetworkLine } from '@/components/follows/network-tag'
 import type { NetworkItem } from '@/lib/follows/network'
 import type { GivingFund } from '@/db/fund'
@@ -49,6 +49,8 @@ type ProjectDisplayProps = {
   userProfile?: Profile
   creatorEmail?: string
   userIsAdmin?: boolean
+  // The grant agreement says the recipient is a 501(c)(3); only looked up for admins.
+  recipientIs501c3?: boolean
   network?: NetworkItem[] // what people the viewer follows did here (F8)
   givingFunds?: GivingFund[] // funds the viewer can give as (F2)
   // The tabs (comments, offers, similar projects), rendered by the page and streamed in later.
@@ -123,7 +125,12 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
   return (
     <div className="pb-16 pt-2 font-light">
       {userIsAdmin && (
-        <AdminBanner project={project} projectBids={projectBids} projectTxns={projectTxns} />
+        <AdminBanner
+          project={project}
+          projectBids={projectBids}
+          projectTxns={projectTxns}
+          recipientIs501c3={props.recipientIs501c3}
+        />
       )}
       {showExpandedTimeline ? (
         <ProjectTimeline
@@ -184,6 +191,7 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
               )}
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
                 <StagePill stage={project.stage} />
+                {project.report_overdue_at && <ReportOverdueTag />}
                 {isCert && (
                   <Link
                     href="/about/impact-certificates"

@@ -13,7 +13,7 @@ import {
 import clsx from 'clsx'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { BookmarkIcon as BookmarkOutline } from '@heroicons/react/24/outline'
 import { BookmarkIcon as BookmarkSolid } from '@heroicons/react/20/solid'
@@ -59,6 +59,18 @@ export function ProjectActions(props: {
   })
   const canManage = isOwner || isAdmin
   const isDraft = project.stage === 'draft'
+  const isActive = project.stage === 'active'
+
+  // Links in the update reminder emails open the form straight away: ?action=update or
+  // ?action=close. The parameter is removed so a reload doesn't reopen it.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const action = url.searchParams.get('action')
+    if (!action) return
+    if (canManage && isActive && (action === 'update' || action === 'close')) setModal(action)
+    url.searchParams.delete('action')
+    window.history.replaceState(null, '', url.toString())
+  }, [canManage, isActive])
 
   const manageItems: MenuItem[] = !canManage
     ? []
@@ -66,9 +78,18 @@ export function ProjectActions(props: {
         ...(!isOwner && !isDraft
           ? [{ label: 'Edit project', icon: PencilIcon, onClick: () => setModal('edit') }]
           : []),
-        ...(project.stage === 'active'
+        ...(isActive
           ? [
-              { label: 'Post update', icon: PaperAirplaneIcon, onClick: () => setModal('update') },
+              // The owner has it as a button next to Edit.
+              ...(!isOwner
+                ? [
+                    {
+                      label: 'Post update',
+                      icon: PaperAirplaneIcon,
+                      onClick: () => setModal('update'),
+                    },
+                  ]
+                : []),
               { label: 'Close project', icon: LockClosedIcon, onClick: () => setModal('close') },
             ]
           : []),
@@ -125,6 +146,12 @@ export function ProjectActions(props: {
             Edit
           </button>
         ))}
+      {isOwner && isActive && (
+        <button className={quietButton} onClick={() => setModal('update')}>
+          <PaperAirplaneIcon className="h-4 w-4" aria-hidden />
+          Post update
+        </button>
+      )}
       {(manageItems.length > 0 || otherItems.length > 0) && (
         <MoreMenu groups={[manageItems, otherItems].filter((g) => g.length > 0)} />
       )}
@@ -133,7 +160,7 @@ export function ProjectActions(props: {
           {!isDraft && <Edit project={project} causesList={causesList} {...control('edit')} />}
           {project.stage === 'active' && (
             <>
-              <ProgressUpdate project={project} {...control('update')} />
+              <ProgressUpdate project={project} isOwner={isOwner} {...control('update')} />
               <CloseProject projectId={project.id} {...control('close')} />
             </>
           )}

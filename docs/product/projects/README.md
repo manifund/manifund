@@ -99,6 +99,49 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
   notifications use (`?tab=comments#<comment id>`, `?tab=bids`, `?tab=shareholders#tabs`), scroll to that section; a
   comment's own `#<id>` scrolls to the comment.
 
+## Progress updates and accountability
+
+Grantees owe us progress updates (grant agreement clause 4.2), and are invited to post more often. Until December 2026 almost none posted, nothing
+happened when they didn't, and nobody at Manifund read the ones that did. Now updates have a deadline, missed ones
+are followed up by a person, and a project that still won't report is marked publicly and stops receiving or
+paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib/update-accountability.ts`,
+`pages/api/request-updates.ts` (daily cron) and `app/api/update-accountability/route.ts` (admin actions).
+
+- **P24** A project owes a progress update at least every 3 months if it signed the individual agreement v4 or the
+  org agreement v2 or later, and every 6 months under earlier versions (`projects.update_interval_months`, set at
+  signing). Signed agreements keep the clause they were signed with (P22).
+- **P25** Deadlines roll: the next update is due one interval after the latest progress update, or after the
+  admin's approval (`grant_agreements.approved_at`) if there's none yet, or after creation for old projects with no
+  recorded approval. Final reports don't count: they close the project.
+- **P26** The creator is emailed on the due date, a week later and two weeks later, each once per deadline
+  (`update_reminders`). Only active projects, and only deadlines from 1 December 2026: projects already overdue
+  before then get no automatic reminders.
+- **P27** After the third reminder, a project whose updates are required appears at `/admin/overdue-updates`;
+  projects already overdue before 1 December 2026 appear there straight away. So do approved projects that were hidden
+  without a final report (they still owe updates, but can't post until unhidden, so they can't be marked overdue). An admin emails the creator (and
+  signatory) and records the follow-up; if they still don't post, the admin marks the report overdue. Nothing is
+  marked automatically. The page shows what the agreement says the recipient is, so admins can spot 501(c)(3)s
+  (P28).
+- **P28** Updates are optional for a 501(c)(3), or a project fiscally sponsored by one: an admin ticks this when
+  approving the grant (pre-ticked when the agreement says `us_501c3`) or from the follow-up page
+  (`projects.updates_optional`). Such projects get the three reminders and nothing more.
+- **P29** If someone other than the creator signed the agreement (`grant_agreement_private.signatory_email`), they
+  get the same reminder and overdue emails.
+- **P30** A project marked _report overdue_ (`projects.report_overdue_at`) shows a red "Report overdue" pill on its
+  page and card, and an admin note says why. While any of a person's projects is marked: that project takes no
+  donations or offers (admins' manual transfers still work), and the person can't withdraw (Stripe or bank) or
+  create or publish projects. Only the server sets or clears these columns (trigger
+  `protect_project_update_columns`).
+- **P31** Posting a progress update or final report clears the overdue mark and the follow-up at once.
+- **P32** Every progress update and final report goes to `/admin/updates` until an admin has read it: reacting to
+  it or replying to it marks it read (`comments.admin_seen_at`), as does "Mark read" on that page.
+- **P33** The update form shows who will read the update, by name and face: the project's followers, who are
+  notified (highest karma first), and the Manifund admins. The reminder emails (P26, P34) name them too. Both link to
+  `/projects/<slug>/followers`, the full list of followers (public, like all follows: F2).
+- **P34** Projects on the 3-month schedule also get one optional reminder a month in between required updates
+  (one and two months after their latest update or approval), 501(c)(3)s included. Creator only, one email each
+  (`update_reminders.step = -1`), never followed up. Projects on the 6-month schedule don't get them.
+
 ## Record of what was agreed
 
 - **P22** A signed grant agreement keeps what was signed: the agreement page shows the recipient's name, the project

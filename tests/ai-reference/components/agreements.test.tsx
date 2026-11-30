@@ -44,8 +44,8 @@ const UNDECIDED = 'The Charity has not yet decided to give this grant'
 
 describe('A2 two documents: an individual one and an organization one', () => {
   test('the current versions', () => {
-    expect(CURRENT_AGREEMENT_VERSION).toBe(3)
-    expect(CURRENT_ORG_AGREEMENT_VERSION).toBe(1)
+    expect(CURRENT_AGREEMENT_VERSION).toBe(4)
+    expect(CURRENT_ORG_AGREEMENT_VERSION).toBe(2)
   })
   test('the individual agreement names the creator as recipient', () => {
     const html = renderIndividualAgreementHtml({ project: project() })

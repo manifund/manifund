@@ -24,6 +24,15 @@ export function clientIp(req: Request) {
   return forwarded?.split(',')[0]?.trim() ?? req.headers.get('x-real-ip') ?? null
 }
 
+// Clause 4.2: individual agreements from v4 and org agreements from v2 ask for an
+// update at least every 3 months; earlier ones every 6 (P24).
+export function updateIntervalForAgreement(columns: Record<string, unknown>) {
+  const version = typeof columns.version === 'number' ? columns.version : null
+  const orgVersion =
+    typeof columns.org_agreement_version === 'number' ? columns.org_agreement_version : null
+  return (orgVersion !== null ? orgVersion >= 2 : (version ?? 0) >= 4) ? 3 : 6
+}
+
 // The full write sequence for an executed signature, shared by the self-sign
 // and external-sign endpoints so their ordering can't drift. Emails stay with
 // the callers: they differ per route and must never fail the signature.
@@ -61,7 +70,10 @@ export async function commitSignature(props: {
   // must not be left marked as signed with no agreement to show for it.
   await supabaseAdmin
     .from('projects')
-    .update({ signed_agreement: true })
+    .update({
+      signed_agreement: true,
+      update_interval_months: updateIntervalForAgreement(props.agreementColumns),
+    })
     .eq('id', project.id)
     .throwOnError()
 

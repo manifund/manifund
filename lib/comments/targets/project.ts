@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/db/supabase-admin'
+import { afterUpdatePosted } from '@/lib/update-accountability'
 import { denied, type CommentRow, type Recipient, type Target, type TargetRules } from '../types'
 
 export type ProjectContext = {
@@ -66,7 +67,11 @@ export const projectRules: TargetRules<ProjectContext> = {
   },
 
   // Commenting on a project follows it (as before). Idempotent: following twice is fine.
+  // A progress update or final report clears an overdue report (P31).
   async afterPost(ctx, comment: CommentRow) {
+    if (comment.special_type && CREATOR_TYPES.includes(comment.special_type)) {
+      await afterUpdatePosted(ctx.id)
+    }
     await createAdminClient()
       .from('project_follows')
       .upsert(

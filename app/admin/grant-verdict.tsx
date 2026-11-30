@@ -40,8 +40,11 @@ export function GrantVerdict(props: {
   projectId: string
   lobbying: boolean
   buttonContent?: React.ReactNode
+  // The recipient said on the agreement that they're a 501(c)(3): pre-tick "updates optional".
+  suggestUpdatesOptional?: boolean
 }) {
-  const { projectId, lobbying, buttonContent } = props
+  const { projectId, lobbying, buttonContent, suggestUpdatesOptional } = props
+  const [updatesOptional, setUpdatesOptional] = useState(!!suggestUpdatesOptional)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [approveGrant, setApproveGrant] = useState(true)
   const [publicBenefitIdx, setPublicBenefitIdx] = useState<number>(0)
@@ -80,6 +83,20 @@ export function GrantVerdict(props: {
               onChange={(event) => setApproveGrant(event === 'approve')}
               options={verdictOptions}
             />
+            {approveGrant && (
+              <Row className="mt-5 gap-2">
+                <input
+                  type="checkbox"
+                  id="updates-optional"
+                  checked={updatesOptional}
+                  onChange={(event) => setUpdatesOptional(event.target.checked)}
+                  className="relative top-1 h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-600"
+                />
+                <label htmlFor="updates-optional">
+                  The recipient is a 501(c)(3), or a project fiscally sponsored by one
+                </label>
+              </Row>
+            )}
             <div className="my-5">
               <p>Reason for verdict:</p>
               <p className="text-sm text-gray-500">
@@ -174,6 +191,7 @@ export function GrantVerdict(props: {
                     projectId: projectId,
                     adminComment: editor?.getHTML() === '<p></p>' ? null : editor?.getJSON(),
                     publicBenefit: approveGrant ? publicBenefit : null,
+                    updatesOptional: approveGrant && updatesOptional,
                   }),
                 })
                 setIsSubmitting(false)

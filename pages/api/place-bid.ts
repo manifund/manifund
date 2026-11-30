@@ -53,6 +53,13 @@ export default async function handler(req: NextRequest) {
   if (!project) {
     return new Response('Project not found', { status: 404 })
   }
+  // P30: no money into a project whose progress report is overdue.
+  if (project.report_overdue_at && type !== 'sell') {
+    return new Response(
+      'This project has an overdue progress update, so it is not accepting money right now.',
+      { status: 403 }
+    )
+  }
   // Donation offers on a grant proposal: the donate box's limits ($10 minimum, nothing past the funding goal,
   // counting the offers already pending).
   if (type === 'donate' && project.type === 'grant' && project.stage === 'proposal') {

@@ -11,6 +11,7 @@ import { commentFollowers } from '@/lib/follows'
 import { rulesFor, targetOf } from './targets'
 import { hold, moderate, release } from './moderation'
 import { assertNotHeld } from '@/lib/account-holds'
+import { markUpdateSeen } from '@/lib/update-accountability'
 import { COMMENT_MODERATION_ENABLED } from '@/utils/constants'
 import { denied, USER_TYPES, type CommentRow, type PostInput, type Result } from './types'
 
@@ -101,6 +102,12 @@ export async function post(
   } catch (e) {
     log.warn('comment.after_post_failed', { comment_id: comment.id, error: e })
   }
+  // An admin replying to a progress update has read it (P32).
+  if (authorIsAdmin && parent?.special_type) {
+    await markUpdateSeen(parent.id, author.id).catch((e) =>
+      log.warn('comment.mark_update_seen_failed', { comment_id: parent.id, error: e })
+    )
+  }
   if (checkFirst) {
     deferOrRun(() => checkThenNotify(comment, author))
   } else {
@@ -150,8 +157,7 @@ async function moderateSafely(...args: Parameters<typeof moderate>) {
 
 // After the response inside a request; inline outside one (a script, a test).
 function deferOrRun(task: () => Promise<void>) {
-  const run = () =>
-    task().catch((e) => log.error('comment.background_failed', { error: e }))
+  const run = () => task().catch((e) => log.error('comment.background_failed', { error: e }))
   try {
     after(run)
   } catch {

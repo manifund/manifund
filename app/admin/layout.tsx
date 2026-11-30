@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { createAdminClient } from '@/db/edge'
 import { HomeIcon } from '@heroicons/react/24/outline'
+import { listOverdueProjects } from '@/lib/update-accountability'
 
 // Revalidate every 5 minutes
 export const revalidate = 300
@@ -75,6 +76,29 @@ async function HeldAccountCount() {
   )
 }
 
+async function UnreadUpdateCount() {
+  const { count } = await createAdminClient()
+    .from('comments')
+    .select('*', { count: 'exact', head: true })
+    .in('special_type', ['progress update', 'final report'])
+    .is('admin_seen_at', null)
+    .is('deleted_at', null)
+  return (
+    <span className="ml-2 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+      {count}
+    </span>
+  )
+}
+
+async function OverdueUpdateCount() {
+  const count = (await listOverdueProjects()).filter((p) => !p.reportOverdueAt).length
+  return (
+    <span className="ml-2 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+      {count}
+    </span>
+  )
+}
+
 // Loading fallback for counts
 function CountLoading() {
   return (
@@ -138,6 +162,24 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       count: (
         <Suspense fallback={<CountLoading />}>
           <HeldAccountCount />
+        </Suspense>
+      ),
+    },
+    {
+      name: 'Updates to read',
+      path: '/admin/updates',
+      count: (
+        <Suspense fallback={<CountLoading />}>
+          <UnreadUpdateCount />
+        </Suspense>
+      ),
+    },
+    {
+      name: 'Overdue updates',
+      path: '/admin/overdue-updates',
+      count: (
+        <Suspense fallback={<CountLoading />}>
+          <OverdueUpdateCount />
         </Suspense>
       ),
     },

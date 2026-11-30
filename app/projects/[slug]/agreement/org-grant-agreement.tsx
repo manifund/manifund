@@ -4,6 +4,7 @@ import { type OrgAgreementValues, type RecipientEntityClass } from '@/db/grant_a
 import { Col } from '@/components/layout/col'
 import { format } from 'date-fns'
 import React from 'react'
+import { CURRENT_ORG_AGREEMENT_VERSION } from '@/utils/constants'
 
 // The grant agreement used when the Recipient is an organization rather than an
 // individual — including the case where the Recipient is a fiscal sponsor
@@ -45,8 +46,11 @@ export function OrgGrantAgreement(props: {
   project: Project
   values: OrgAgreementValues
   excludeLobbyingClause: boolean
+  // The version the agreement was signed under; unsigned agreements show the current one.
+  version?: number | null
 }) {
   const { project, values, excludeLobbyingClause } = props
+  const version = props.version ?? CURRENT_ORG_AGREEMENT_VERSION
   const ein = values.recipient_tax_id
 
   // Numbered dynamically because the last recital only appears while the grant
@@ -152,10 +156,9 @@ export function OrgGrantAgreement(props: {
             being adhered to.
           </p>
           <p>
-            4.2 Upon the Charity’s request, the Recipient shall share a progress report every 6
-            months from the Commencement Date and shall share a final report upon the Expiry Date.
-            If applicable, the Recipient shall receive instructions for submitting the report before
-            it is due.
+            {version < 2
+              ? '4.2 Upon the Charity’s request, the Recipient shall share a progress report every 6 months from the Commencement Date and shall share a final report upon the Expiry Date. If applicable, the Recipient shall receive instructions for submitting the report before it is due.'
+              : '4.2 The Recipient shall post a progress report on the Project’s public page on the Charity’s website at least every 3 months, beginning from the date the Charity approves the Grant, and shall post a final report upon the Expiry Date. The Charity will remind the Recipient when each report is due.'}
           </p>
           <p>
             4.3 The Recipient shall maintain records adequate to show that the Grant has been used

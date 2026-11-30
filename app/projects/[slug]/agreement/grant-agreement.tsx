@@ -116,10 +116,9 @@ export function GrantAgreement(props: { project: ProjectAndProfile; agreement?: 
               being adhered to.
             </p>
             <p>
-              4.2 Upon the Charity’s request, the Recipient shall share a progress report every 6
-              months from the Commencement Date and shall share a final report upon the Expiry Date.
-              If applicable, the Recipient shall receive instructions for submitting the report
-              before it is due.
+              {version < 4
+                ? '4.2 Upon the Charity’s request, the Recipient shall share a progress report every 6 months from the Commencement Date and shall share a final report upon the Expiry Date. If applicable, the Recipient shall receive instructions for submitting the report before it is due.'
+                : '4.2 The Recipient shall post a progress report on the Project’s public page on the Charity’s website at least every 3 months, beginning from the date the Charity approves the Grant, and shall post a final report upon the Expiry Date. The Charity will remind the Recipient when each report is due.'}
             </p>
           </td>
         </tr>

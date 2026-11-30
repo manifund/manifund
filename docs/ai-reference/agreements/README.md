@@ -80,10 +80,12 @@ Observed (code, 2026-10-08). Ids are stable once merged.
   It shows the document, the recipient's signature block, the Charity's signature block, and the public benefit
   chosen at approval ("This grant benefits the public by funding: …"). A rejected project's page shows "404"
   instead, and so does a hidden or draft project's page, except to its creator and admins (#309).
-- **A2** There are two documents: the individual agreement (current version 3), whose recipient is the creator under
-  their full name, and the organization agreement (current version 1), which names the organization with its
-  address, country, kind of entity and EIN. A signed individual agreement keeps the version it was signed under
-  (older ones show their own wording and clause numbers).
+- **A2** There are two documents: the individual agreement (current version 4), whose recipient is the creator under
+  their full name, and the organization agreement (current version 2), which names the organization with its
+  address, country, kind of entity and EIN. A signed agreement of either kind keeps the version it was signed under
+  (older ones show their own wording and clause numbers). Individual v4 and org v2 changed clause 4.2 from a
+  progress report every 6 months to one posted on the project page at least every 3 months from approval
+  (`docs/product/projects/` P24).
 - **A3** When the project declares lobbying, the clause forbidding attempts to influence legislation is left out of
   the document. A signed agreement keeps the choice made at signing, whatever the project says later.
 - **A4** A signed individual agreement shows what was recorded at signing (the recipient's name and the project's

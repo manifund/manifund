@@ -33,7 +33,9 @@ export function FundingCard(props: {
   const showBar = !isCert && goal > 0 && ['draft', 'proposal', 'active'].includes(project.stage)
   const donors = countDonors(props)
   const left = fundingLeft(goal, raised)
-  const canGive = project.type === 'grant' && isOpen && !pendingTransfer && raised < goal
+  const reportOverdue = !!project.report_overdue_at
+  const canGive =
+    project.type === 'grant' && isOpen && !pendingTransfer && !reportOverdue && raised < goal
 
   return (
     <section
@@ -94,7 +96,7 @@ export function FundingCard(props: {
       ) : (
         project.type === 'grant' && (
           <p className="mt-4 border-t border-gray-100 pt-4 text-sm text-gray-500">
-            {closedNote(project.stage, pendingTransfer, raised >= goal)}
+            {closedNote(project.stage, pendingTransfer, raised >= goal, reportOverdue)}
           </p>
         )
       )}
@@ -176,7 +178,15 @@ function countDonors(props: {
   return new Set(ids).size
 }
 
-function closedNote(stage: FullProject['stage'], pendingTransfer: boolean, funded: boolean) {
+function closedNote(
+  stage: FullProject['stage'],
+  pendingTransfer: boolean,
+  funded: boolean,
+  reportOverdue: boolean
+) {
+  if (reportOverdue) {
+    return 'Donations are paused until this project posts its overdue progress update.'
+  }
   if (pendingTransfer) return 'Donations open once this grant is transferred to its recipient.'
   if (stage === 'draft') return 'Donations open once the project is published.'
   if (stage === 'complete') return 'This project is complete and no longer taking donations.'

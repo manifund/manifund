@@ -188,9 +188,11 @@ export function isCharitableDeposit(txnId: string) {
   return CHARITABLE_DEPOSITS.includes(txnId)
 }
 
-export const CURRENT_AGREEMENT_VERSION = 3
+// v4: progress reports at least every 3 months from approval (was every 6 months).
+export const CURRENT_AGREEMENT_VERSION = 4
 
 // The org/fiscal-sponsor agreement is a separate document with its own version
 // line, not a variant of the individual one, so the two can evolve
 // independently. See docs/plans/org-grant-agreements-plan.md.
-export const CURRENT_ORG_AGREEMENT_VERSION = 1
+// v2: progress reports at least every 3 months from approval (was every 6 months).
+export const CURRENT_ORG_AGREEMENT_VERSION = 2

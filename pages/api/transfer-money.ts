@@ -72,6 +72,13 @@ export default async function handler(req: NextRequest) {
     if (project.stage !== 'active') {
       return new Response('This project is not accepting donations right now', { status: 400 })
     }
+    // P30: no donations while the project's progress report is overdue.
+    if (project.report_overdue_at) {
+      return new Response(
+        'This project has an overdue progress update, so it is not accepting donations right now.',
+        { status: 403 }
+      )
+    }
     if (project?.type === 'grant') {
       const raised = getAmountRaised(project, project.bids, projectTxns)
       const limitError = donationLimitError(amount, fundingLeft(project.funding_goal, raised))
