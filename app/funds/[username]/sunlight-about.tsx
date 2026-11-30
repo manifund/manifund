@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Avatar } from '@/components/avatar'
 import type { MiniProfile } from '@/db/profile'
 
-// Sunlight Fund's About section: the fund's announcement, as written, with each part of the ethos paired with
+// Sunlight Fund's About section: the fund's writeup (Notion, 2026-11-30), as written, with each part of the ethos paired with
 // its line from "Why Sunlight?".
 const ETHOS: { title: string; light: string; body: React.ReactNode }[] = [
   {
@@ -10,9 +10,10 @@ const ETHOS: { title: string; light: string; body: React.ReactNode }[] = [
     light: 'Sunlight crosses vast distances to reach Earth in just 8 minutes.',
     body: (
       <p>
-        We believe given rapid AI progress, delays of months waiting for funders to decide on grants
-        are quite costly. We’ll make grants within 1 week or less. From working on Manifund, we have
-        experience in getting money out the door to grantees quickly.
+        AI is improving rapidly. Every day that a grant is delayed, is one lost day of impact. So
+        why do most funders take weeks (if not months) to decide? We intend to make grants within 1
+        week or less. From working on Manifund, we have experience in getting money out the door to
+        grantees quickly.
       </p>
     ),
   },
@@ -23,27 +24,26 @@ const ETHOS: { title: string; light: string; body: React.ReactNode }[] = [
       <p>
         All applications, grants, and reasoning will be public in real-time, so you can see exactly
         what grants are being made, when, and why. This allows donors to see what we’re doing rather
-        than needing to blindly trust us. We also think this is a public good—it’s informative to
-        others to see what projects are getting funded.
+        than needing to blindly trust us. We also think this is a public good, informing others
+        about what projects are getting funded.
       </p>
     ),
   },
   {
     title: 'Early-stage',
-    light: 'Sunlight nurtures and incubates seedlings.',
+    light: 'Sunlight nurtures seedlings, helping them grow.',
     body: (
       <p>
-        We think the best way to donate effectively is to make fast grants to early-stage
-        opportunities as they come up. Large, established orgs with plenty of runway don’t need the
-        money as much as projects that are just starting up do, and existing funders already serve
-        them well. See{' '}
+        We make fast grants to early-stage opportunities as they come up. Projects that are just
+        starting up need the money more than large, established orgs; and existing funders already
+        serve large orgs well.{' '}
         <a
           href="https://manifund.substack.com/p/when-you-donate-can-matter-more-than"
           className="text-orange-600 hover:underline"
         >
-          When you donate can matter more than where
-        </a>{' '}
-        for more thoughts on this.
+          “When” you donate can matter more than “where”
+        </a>
+        .
       </p>
     ),
   },
@@ -60,6 +60,15 @@ const ETHOS: { title: string; light: string; body: React.ReactNode }[] = [
     ),
   },
 ]
+
+// Links a grant highlight to its project's comments, where the grant's reasoning is
+function G(props: { slug: string; children: React.ReactNode }) {
+  return (
+    <Link href={`/projects/${props.slug}?tab=comments`} className="text-orange-600 hover:underline">
+      {props.children}
+    </Link>
+  )
+}
 
 const INTERESTS: { username: string; name: string; intro: string; items: string[] }[] = [
   {
@@ -104,11 +113,52 @@ export function SunlightAbout(props: { admins: MiniProfile[] }) {
           large donors and grantees, are private about information, and move slowly.
         </p>
         <p>
-          Through our work on Manifund, and related projects like Mox and Manifest, we often come
-          across great early-stage opportunities, which just need a small amount to flourish.
-          Sunlight aims to fill this need.
+          Through our work on Manifund, Mox, and Manifest we often come across great early-stage
+          opportunities, which just need a small amount to flourish. Sunlight aims to fill this
+          need.
         </p>
       </div>
+
+      <section className="flex flex-col gap-4">
+        <h2 className={h2}>So far</h2>
+        <div className={prose}>
+          <p>Grants so far include:</p>
+          <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 marker:text-amber-400">
+            <li>
+              technical research projects on{' '}
+              <G slug="robustifying-alignment-techniques-to-survive-rlvr-and-continual-learning">
+                alignment drift during RLVR
+              </G>
+              ,{' '}
+              <G slug="how-far-do-instilled-values-generalise-scaling-laws-for-sdf">
+                synthetic document fine-tuning reliability
+              </G>
+              , <G slug="principled-agents">defining corrigible goals</G>, and{' '}
+              <G slug="many-members-one-body">personality steering in agent societies</G>
+            </li>
+            <li>
+              community and movement building: an{' '}
+              <G slug="ai-safety-career-fair--founder-summit">AI safety career fair in SF</G>, a new{' '}
+              <G slug="pauseai-canada-national-expansion--core-operations">
+                Pause AI Canada chapter
+              </G>
+              , a hackathon on <G slug="constellation-model-genealogy-hackathon">model genealogy</G>
+              , and the{' '}
+              <G slug="the-ai-girls-club-bringing-ai-risk-to-women-outside-tech">AI Girls Club</G>
+            </li>
+            <li>
+              start-up funding for a{' '}
+              <G slug="forward-pass-institute---start-up-costs">
+                global priorities research institute in SF
+              </G>{' '}
+              and a{' '}
+              <G slug="90k-followers-on-ai-risk-help-me-quit-my-job-and-reach-millions">
+                German AI safety video creator
+              </G>
+            </li>
+          </ul>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-6">
         <h2 className={h2}>More on our ethos</h2>
@@ -169,9 +219,13 @@ export function SunlightAbout(props: { admins: MiniProfile[] }) {
       <section className="flex flex-col gap-4">
         <h2 className={h2}>How do I apply?</h2>
         <div className={prose}>
-          <p>To have your project considered, just post a public proposal on Manifund.</p>
+          <p>
+            To have your project considered, just post a public proposal on Manifund. We’ll source
+            our grants through a mix of public proposals, opportunities from within our network, and
+            referrals.
+          </p>
           <p className="mt-3">
-            We’ll reach out to the projects we’re considering—unfortunately we don’t have the
+            We’ll reach out to the projects we’re considering—unfortunately, we don’t have the
             capacity to reply to every project at this time.
           </p>
         </div>
@@ -212,6 +266,15 @@ export function SunlightAbout(props: { admins: MiniProfile[] }) {
           <p className="mt-3">
             Manifund will take a 5% fee on donations to the fund to cover grantmaking, operations,
             and fiscal sponsorship.
+          </p>
+          <p className="mt-3">
+            We’re grateful to our initial donors: Scott, Keri, Geoff and Adam. Caroline and Austin
+            have also each committed $10k personally. If you’re considering a large ($50k+) donation
+            and want to chat with us, reach out to{' '}
+            <a href="mailto:austin@manifund.org" className="text-orange-600 hover:underline">
+              austin@manifund.org
+            </a>
+            !
           </p>
         </div>
       </section>
