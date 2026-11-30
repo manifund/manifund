@@ -55,7 +55,7 @@ export function ProgressUpdate(props: { project: Project; isOwner: boolean } & M
           </Dialog.Title>
         </div>
         <TextEditor editor={editor} />
-        <UpdateAudienceRow audience={audience} />
+        <UpdateAudienceRow audience={audience} slug={project.slug} />
         <div className="sm:flex-2 mt-3 flex flex-col gap-3 sm:flex-row">
           <Button
             color="gray"

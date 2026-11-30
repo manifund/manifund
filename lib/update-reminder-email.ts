@@ -40,7 +40,7 @@ function readerRow(people: AudiencePerson[], text: string) {
 }
 
 // Who will read the update, with their faces (P33); '' when nobody would.
-function readersHtml(audience: UpdateAudience) {
+function readersHtml(audience: UpdateAudience, slug: string) {
   const { followers, followerCount, admins } = audience
   const rows: string[] = []
   if (followerCount > 0) {
@@ -57,15 +57,20 @@ function readersHtml(audience: UpdateAudience) {
     )
   }
   if (!rows.length) return ''
+  const all =
+    followerCount > 0
+      ? `<div style="font-size: 13px; margin: 2px 0 0;">${link(`${SITE}/projects/${slug}/followers`, 'See everyone who follows your project')}</div>`
+      : ''
   return (
     `<div style="margin: 4px 0 18px; padding: 12px 14px; background: #f9fafb; border-radius: 8px;">` +
     `<div style="font-size: 13px; font-weight: bold; color: #111827; margin: 0 0 8px;">Who will read it</div>` +
     rows.join('') +
+    all +
     `</div>`
   )
 }
 
-function readersText(audience: UpdateAudience) {
+function readersText(audience: UpdateAudience, slug: string) {
   const { followers, followerCount, admins } = audience
   const lines: string[] = []
   if (followerCount > 0) {
@@ -76,6 +81,7 @@ function readersText(audience: UpdateAudience) {
   if (admins.length > 0) {
     lines.push(`${names(admins, admins.length)} from the Manifund team read every update.`)
   }
+  if (followerCount > 0) lines.push(`Everyone who follows: ${SITE}/projects/${slug}/followers`)
   return lines.length ? `Who will read it:\n${lines.join('\n')}` : ''
 }
 
@@ -109,14 +115,14 @@ export function reminderEmail(
   const html = [
     para(`${opening[0]}${projectLink}${escapeHtml(opening[1])}`),
     para(escapeHtml(why)),
-    readersHtml(props.audience),
+    readersHtml(props.audience, slug),
     escalation ? para(escapeHtml(escalation)) : '',
     para(`${escapeHtml(closeBefore)}${link(projectUrl(slug, 'close'), closeLinkText)} instead.`),
   ].join('')
   const text = [
     `${opening[0]}"${title}"${opening[1]}`,
     why,
-    readersText(props.audience),
+    readersText(props.audience, slug),
     escalation,
     `${closeBefore}${closeLinkText} instead: ${projectUrl(slug, 'close')}`,
   ]
@@ -151,13 +157,13 @@ export function monthlyReminderEmail(
   const html = [
     para(`It's been a month since your last update on ${projectLink}.`),
     para(escapeHtml(ask)),
-    readersHtml(props.audience),
+    readersHtml(props.audience, slug),
     para(escapeHtml(why)),
   ].join('')
   const text = [
     `It's been a month since your last update on "${title}".`,
     ask,
-    readersText(props.audience),
+    readersText(props.audience, slug),
     why,
   ]
     .filter(Boolean)

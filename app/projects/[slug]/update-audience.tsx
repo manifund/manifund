@@ -40,8 +40,8 @@ export function useUpdateAudience(projectId: string, enabled: boolean) {
 
 // Who will actually read this update (P33): the followers it's emailed to and the Manifund team.
 // Named, so the update feels like writing to people rather than filling in a form.
-export function UpdateAudienceRow(props: { audience: UpdateAudience | null }) {
-  const { audience } = props
+export function UpdateAudienceRow(props: { audience: UpdateAudience | null; slug: string }) {
+  const { audience, slug } = props
   if (!audience) return null
   const { followers, followerCount, admins } = audience
   return (
@@ -62,7 +62,23 @@ export function UpdateAudienceRow(props: { audience: UpdateAudience | null }) {
           <span>{names(admins, admins.length)} from the Manifund team read every update.</span>
         </div>
       )}
-      <p className="text-xs text-gray-500">It’s also posted publicly on your project page.</p>
+      <p className="text-xs text-gray-500">
+        It’s also posted publicly on your project page.
+        {followerCount > 0 && (
+          <>
+            {' '}
+            {/* A new tab, so the update being written stays open. */}
+            <a
+              href={`/projects/${slug}/followers`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-orange-600 hover:underline"
+            >
+              See everyone who follows
+            </a>
+          </>
+        )}
+      </p>
     </div>
   )
 }
