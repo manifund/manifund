@@ -66,9 +66,12 @@ describe('P27 P28 after the last reminder, required updates go to the admins', (
   test('optional updates (501(c)(3)s) never are', () => {
     expect(needsAdminFollowUp({ due, now: day('2027-06-01'), updatesOptional: true })).toBe(false)
   })
-  test('nor are deadlines from before the schedule went live', () => {
+  test('deadlines from before the schedule went live are followed up straight away', () => {
     const old = day('2026-06-01')
-    expect(needsAdminFollowUp({ due: old, now: day('2027-06-01'), updatesOptional: false })).toBe(
+    expect(needsAdminFollowUp({ due: old, now: day('2026-12-01'), updatesOptional: false })).toBe(
+      true
+    )
+    expect(needsAdminFollowUp({ due: old, now: day('2026-12-01'), updatesOptional: true })).toBe(
       false
     )
   })

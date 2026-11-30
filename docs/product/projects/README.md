@@ -115,10 +115,12 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
   recorded approval. Final reports don't count: they close the project.
 - **P26** The creator is emailed on the due date, a week later and two weeks later, each once per deadline
   (`update_reminders`). Only active projects, and only deadlines from 1 December 2026: projects already overdue
-  before then were handled by a one-off email, not this schedule.
-- **P27** After the third reminder, a project whose updates are required appears at `/admin/overdue-updates`. An
-  admin emails the creator (and signatory) and records the follow-up; if they still don't post, the admin marks
-  the report overdue.
+  before then get no automatic reminders.
+- **P27** After the third reminder, a project whose updates are required appears at `/admin/overdue-updates`;
+  projects already overdue before 1 December 2026 appear there straight away. An admin emails the creator (and
+  signatory) and records the follow-up; if they still don't post, the admin marks the report overdue. Nothing is
+  marked automatically. The page shows what the agreement says the recipient is, so admins can spot 501(c)(3)s
+  (P28).
 - **P28** Updates are optional for a 501(c)(3), or a project fiscally sponsored by one: an admin ticks this when
   approving the grant (pre-ticked when the agreement says `us_501c3`) or from the follow-up page
   (`projects.updates_optional`). Such projects get the three reminders and nothing more.

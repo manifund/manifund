@@ -79,6 +79,8 @@ export type OverdueProject = {
   reportOverdueAt: string | null
   signatoryEmail: string | null
   creatorEmail: string | null
+  // From the grant agreement: 'individual', or the organization's entity class (us_501c3...).
+  recipientKind: string | null
 }
 
 // P27: the admins' follow-up queue. Active projects whose required update is two weeks past due
@@ -88,7 +90,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
   const { data: projects } = await admin
     .from('projects')
     .select(
-      'id, title, slug, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), grant_agreements(approved_at)'
+      'id, title, slug, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), grant_agreements(approved_at, recipient_type, recipient_entity_class)'
     )
     .eq('stage', 'active')
     .throwOnError()
@@ -110,7 +112,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
     const listed =
       !!p.report_overdue_at || needsAdminFollowUp({ due, now, updatesOptional: p.updates_optional })
     if (!listed || !p.profiles) return []
-    return [{ p, due }]
+    return [{ p, due, agreement }]
   })
   if (!rows.length) return []
 
@@ -139,7 +141,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
   const emailOf = new Map((users ?? []).map((u) => [u.id, u.email]))
 
   return rows
-    .map(({ p, due }) => ({
+    .map(({ p, due, agreement }) => ({
       id: p.id,
       title: p.title,
       slug: p.slug,
@@ -151,6 +153,10 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
       reportOverdueAt: p.report_overdue_at,
       signatoryEmail: signatoryOf.get(p.id) ?? null,
       creatorEmail: emailOf.get(p.profiles!.id) ?? null,
+      recipientKind:
+        agreement?.recipient_type === 'organization'
+          ? (agreement.recipient_entity_class ?? 'organization')
+          : (agreement?.recipient_type ?? null),
     }))
     .sort((a, b) => a.due.getTime() - b.due.getTime())
 }

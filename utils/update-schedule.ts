@@ -43,12 +43,14 @@ export function isTracked(due: Date) {
   return due >= UPDATE_ESCALATION_START
 }
 
-// After the last reminder, a project whose updates are required goes to the admins'
-// follow-up queue (P27). Updates from a 501(c)(3) are optional: they just stop getting
-// reminders (P28).
+// A project whose updates are required goes to the admins' follow-up queue after its last
+// reminder (P27). Deadlines from before the schedule went live got no reminders, so those
+// projects are in the queue straight away. Updates from a 501(c)(3) are optional: they never
+// are (P28).
 export function needsAdminFollowUp(props: { due: Date; now: Date; updatesOptional: boolean }) {
   const { due, now, updatesOptional } = props
-  return !updatesOptional && isTracked(due) && reminderStep(due, now) === 2
+  if (updatesOptional) return false
+  return isTracked(due) ? reminderStep(due, now) === 2 : now >= due
 }
 
 // update_reminders.due_on is a date column.

@@ -7,6 +7,17 @@ import { UpdateActionButton } from '../update-action-button'
 
 export const dynamic = 'force-dynamic'
 
+// What the agreement says the recipient is. Only agreements signed since July 2026 record an
+// entity class; older organizations signed as individuals.
+const RECIPIENT_KIND_LABELS: Record<string, string> = {
+  individual: 'individual (per agreement)',
+  organization: 'organization',
+  us_501c3: '501(c)(3) per agreement',
+  us_nonprofit_other: 'US nonprofit (not 501(c)(3))',
+  us_for_profit: 'US for-profit',
+  foreign_org: 'non-US organization',
+}
+
 // P27: projects whose required progress update is two weeks past due (the creator got all three
 // reminders), and projects already marked overdue. Email them; if they still don't post, mark the
 // report overdue (P30). Posting an update takes a project off this list (P31).
@@ -21,7 +32,8 @@ export default async function OverdueUpdatesPage() {
       <section>
         <h2 className="mb-1 text-lg font-semibold">Needs follow-up ({toFollowUp.length})</h2>
         <p className="mb-3 text-sm text-gray-500">
-          The creator got reminders on the due date, a week later and two weeks later. Email them
+          The creator got reminders on the due date, a week later and two weeks later (projects
+          already overdue before December 2026 got none, and are listed straight away). Email them
           (and the signatory, if different); if they still don’t post, mark the report overdue. If
           the recipient is a 501(c)(3), make updates optional instead.
         </p>
@@ -70,6 +82,17 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
               </td>
               <td className="p-2">
                 <Link href={`/${p.creator.username}`}>{p.creator.full_name}</Link>
+                {p.recipientKind && (
+                  <div
+                    className={
+                      p.recipientKind === 'us_501c3'
+                        ? 'text-xs font-semibold text-emerald-700'
+                        : 'text-xs text-gray-500'
+                    }
+                  >
+                    {RECIPIENT_KIND_LABELS[p.recipientKind] ?? p.recipientKind}
+                  </div>
+                )}
                 {p.signatoryEmail && p.signatoryEmail !== p.creatorEmail && (
                   <div className="text-xs text-gray-500">signatory: {p.signatoryEmail}</div>
                 )}
