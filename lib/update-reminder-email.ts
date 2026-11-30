@@ -21,13 +21,22 @@ const link = (href: string, html: string) =>
 
 const para = (html: string) => `<p style="margin: 0 0 14px; line-height: 1.5em;">${html}</p>`
 
-// A 28px round photo, or the first letter on grey for people without one.
+// Supabase-hosted photos come as a 56px square crop (sharp at 28px, and never stretched into an
+// oval in clients that ignore object-fit); other hosts' photos as they are.
+function thumbnail(url: string) {
+  return url.includes('/storage/v1/object/public/')
+    ? `${url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}?width=56&height=56&resize=cover`
+    : url
+}
+
+// A 28px round photo, or the first letter on grey for people without one. Links to their profile;
+// their name shows on hover.
 function face(p: AudiencePerson) {
-  const alt = escapeHtml(p.full_name || p.username)
+  const name = escapeHtml(p.full_name || p.username)
   const inner = p.avatar_url
-    ? `<img src="${escapeHtml(p.avatar_url)}" width="28" height="28" alt="${alt}" title="${alt}" style="display: block; width: 28px; height: 28px; border-radius: 14px; object-fit: cover;" />`
-    : `<div title="${alt}" style="width: 28px; height: 28px; border-radius: 14px; background: #e5e7eb; color: #4b5563; font-size: 13px; line-height: 28px; text-align: center;">${escapeHtml(firstName(p).slice(0, 1).toUpperCase())}</div>`
-  return `<td style="padding: 0 4px 0 0;">${inner}</td>`
+    ? `<img src="${escapeHtml(thumbnail(p.avatar_url))}" width="28" height="28" alt="${name}" style="display: block; width: 28px; height: 28px; border-radius: 50%; border: 0; object-fit: cover;" />`
+    : `<div style="width: 28px; height: 28px; border-radius: 50%; background: #e5e7eb; color: #4b5563; font-size: 13px; line-height: 28px; text-align: center;">${escapeHtml(firstName(p).slice(0, 1).toUpperCase())}</div>`
+  return `<td style="padding: 0 4px 0 0;"><a href="${escapeHtml(`${SITE}/${p.username}`)}" target="_blank" title="${name}" style="text-decoration: none; display: block;">${inner}</a></td>`
 }
 
 function readerRow(people: AudiencePerson[], html: string) {

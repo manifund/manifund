@@ -1,21 +1,32 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Avatar } from '@/components/avatar'
+import { Tooltip } from '@/components/tooltip'
 import { names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
 
+// Each face shows the person's name on hover and opens their profile in a new tab, so the update
+// being written stays open.
 function Faces(props: { people: AudiencePerson[] }) {
   return (
     <div className="flex -space-x-1.5">
       {props.people.map((p) => (
-        <Avatar
-          key={p.id}
-          id={p.id}
-          username={p.username}
-          avatarUrl={p.avatar_url}
-          size="xs"
-          noLink
-          className="ring-2 ring-white"
-        />
+        <Tooltip key={p.id} text={p.full_name || p.username}>
+          <a
+            href={`/${p.username}`}
+            target="_blank"
+            rel="noreferrer"
+            className="block rounded-full"
+          >
+            <Avatar
+              id={p.id}
+              username={p.username}
+              avatarUrl={p.avatar_url}
+              size="xs"
+              noLink
+              className="ring-2 ring-white transition hover:ring-orange-300"
+            />
+          </a>
+        </Tooltip>
       ))}
     </div>
   )
