@@ -755,7 +755,7 @@ export function generateHtmlDigest(d: DigestContent): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <title>Manifund weekly digest</title>
-  <link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:wght@650&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:wght@700&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:#ffffff;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
@@ -763,9 +763,9 @@ export function generateHtmlDigest(d: DigestContent): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};">
         <tr><td>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-            <td style="font-family:${LOGO_FONT};font-size:24px;font-weight:650;line-height:28px;color:${C.accent};">${link(
+            <td style="font-family:${LOGO_FONT};font-size:24px;font-weight:700;line-height:40px;color:${C.accent};">${link(
               SITE,
-              `<span style="vertical-align:middle;">Manifund</span><img src="${SITE}/Manifox.png" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;margin-left:4px;vertical-align:middle;border:0;" />`,
+              `<img src="${SITE}/Manifox.png" width="40" height="40" alt="" style="display:inline-block;width:40px;height:40px;margin:0 4px 0 0;vertical-align:middle;border:0;" /><span style="display:inline-block;vertical-align:middle;padding-top:4px;">Manifund</span>`,
               `color:${C.accent};font-family:${LOGO_FONT};`
             )}</td>
             <td align="right" style="font-size:13px;color:${C.muted};">${weekStart.replace(/, \d{4}$/, '')} to ${weekEnd}</td>

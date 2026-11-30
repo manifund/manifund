@@ -34,13 +34,7 @@ export default async function DigestPage(props: { searchParams: Promise<{ week?:
 
   return (
     <div className="px-4 pb-16 pt-6 lg:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Weekly digest</h1>
-      <p className="mt-1 max-w-xl text-sm font-light text-gray-600">
-        The email that goes out every Monday to regrantors, donors and active members. Past weeks
-        are rebuilt with today&apos;s digest code, so you can see how changes would have played out.
-      </p>
-
-      <div className="mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6">
+      <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6">
         <WeekList past={past} selected={selected} nextSend={nextSend} />
         <Suspense key={selected?.key ?? 'now'} fallback={<PreviewSkeleton />}>
           <Preview selected={selected} nextSend={nextSend} />
