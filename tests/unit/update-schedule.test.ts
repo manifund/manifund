@@ -52,6 +52,18 @@ describe('P26 reminders on the due date, a week later and two weeks later', () =
     expect(reminderStep(due, day('2027-03-01'))).toBe(2)
     expect(reminderStep(due, day('2027-06-01'))).toBe(2)
   })
+  test('"due today" goes out on the due date, whatever time the last update was posted', () => {
+    const due = nextUpdateDue({
+      intervalMonths: 3,
+      lastUpdateAt: '2027-01-10T23:30:00Z',
+      approvedAt: null,
+      createdAt: '2026-12-01T00:00:00Z',
+    })
+    expect(dueOn(due)).toBe('2027-04-10')
+    // The daily run is at 15:00 UTC.
+    expect(reminderStep(due, new Date('2027-04-10T15:00:00Z'))).toBe(0)
+    expect(reminderStep(due, new Date('2027-04-09T15:00:00Z'))).toBeNull()
+  })
   test('deadlines from before the schedule went live are not tracked', () => {
     expect(isTracked(day('2026-11-15'))).toBe(false)
     expect(isTracked(day('2026-12-01'))).toBe(true)

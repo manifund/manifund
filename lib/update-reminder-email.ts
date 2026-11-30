@@ -1,5 +1,5 @@
-import { format } from 'date-fns'
-import type { ReminderStep } from '@/utils/update-schedule'
+import { formatDateUtc } from '@/utils/formatting'
+import { dueOn, type ReminderStep } from '@/utils/update-schedule'
 import { firstName, names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
 import { escapeHtml } from '@/utils/email'
 import { notificationModel } from '@/lib/notifications/notification-email'
@@ -111,17 +111,22 @@ export function reminderEmail(
     dueDate: Date
     step: ReminderStep
     audience: UpdateAudience
+    now?: Date
   }
 ) {
   const { title, slug, type, update_interval_months, updates_optional, dueDate, step } = props
   const funders = type === 'cert' ? 'investors' : 'donors'
-  const dueText = format(dueDate, 'MMMM do')
+  const dueText = formatDateUtc(dueDate, { month: 'long', day: 'numeric' })
+  const dueToday = dueOn(dueDate) === dueOn(props.now ?? new Date())
   const projectLink = link(projectUrl(slug), escapeHtml(title))
 
   const opening =
-    step === 0
+    // "Due today" only on the due date itself (a run can be missed, e.g. around a deploy).
+    dueToday
       ? [`A progress update on `, ` is due today (${dueText}).`]
-      : [`A progress update on `, ` was due on ${dueText}, and we haven't seen one yet.`]
+      : step === 0
+        ? [`A progress update on `, ` was due on ${dueText}.`]
+        : [`A progress update on `, ` was due on ${dueText}, and we haven't seen one yet.`]
   const why = `Your grant agreement asks for an update at least every ${update_interval_months} months, so Manifund and your ${funders} know how things are going. It can be short and informal: what you've done so far, what's next, and anything you need help with.`
   const escalation =
     step === 2 && !updates_optional
@@ -150,7 +155,9 @@ export function reminderEmail(
   return notificationModel({
     subject:
       step === 0
-        ? `Your update on ${title} is due today`
+        ? dueToday
+          ? `Your update on ${title} is due today`
+          : `Your update on ${title} is due`
         : step === 1
           ? `Reminder: your update on ${title} is overdue`
           : `Final reminder: your update on ${title} is overdue`,
@@ -169,7 +176,7 @@ export function monthlyReminderEmail(
   const funders = type === 'cert' ? 'investors' : 'donors'
   const projectLink = link(projectUrl(slug), escapeHtml(title))
   const ask = `Want to share how it's going? Monthly updates are optional but encouraged, and they can be short and informal: what you've done so far, what's next, and anything you need help with. They're a good chance to get feedback, help, and support from ${funders}.`
-  const why = `Your next required update is due on ${format(dueDate, 'MMMM do')}.`
+  const why = `Your next required update is due on ${formatDateUtc(dueDate, { month: 'long', day: 'numeric' })}.`
 
   const html = [
     para(`It's been a month since your last update on ${projectLink}.`),

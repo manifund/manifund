@@ -1,4 +1,13 @@
-import { addDays, addMonths, format } from 'date-fns'
+// Day arithmetic in UTC, so the dates don't depend on the server's time zone.
+const DAY_MS = 86_400_000
+const addDays = (d: Date, days: number) => new Date(d.getTime() + days * DAY_MS)
+// Like date-fns addMonths, in UTC: Jan 31 + 1 month = Feb 28.
+function addMonths(d: Date, months: number) {
+  const y = d.getUTCFullYear()
+  const m = d.getUTCMonth() + months
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last)))
+}
 
 // When progress updates are due, and which reminder a project is at (P25-P27).
 // Pure functions: the reminder cron, the admin pages and the project page share them.
@@ -24,8 +33,11 @@ export type UpdateScheduleInput = {
 
 // Deadlines roll: the next update is due one interval after the latest one, or after
 // approval if there hasn't been one yet (P25).
+// Whole days (UTC midnight): the daily run then sends "due today" on the due date itself,
+// whatever time of day the last update was posted.
 export function updateAnchor(input: UpdateScheduleInput): Date {
-  return new Date(input.lastUpdateAt ?? input.approvedAt ?? input.createdAt)
+  const at = new Date(input.lastUpdateAt ?? input.approvedAt ?? input.createdAt)
+  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
 }
 export function nextUpdateDue(input: UpdateScheduleInput): Date {
   return addMonths(updateAnchor(input), input.intervalMonths)
@@ -77,7 +89,7 @@ export function needsAdminFollowUp(props: { due: Date; now: Date; updatesOptiona
   return isTracked(due) ? reminderStep(due, now) === 2 : now >= due
 }
 
-// update_reminders.due_on is a date column.
+// update_reminders.due_on is a date column (UTC, like the due dates).
 export function dueOn(due: Date) {
-  return format(due, 'yyyy-MM-dd')
+  return due.toISOString().slice(0, 10)
 }
