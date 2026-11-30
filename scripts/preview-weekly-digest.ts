@@ -1,30 +1,17 @@
 import { writeFileSync } from 'fs'
 import { createAdminClient } from '@/db/edge'
-import {
-  getHighlyRatedStillRaising,
-  getNewProjectsLastWeek,
-  getNotableCommentsLastWeek,
-  getNotableGrantsLastWeek,
-  generateHtmlDigest,
-} from '../utils/weekly-digest'
+import { buildWeeklyDigest } from '../utils/weekly-digest'
 
+// Usage: bun scripts/preview-weekly-digest.ts [ISO date to build as of]. Also at manifund.org/digest
 async function previewWeeklyDigest() {
   const supabase = createAdminClient()
-
-  const highlyRated = await getHighlyRatedStillRaising(supabase)
-  const [projects, notableComments, notableGrants] = await Promise.all([
-    getNewProjectsLastWeek(supabase, new Set(highlyRated.map((p) => p.id))),
-    getNotableCommentsLastWeek(supabase),
-    getNotableGrantsLastWeek(supabase, 15),
-  ])
-
+  const now = process.argv[2] ? new Date(process.argv[2]) : new Date()
+  const { htmlBody, counts } = await buildWeeklyDigest(supabase, now)
   console.log(
-    `Found ${highlyRated.length} highly rated, ${projects.length} new projects, ${notableComments.length} comments, ${notableGrants.length} grants`
+    `Found ${counts.featured} highly rated, ${counts.projects} new projects, ${counts.comments} comments, ${counts.grants} grants`
   )
-
-  const html = generateHtmlDigest(projects, notableComments, notableGrants, highlyRated)
   const outPath = '/tmp/digest-preview.html'
-  writeFileSync(outPath, html)
+  writeFileSync(outPath, htmlBody)
   console.log(`Wrote preview to ${outPath}`)
 }
 

@@ -101,8 +101,7 @@ const escapeHtml = (text: string): string =>
 const getDisplayName = (profile?: { full_name?: string; username?: string }): string =>
   profile?.full_name || profile?.username || 'Anonymous'
 
-const formatWeekRange = (): WeekRange => {
-  const now = new Date()
+const formatWeekRange = (now: Date): WeekRange => {
   const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
   const options: Intl.DateTimeFormatOptions = {
     month: 'short',
@@ -116,11 +115,13 @@ const formatWeekRange = (): WeekRange => {
   }
 }
 
-const getOneWeekAgo = (): Date => {
-  const date = new Date()
-  date.setDate(date.getDate() - 7)
-  return date
-}
+const getOneWeekAgo = (now: Date): Date => new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+
+// The digest can be rebuilt as of a past moment (the /digest archive). Rows created after it are
+// dropped; values with no history (karma, votes, reactions, names) are today's.
+const isPast = (now: Date) => now.getTime() < Date.now() - 60 * 60 * 1000
+const before = (now: Date) => (row: { created_at: string }) =>
+  new Date(row.created_at).getTime() <= now.getTime()
 
 // Supabase's PostgREST rejects an `.in(col, ids)` once the id list makes the
 // request URL too long, returning a "Bad Request"
@@ -175,7 +176,8 @@ const PROJECT_FIELDS = `
 // Adds the votes, comments, bids and txns the cards and ranking need
 async function hydrateProjects(
   supabase: SupabaseClient,
-  projectsBase: any[]
+  projectsBase: any[],
+  now: Date
 ): Promise<FullProject[]> {
   if (!projectsBase.length) return []
   const projectIds = projectsBase.map((p) => p.id)
@@ -184,7 +186,7 @@ async function hydrateProjects(
       supabase.from('project_votes').select('project_id, magnitude').in('project_id', chunk)
     ),
     selectByIdsChunked(projectIds, (chunk) =>
-      supabase.from('comments').select('project, id').in('project', chunk)
+      supabase.from('comments').select('project, id, created_at').in('project', chunk)
     ),
     selectByIdsChunked(projectIds, (chunk) =>
       supabase.from('bids').select('*').in('project', chunk)
@@ -193,51 +195,83 @@ async function hydrateProjects(
       supabase.from('txns').select('*').in('project', chunk)
     ),
   ])
+  const past = isPast(now)
   return projectsBase.map((project) => ({
     ...project,
+    project_ai_evals: (project.project_ai_evals ?? []).filter(before(now)),
     project_votes: votes.filter((v) => v.project_id === project.id),
-    comments: comments.filter((c) => c.project === project.id),
-    bids: bids.filter((b) => b.project === project.id),
-    txns: txns.filter((t) => t.project === project.id),
+    comments: comments.filter((c) => c.project === project.id && before(now)(c)),
+    bids: bids
+      .filter((b) => b.project === project.id && before(now)(b))
+      // A bid since accepted or declined was still pending back then
+      .map((b) =>
+        past && (b.status === 'accepted' || b.status === 'declined')
+          ? { ...b, status: 'pending' }
+          : b
+      ),
+    txns: txns.filter((t) => t.project === project.id && before(now)(t)),
     project_transfers: [],
     project_follows: [],
   }))
 }
 
 // Proposals rated 4-5 still short of their minimum, in their first week or the week before they close
-export async function getHighlyRatedStillRaising(supabase: SupabaseClient): Promise<FullProject[]> {
+export async function getHighlyRatedStillRaising(
+  supabase: SupabaseClient,
+  now = new Date()
+): Promise<FullProject[]> {
+  const past = isPast(now)
+  // In the past, a project funded or closed since was still a proposal if it hadn't yet closed
   const { data } = await supabase
     .from('projects')
     .select(PROJECT_FIELDS)
-    .eq('stage', 'proposal')
+    .in('stage', past ? ['proposal', 'active', 'not funded', 'complete'] : ['proposal'])
+    .lte('created_at', now.toISOString())
     .throwOnError()
-  const rated = (data ?? []).filter(
-    (p: any) =>
-      (aiRankingScore(p.project_ai_evals) ?? 0) >= DIGEST_PROJECT_RULES.highlyRatedMinScore
-  )
-  return selectHighlyRatedStillRaising(await hydrateProjects(supabase, rated), Date.now())
+  const rated = (data ?? [])
+    .map((p: any) => ({ ...p, project_ai_evals: (p.project_ai_evals ?? []).filter(before(now)) }))
+    .filter(
+      (p: any) =>
+        (aiRankingScore(p.project_ai_evals) ?? 0) >= DIGEST_PROJECT_RULES.highlyRatedMinScore &&
+        (!past || p.stage === 'proposal' || (closesAt(p) ?? 0) > now.getTime())
+    )
+    .map((p: any) => (past ? { ...p, stage: 'proposal' } : p))
+  return selectHighlyRatedStillRaising(await hydrateProjects(supabase, rated, now), now.getTime())
 }
 
 // The week's new projects, ranked by karma plus the AI head start
 export async function getNewProjectsLastWeek(
   supabase: SupabaseClient,
-  excludeIds = new Set<string>()
+  excludeIds = new Set<string>(),
+  now = new Date()
 ): Promise<FullProject[]> {
   const { data } = await supabase
     .from('projects')
     .select(PROJECT_FIELDS)
     .neq('stage', 'hidden')
     .neq('stage', 'draft')
-    .gte('created_at', getOneWeekAgo().toISOString())
+    .gte('created_at', getOneWeekAgo(now).toISOString())
+    .lte('created_at', now.toISOString())
     .throwOnError()
-  return selectNewProjects(await hydrateProjects(supabase, data ?? []), Date.now(), excludeIds)
+  // In the past, a project funded or closed since was still a proposal if it hadn't yet closed
+  const asOfThen = (data ?? []).map((p: any) =>
+    isPast(now) && p.stage !== 'proposal' && (closesAt(p) ?? 0) > now.getTime()
+      ? { ...p, stage: 'proposal' }
+      : p
+  )
+  return selectNewProjects(
+    await hydrateProjects(supabase, asOfThen, now),
+    now.getTime(),
+    excludeIds
+  )
 }
 
 export async function getNotableCommentsLastWeek(
   supabase: SupabaseClient,
-  limit = NOTABLE_COMMENT_RULES.limit
+  limit = NOTABLE_COMMENT_RULES.limit,
+  now = new Date()
 ): Promise<NotableComment[]> {
-  const oneWeekAgo = getOneWeekAgo()
+  const oneWeekAgo = getOneWeekAgo(now)
 
   const [{ data: regrantors }, { data: comments }] = await Promise.all([
     supabase.from('profiles').select('id').eq('regranter_status', true).throwOnError(),
@@ -252,6 +286,7 @@ export async function getNotableCommentsLastWeek(
     `
       )
       .gte('created_at', oneWeekAgo.toISOString())
+      .lte('created_at', now.toISOString())
       .not('project', 'is', null) // the digest is about project comments
       .is('deleted_at', null)
       .is('held_at', null)
@@ -302,9 +337,10 @@ export async function getNotableCommentsLastWeek(
 
 export async function getNotableGrantsLastWeek(
   supabase: SupabaseClient,
-  limit = 15
+  limit = 15,
+  now = new Date()
 ): Promise<NotableGrant[]> {
-  const oneWeekAgo = getOneWeekAgo()
+  const oneWeekAgo = getOneWeekAgo(now)
 
   const [{ data: regrantors }, { data: bids }, { data: donations }] = await Promise.all([
     supabase.from('profiles').select('id').eq('regranter_status', true).throwOnError(),
@@ -319,6 +355,7 @@ export async function getNotableGrantsLastWeek(
       )
       .neq('status', 'deleted')
       .gte('created_at', oneWeekAgo.toISOString())
+      .lte('created_at', now.toISOString())
       .not('project', 'is', null) // the digest is about project comments
       .neq('projects.stage', 'hidden')
       .order('created_at', { ascending: false })
@@ -338,6 +375,7 @@ export async function getNotableGrantsLastWeek(
       .not('project', 'is', null)
       .not('from_id', 'is', null)
       .gte('created_at', oneWeekAgo.toISOString())
+      .lte('created_at', now.toISOString())
       .not('project', 'is', null) // the digest is about project comments
       .neq('projects.stage', 'hidden')
       .order('created_at', { ascending: false })
@@ -402,8 +440,10 @@ export async function getNotableGrantsLastWeek(
     ...(bids ?? []).map((bid: any) => ({
       id: bid.id,
       amount: bid.amount,
-      // An accepted bid has already turned into a donation; say so
-      kind: (bid.status === 'accepted' ? 'donation' : 'bid') as NotableGrant['kind'],
+      // An accepted bid has already turned into a donation; say so (unless that's still ahead)
+      kind: (bid.status === 'accepted' && !isPast(now)
+        ? 'donation'
+        : 'bid') as NotableGrant['kind'],
       createdAt: bid.created_at,
       donorId: bid.bidder,
       projectId: bid.project,
@@ -660,9 +700,10 @@ export function generateHtmlDigest(
   projects: FullProject[],
   notableComments: NotableComment[] = [],
   notableGrants: NotableGrant[] = [],
-  highlyRated: FullProject[] = []
+  highlyRated: FullProject[] = [],
+  now = new Date()
 ): string {
-  const { weekStart, weekEnd } = formatWeekRange()
+  const { weekStart, weekEnd } = formatWeekRange(now)
 
   const highlyRatedSection = highlyRated.length
     ? generateCardsSection(
@@ -715,9 +756,10 @@ export function generatePlaintextDigest(
   projects: FullProject[],
   notableComments: NotableComment[] = [],
   notableGrants: NotableGrant[] = [],
-  highlyRated: FullProject[] = []
+  highlyRated: FullProject[] = [],
+  now = new Date()
 ): string {
-  const { weekStart, weekEnd } = formatWeekRange()
+  const { weekStart, weekEnd } = formatWeekRange(now)
 
   let text = `Manifund: Weekly Digest\n${weekStart} - ${weekEnd}\n\n`
   const projectLine = (project: FullProject) => {
@@ -758,24 +800,48 @@ export function generatePlaintextDigest(
   return text
 }
 
+export const DIGEST_FROM = 'Manifund Digest <digest@manifund.org>'
+
+export type BuiltDigest = {
+  subject: string
+  htmlBody: string
+  textBody: string
+  counts: { featured: number; projects: number; comments: number; grants: number }
+}
+
+// The digest as it would be sent at `now` (default: right now)
+export async function buildWeeklyDigest(
+  supabase: SupabaseClient,
+  now = new Date()
+): Promise<BuiltDigest> {
+  const highlyRated = await getHighlyRatedStillRaising(supabase, now)
+  const [projects, notableComments, notableGrants] = await Promise.all([
+    getNewProjectsLastWeek(supabase, new Set(highlyRated.map((p) => p.id)), now),
+    getNotableCommentsLastWeek(supabase, NOTABLE_COMMENT_RULES.limit, now),
+    getNotableGrantsLastWeek(supabase, 15, now),
+  ])
+  const { weekStart } = formatWeekRange(now)
+  return {
+    subject: `Manifund: Weekly Digest, from ${weekStart}`,
+    htmlBody: generateHtmlDigest(projects, notableComments, notableGrants, highlyRated, now),
+    textBody: generatePlaintextDigest(projects, notableComments, notableGrants, highlyRated, now),
+    counts: {
+      featured: highlyRated.length,
+      projects: projects.length,
+      comments: notableComments.length,
+      grants: notableGrants.length,
+    },
+  }
+}
+
 // Main function
 export async function sendWeeklyDigest(supabase: SupabaseClient): Promise<void> {
   console.log('Starting weekly digest generation...')
 
-  const highlyRated = await getHighlyRatedStillRaising(supabase)
-  const [projects, notableComments, notableGrants] = await Promise.all([
-    getNewProjectsLastWeek(supabase, new Set(highlyRated.map((p) => p.id))),
-    getNotableCommentsLastWeek(supabase),
-    getNotableGrantsLastWeek(supabase, 15),
-  ])
-
-  const { weekStart } = formatWeekRange()
-  const subject = `Manifund: Weekly Digest, from ${weekStart}`
-  const htmlBody = generateHtmlDigest(projects, notableComments, notableGrants, highlyRated)
-  const textBody = generatePlaintextDigest(projects, notableComments, notableGrants, highlyRated)
+  const { subject, htmlBody, textBody, counts } = await buildWeeklyDigest(supabase)
 
   console.log(
-    `Found ${highlyRated.length} highly rated, ${projects.length} new projects, ${notableComments.length} notable comments, ${notableGrants.length} notable grants`
+    `Found ${counts.featured} highly rated, ${counts.projects} new projects, ${counts.comments} notable comments, ${counts.grants} notable grants`
   )
 
   // Karma 50+, $1,000+ deposited, or a regrantor (N8)
@@ -791,7 +857,7 @@ export async function sendWeeklyDigest(supabase: SupabaseClient): Promise<void> 
     subject,
     htmlBody,
     textBody,
-    fromEmail: 'Manifund Digest <digest@manifund.org>',
+    fromEmail: DIGEST_FROM,
     messageStream: 'broadcast' as const,
   }))
 
