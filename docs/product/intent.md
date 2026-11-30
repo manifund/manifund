@@ -75,9 +75,9 @@ rules. The overview of the code and services is in `../README.md`.
 
 - **Comments** on projects and on people's profiles: questions, answers, reasoning, appraisals. Edits
   keep every version visible; moderators can remove a comment with a public reason. Details: `comments/`.
-- **Progress updates and final reports** are comments by the project's creator. Active projects owe one every two
-  months (six under older agreements); missed ones are followed up and, if still missing, the project is marked
-  publicly and paused. Details: `projects/` (P24-P33).
+- **Progress updates and final reports** are comments by the project's creator. Active projects owe one every
+  three months (six under older agreements), with an optional reminder in the months between; missed ones are
+  followed up and, if still missing, the project is marked publicly and paused. Details: `projects/` (P24-P34).
 - **Reactions**, including tips (small amounts of charity money to the commenter, as thanks).
 - **Following** a project (automatic when you give, vote or comment) brings its news; **notifications** gather
   what's relevant to you, in the app and by email.

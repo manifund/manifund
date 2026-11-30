@@ -68,8 +68,9 @@ export default function GranteeFaqPage() {
         <h2>What updates are required when I receive a grant through Manifund?</h2>
         <p>
           Projects that sign their agreements in December 2026 or later are required to post updates
-          every 2 months; for older projects, it&apos;s every 6 months. A final report is also
-          required when the project is closed.
+          every 3 months; for older projects, it&apos;s every 6 months. A final report is also
+          required when the project is closed. In the months in between, we&apos;ll send a reminder
+          to post an optional update.
         </p>
         <p>
           You can post an update from your project page by clicking &hellip; &rarr; Post an update.

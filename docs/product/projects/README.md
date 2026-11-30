@@ -101,13 +101,13 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
 
 ## Progress updates and accountability
 
-Grantees owe us progress updates (grant agreement clause 4.2). Until December 2026 almost none posted, nothing
+Grantees owe us progress updates (grant agreement clause 4.2), and are invited to post more often. Until December 2026 almost none posted, nothing
 happened when they didn't, and nobody at Manifund read the ones that did. Now updates have a deadline, missed ones
 are followed up by a person, and a project that still won't report is marked publicly and stops receiving or
 paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib/update-accountability.ts`,
 `pages/api/request-updates.ts` (daily cron) and `app/api/update-accountability/route.ts` (admin actions).
 
-- **P24** A project owes a progress update at least every 2 months if it signed the individual agreement v4 or the
+- **P24** A project owes a progress update at least every 3 months if it signed the individual agreement v4 or the
   org agreement v2 or later, and every 6 months under earlier versions (`projects.update_interval_months`, set at
   signing). Signed agreements keep the clause they were signed with (P22).
 - **P25** Deadlines roll: the next update is due one interval after the latest progress update, or after the
@@ -136,7 +136,10 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
 - **P32** Every progress update and final report goes to `/admin/updates` until an admin has read it: reacting to
   it or replying to it marks it read (`comments.admin_seen_at`), as does "Mark read" on that page.
 - **P33** The update form shows who will read the update, by name and face: the project's followers, who are
-  notified, and the Manifund admins.
+  notified, and the Manifund admins. The reminder emails (P26, P34) name them too.
+- **P34** Projects on the 3-month schedule also get one optional reminder a month in between required updates
+  (one and two months after their latest update or approval), 501(c)(3)s included. Creator only, one email each
+  (`update_reminders.step = -1`), never followed up. Projects on the 6-month schedule don't get them.
 
 ## Record of what was agreed
 

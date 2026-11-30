@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   isTracked,
   needsAdminFollowUp,
+  monthlyReminderDate,
   nextUpdateDue,
   reminderStep,
   dueOn,
@@ -13,27 +14,27 @@ import { updateIntervalForAgreement } from '@/utils/grant-agreement-write'
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`)
 
 describe('P24 the update interval comes from the agreement signed', () => {
-  test('2 months from individual v4 and org v2, 6 before that', () => {
-    expect(updateIntervalForAgreement({ version: 4 })).toBe(2)
+  test('3 months from individual v4 and org v2, 6 before that', () => {
+    expect(updateIntervalForAgreement({ version: 4 })).toBe(3)
     expect(updateIntervalForAgreement({ version: 3 })).toBe(6)
-    expect(updateIntervalForAgreement({ version: null, org_agreement_version: 2 })).toBe(2)
+    expect(updateIntervalForAgreement({ version: null, org_agreement_version: 2 })).toBe(3)
     expect(updateIntervalForAgreement({ version: null, org_agreement_version: 1 })).toBe(6)
   })
 })
 
 describe('P25 deadlines roll from the latest update, else approval', () => {
-  const base = { intervalMonths: 2, createdAt: '2026-10-01T00:00:00Z' }
+  const base = { intervalMonths: 3, createdAt: '2026-10-01T00:00:00Z' }
   test('from the latest update', () => {
     const due = nextUpdateDue({
       ...base,
       lastUpdateAt: '2027-01-10T00:00:00Z',
       approvedAt: '2026-11-01T00:00:00Z',
     })
-    expect(dueOn(due)).toBe('2027-03-10')
+    expect(dueOn(due)).toBe('2027-04-10')
   })
   test('from approval when there is no update yet', () => {
     const due = nextUpdateDue({ ...base, lastUpdateAt: null, approvedAt: '2026-12-15T00:00:00Z' })
-    expect(dueOn(due)).toBe('2027-02-15')
+    expect(dueOn(due)).toBe('2027-03-15')
   })
   test('from creation for old projects with no recorded approval', () => {
     const due = nextUpdateDue({ ...base, intervalMonths: 6, lastUpdateAt: null, approvedAt: null })
@@ -74,5 +75,28 @@ describe('P27 P28 after the last reminder, required updates go to the admins', (
     expect(needsAdminFollowUp({ due: old, now: day('2026-12-01'), updatesOptional: true })).toBe(
       false
     )
+  })
+})
+
+describe('P34 optional monthly reminders between required updates', () => {
+  const input = {
+    intervalMonths: 3,
+    lastUpdateAt: '2027-01-10T00:00:00Z',
+    approvedAt: null,
+    createdAt: '2026-12-01T00:00:00Z',
+  }
+  test('one and two months after the latest update, never on the due date', () => {
+    expect(monthlyReminderDate(input, day('2027-02-09'))).toBeNull()
+    expect(dueOn(monthlyReminderDate(input, day('2027-02-10'))!)).toBe('2027-02-10')
+    expect(dueOn(monthlyReminderDate(input, day('2027-03-20'))!)).toBe('2027-03-10')
+    // From the due date on, the required reminders take over; this stays at month 2.
+    expect(dueOn(monthlyReminderDate(input, day('2027-04-15'))!)).toBe('2027-03-10')
+  })
+  test('none for projects on the older 6-month agreements', () => {
+    expect(monthlyReminderDate({ ...input, intervalMonths: 6 }, day('2027-03-20'))).toBeNull()
+  })
+  test('none dated before the schedule went live', () => {
+    const early = { ...input, lastUpdateAt: '2026-10-15T00:00:00Z' }
+    expect(monthlyReminderDate(early, day('2026-11-20'))).toBeNull()
   })
 })

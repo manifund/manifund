@@ -25,12 +25,12 @@ export function clientIp(req: Request) {
 }
 
 // Clause 4.2: individual agreements from v4 and org agreements from v2 ask for an
-// update at least every 2 months; earlier ones every 6 (P24).
+// update at least every 3 months; earlier ones every 6 (P24).
 export function updateIntervalForAgreement(columns: Record<string, unknown>) {
   const version = typeof columns.version === 'number' ? columns.version : null
   const orgVersion =
     typeof columns.org_agreement_version === 'number' ? columns.org_agreement_version : null
-  return (orgVersion !== null ? orgVersion >= 2 : (version ?? 0) >= 4) ? 2 : 6
+  return (orgVersion !== null ? orgVersion >= 2 : (version ?? 0) >= 4) ? 3 : 6
 }
 
 // The full write sequence for an executed signature, shared by the self-sign

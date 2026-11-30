@@ -40,3 +40,22 @@ export function reminderEmail(props: {
           : 'Final reminder: your Manifund project update is overdue',
   }
 }
+
+// The optional monthly reminder (P34): between required updates, no follow-up.
+export function monthlyReminderEmail(props: {
+  title: string
+  slug: string
+  type: string
+  dueDate: Date
+  audience: UpdateAudience
+}) {
+  const { title, slug, type, dueDate } = props
+  const readers = audienceSentence(props.audience)
+  const funders = type === 'cert' ? 'investors' : 'donors'
+  return {
+    notifText: `It's been a month since your last update on "${title}". Want to share how it's going? Monthly updates are optional, and they can be short: what you did, what's next, and anything you need help with. They're a good way to keep your ${funders} close.${readers ? ` ${readers}` : ''} Your next required update is due on ${format(dueDate, 'MMMM do')}.`,
+    buttonUrl: `https://manifund.org/projects/${slug}#creator-actions`,
+    buttonText: 'Post an update',
+    subject: `Share a quick update on ${title}?`,
+  }
+}

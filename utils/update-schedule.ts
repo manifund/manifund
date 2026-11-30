@@ -24,9 +24,33 @@ export type UpdateScheduleInput = {
 
 // Deadlines roll: the next update is due one interval after the latest one, or after
 // approval if there hasn't been one yet (P25).
+export function updateAnchor(input: UpdateScheduleInput): Date {
+  return new Date(input.lastUpdateAt ?? input.approvedAt ?? input.createdAt)
+}
 export function nextUpdateDue(input: UpdateScheduleInput): Date {
-  const anchor = input.lastUpdateAt ?? input.approvedAt ?? input.createdAt
-  return addMonths(new Date(anchor), input.intervalMonths)
+  return addMonths(updateAnchor(input), input.intervalMonths)
+}
+
+// The required interval under the current agreements (P24). Projects on it also get an optional
+// monthly reminder in the months between required updates (P34).
+export const REQUIRED_INTERVAL_MONTHS = 3
+
+// update_reminders.step for the optional monthly reminder; 0-2 are the required ones.
+export const MONTHLY_STEP = -1 as const
+
+// P34: the optional monthly reminder that has come due, if any: one month, two months... after the
+// latest update (or approval), before the required one is due. Only the latest is returned, so a
+// missed run doesn't send a backlog. None for projects on the older 6-month agreements, and none
+// dated before the schedule went live.
+export function monthlyReminderDate(input: UpdateScheduleInput, now: Date): Date | null {
+  if (input.intervalMonths !== REQUIRED_INTERVAL_MONTHS) return null
+  const anchor = updateAnchor(input)
+  let latest: Date | null = null
+  for (let k = 1; k < input.intervalMonths; k++) {
+    const date = addMonths(anchor, k)
+    if (now >= date) latest = date
+  }
+  return latest && isTracked(latest) ? latest : null
 }
 
 // The latest reminder step that has come due, or null if the deadline hasn't arrived.

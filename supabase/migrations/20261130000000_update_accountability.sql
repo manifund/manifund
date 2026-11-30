@@ -1,6 +1,6 @@
 -- Progress-update accountability (docs/product/projects/README.md, P24-P31).
 --
--- 1. Each project has an update interval: 6 months under the old agreements, 2 months for projects that sign
+-- 1. Each project has an update interval: 6 months under the old agreements, 3 months for projects that sign
 --    agreement v4 (individual) or v2 (org). Projects run by a 501(c)(3) can have updates marked optional.
 -- 2. update_reminders logs each reminder email, so the daily cron sends each step once per deadline.
 -- 3. Admins record a follow-up, then can mark a project's report overdue. While it is set the project takes no

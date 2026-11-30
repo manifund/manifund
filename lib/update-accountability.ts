@@ -133,6 +133,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
         .from('update_reminders')
         .select('project_id, due_on')
         .in('project_id', chunk)
+        .gte('step', 0) // required reminders only, not the optional monthly ones (P34)
         .order('id')
         .range(from, to)
         .throwOnError()
