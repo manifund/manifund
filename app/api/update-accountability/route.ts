@@ -113,7 +113,7 @@ export async function POST(req: Request) {
 
       const model = {
         notifText: `Your project "${project.title}" is now marked as having an overdue progress report. Until you post an update, the project can't receive donations, and you can't withdraw funds or start new projects on Manifund. Posting an update clears this right away.`,
-        buttonUrl: `https://manifund.org/projects/${project.slug}#creator-actions`,
+        buttonUrl: `https://manifund.org/projects/${project.slug}?action=update`,
         buttonText: 'Post an update',
         subject: 'Your Manifund project report is overdue',
       }

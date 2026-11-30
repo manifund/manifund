@@ -17,7 +17,7 @@ export async function ReportOverdueNotice(props: { userId: string; action: strin
       <ul className="mt-3 list-disc pl-5">
         {projects.map((p) => (
           <li key={p.slug}>
-            <Link href={`/projects/${p.slug}#creator-actions`} className="font-medium underline">
+            <Link href={`/projects/${p.slug}?action=update`} className="font-medium underline">
               {p.title}
             </Link>
           </li>

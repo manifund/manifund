@@ -1,61 +1,173 @@
 import { format } from 'date-fns'
 import type { ReminderStep } from '@/utils/update-schedule'
-import { audienceSentence, type UpdateAudience } from '@/utils/update-audience'
+import { firstName, names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
+import { escapeHtml } from '@/utils/email'
+import { notificationModel } from '@/lib/notifications/notification-email'
 
-// The update-due reminder (P26), for the GENERIC_NOTIF template.
-export function reminderEmail(props: {
-  title: string
-  slug: string
-  type: string
-  update_interval_months: number
-  updates_optional: boolean
-  dueDate: Date
-  step: ReminderStep
-  audience: UpdateAudience
-}) {
+// The update reminder emails (P26, P34), for the "notification" Postmark template
+// (TEMPLATE_IDS.NOTIFICATION): short paragraphs, a link to the project, the faces of who will read
+// the update (P33), and links that open the update and close forms directly (?action=).
+
+const SITE = 'https://manifund.org'
+const ORANGE = '#ea580c'
+
+type ProjectBits = { title: string; slug: string; type: string }
+
+const projectUrl = (slug: string, action?: 'update' | 'close') =>
+  `${SITE}/projects/${slug}${action ? `?action=${action}` : ''}`
+
+const link = (href: string, html: string) =>
+  `<a href="${escapeHtml(href)}" target="_blank" style="color: ${ORANGE}; text-decoration: none; font-weight: bold;">${html}</a>`
+
+const para = (html: string) => `<p style="margin: 0 0 14px; line-height: 1.5em;">${html}</p>`
+
+// A 28px round photo, or the first letter on grey for people without one.
+function face(p: AudiencePerson) {
+  const alt = escapeHtml(p.full_name || p.username)
+  const inner = p.avatar_url
+    ? `<img src="${escapeHtml(p.avatar_url)}" width="28" height="28" alt="${alt}" title="${alt}" style="display: block; width: 28px; height: 28px; border-radius: 14px; object-fit: cover;" />`
+    : `<div title="${alt}" style="width: 28px; height: 28px; border-radius: 14px; background: #e5e7eb; color: #4b5563; font-size: 13px; line-height: 28px; text-align: center;">${escapeHtml(firstName(p).slice(0, 1).toUpperCase())}</div>`
+  return `<td style="padding: 0 4px 0 0;">${inner}</td>`
+}
+
+function readerRow(people: AudiencePerson[], text: string) {
+  return (
+    `<table cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 0 0 10px;"><tr>` +
+    people.map(face).join('') +
+    `<td style="padding: 0 0 0 6px; font-size: 14px; line-height: 1.4em; color: #374151;">${escapeHtml(text)}</td>` +
+    `</tr></table>`
+  )
+}
+
+// Who will read the update, with their faces (P33); '' when nobody would.
+function readersHtml(audience: UpdateAudience) {
+  const { followers, followerCount, admins } = audience
+  const rows: string[] = []
+  if (followerCount > 0) {
+    rows.push(
+      readerRow(
+        followers,
+        `${names(followers, followerCount)} ${followerCount === 1 ? 'follows' : 'follow'} your project and will get your update by email.`
+      )
+    )
+  }
+  if (admins.length > 0) {
+    rows.push(
+      readerRow(admins, `${names(admins, admins.length)} from the Manifund team read every update.`)
+    )
+  }
+  if (!rows.length) return ''
+  return (
+    `<div style="margin: 4px 0 18px; padding: 12px 14px; background: #f9fafb; border-radius: 8px;">` +
+    `<div style="font-size: 13px; font-weight: bold; color: #111827; margin: 0 0 8px;">Who will read it</div>` +
+    rows.join('') +
+    `</div>`
+  )
+}
+
+function readersText(audience: UpdateAudience) {
+  const { followers, followerCount, admins } = audience
+  const lines: string[] = []
+  if (followerCount > 0) {
+    lines.push(
+      `${names(followers, followerCount)} ${followerCount === 1 ? 'follows' : 'follow'} your project and will get your update by email.`
+    )
+  }
+  if (admins.length > 0) {
+    lines.push(`${names(admins, admins.length)} from the Manifund team read every update.`)
+  }
+  return lines.length ? `Who will read it:\n${lines.join('\n')}` : ''
+}
+
+// The required-update reminder (P26): on the due date, a week later and two weeks later.
+export function reminderEmail(
+  props: ProjectBits & {
+    update_interval_months: number
+    updates_optional: boolean
+    dueDate: Date
+    step: ReminderStep
+    audience: UpdateAudience
+  }
+) {
   const { title, slug, type, update_interval_months, updates_optional, dueDate, step } = props
-  const readers = audienceSentence(props.audience)
   const funders = type === 'cert' ? 'investors' : 'donors'
   const dueText = format(dueDate, 'MMMM do')
+  const projectLink = link(projectUrl(slug), escapeHtml(title))
+
   const opening =
     step === 0
-      ? `A progress update on your project "${title}" is due today (${dueText}).`
-      : `A progress update on your project "${title}" was due on ${dueText} and we haven't seen one yet.`
-  const why = `Your grant agreement asks for an update at least every ${update_interval_months} months, so Manifund and your ${funders} know how things are going.`
-  const next =
+      ? [`A progress update on `, ` is due today (${dueText}).`]
+      : [`A progress update on `, ` was due on ${dueText}, and we haven't seen one yet.`]
+  const why = `Your grant agreement asks for an update at least every ${update_interval_months} months, so Manifund and your ${funders} know how things are going. It can be short: what you did, what's next, and anything you need help with.`
+  const escalation =
     step === 2 && !updates_optional
-      ? ' This is our last automatic reminder: next, someone from the Manifund team will follow up with you. Projects with an overdue report are marked publicly and can’t take donations or withdraw funds until they post.'
+      ? "This is our last automatic reminder. Next, someone from the Manifund team will follow up with you. Projects with an overdue report are marked publicly and can't receive donations or withdraw funds until they post."
       : ''
-  const close =
-    " If you're done working on this or want to end your grant period, you can close your project and post a final report instead."
-  return {
-    notifText: `${opening} ${why}${readers ? ` ${readers}` : ''}${next}${close}`,
-    buttonUrl: `https://manifund.org/projects/${slug}#creator-actions`,
-    buttonText: 'Post an update',
+  const closeBefore = "If you're done working on this or want to end your grant period, you can "
+  const closeLinkText = 'close your project and post a final report'
+
+  const html = [
+    para(`${opening[0]}${projectLink}${escapeHtml(opening[1])}`),
+    para(escapeHtml(why)),
+    readersHtml(props.audience),
+    escalation ? para(escapeHtml(escalation)) : '',
+    para(`${escapeHtml(closeBefore)}${link(projectUrl(slug, 'close'), closeLinkText)} instead.`),
+  ].join('')
+  const text = [
+    `${opening[0]}"${title}"${opening[1]}`,
+    why,
+    readersText(props.audience),
+    escalation,
+    `${closeBefore}${closeLinkText} instead: ${projectUrl(slug, 'close')}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
+  return notificationModel({
     subject:
       step === 0
-        ? 'Your Manifund project update is due today'
+        ? `Your update on ${title} is due today`
         : step === 1
-          ? 'Reminder: your Manifund project update is overdue'
-          : 'Final reminder: your Manifund project update is overdue',
-  }
+          ? `Reminder: your update on ${title} is overdue`
+          : `Final reminder: your update on ${title} is overdue`,
+    heading: step === 0 ? 'Your project update is due' : 'Your project update is overdue',
+    htmlContent: html,
+    textContent: text,
+    button: { url: projectUrl(slug, 'update'), text: 'Post an update' },
+  })
 }
 
 // The optional monthly reminder (P34): between required updates, no follow-up.
-export function monthlyReminderEmail(props: {
-  title: string
-  slug: string
-  type: string
-  dueDate: Date
-  audience: UpdateAudience
-}) {
+export function monthlyReminderEmail(
+  props: ProjectBits & { dueDate: Date; audience: UpdateAudience }
+) {
   const { title, slug, type, dueDate } = props
-  const readers = audienceSentence(props.audience)
   const funders = type === 'cert' ? 'investors' : 'donors'
-  return {
-    notifText: `It's been a month since your last update on "${title}". Want to share how it's going? Monthly updates are optional, and they can be short: what you did, what's next, and anything you need help with. They're a good way to keep your ${funders} close.${readers ? ` ${readers}` : ''} Your next required update is due on ${format(dueDate, 'MMMM do')}.`,
-    buttonUrl: `https://manifund.org/projects/${slug}#creator-actions`,
-    buttonText: 'Post an update',
+  const projectLink = link(projectUrl(slug), escapeHtml(title))
+  const ask =
+    "Want to share how it's going? Monthly updates are optional, and they can be short: what you did, what's next, and anything you need help with."
+  const why = `They're a good way to keep your ${funders} close. Your next required update is due on ${format(dueDate, 'MMMM do')}.`
+
+  const html = [
+    para(`It's been a month since your last update on ${projectLink}.`),
+    para(escapeHtml(ask)),
+    readersHtml(props.audience),
+    para(escapeHtml(why)),
+  ].join('')
+  const text = [
+    `It's been a month since your last update on "${title}".`,
+    ask,
+    readersText(props.audience),
+    why,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
+  return notificationModel({
     subject: `Share a quick update on ${title}?`,
-  }
+    heading: 'How is your project going?',
+    htmlContent: html,
+    textContent: text,
+    button: { url: projectUrl(slug, 'update'), text: 'Post an update' },
+  })
 }

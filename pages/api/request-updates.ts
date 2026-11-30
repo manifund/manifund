@@ -116,7 +116,7 @@ export default async function handler(req: NextRequest) {
         reason: 'update_due',
         projectId: project.id,
         email: templateEmail(
-          TEMPLATE_IDS.GENERIC_NOTIF,
+          TEMPLATE_IDS.NOTIFICATION,
           monthlyReminderEmail({ ...project, dueDate, audience }),
           project.creator
         ),
@@ -129,13 +129,13 @@ export default async function handler(req: NextRequest) {
       to: project.creator,
       reason: 'update_due',
       projectId: project.id,
-      email: templateEmail(TEMPLATE_IDS.GENERIC_NOTIF, model, project.creator),
+      email: templateEmail(TEMPLATE_IDS.NOTIFICATION, model, project.creator),
     })
     const signatory = signatoryOf.get(project.id)?.trim()
     const creatorEmail = emailOf.get(project.creator)
     if (signatory && signatory.toLowerCase() !== creatorEmail?.toLowerCase()) {
       await notifyAddressOnly(() =>
-        sendTemplateEmail(TEMPLATE_IDS.GENERIC_NOTIF, model, undefined, signatory)
+        sendTemplateEmail(TEMPLATE_IDS.NOTIFICATION, model, undefined, signatory)
       )
     }
     sent++
