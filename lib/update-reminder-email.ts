@@ -150,9 +150,8 @@ export function monthlyReminderEmail(
   const { title, slug, type, dueDate } = props
   const funders = type === 'cert' ? 'investors' : 'donors'
   const projectLink = link(projectUrl(slug), escapeHtml(title))
-  const ask =
-    "Want to share how it's going? Monthly updates are optional, and they can be short: what you did, what's next, and anything you need help with."
-  const why = `They're a good way to keep your ${funders} close. Your next required update is due on ${format(dueDate, 'MMMM do')}.`
+  const ask = `Want to share how it's going? Monthly updates are optional but encouraged, and they can be short and informal: what you've done so far, what's next, and anything you need help with. They're a good chance to get feedback, help, and support from ${funders}.`
+  const why = `Your next required update is due on ${format(dueDate, 'MMMM do')}.`
 
   const html = [
     para(`It's been a month since your last update on ${projectLink}.`),
