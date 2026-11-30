@@ -157,10 +157,6 @@ export function GrantVerdict(props: {
                     />
                     <label htmlFor="updates-optional">
                       The recipient is a 501(c)(3), or a project fiscally sponsored by one
-                      <span className="block text-sm text-gray-500">
-                        Progress updates become optional: they get reminders, but no admin follow-up
-                        and no overdue mark.
-                      </span>
                     </label>
                   </Row>
                 </>
