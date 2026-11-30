@@ -125,7 +125,7 @@ toggle. The single source of truth is the `ADMINS` array in `isAdmin()` in
 
 ```typescript
 // db/profile.ts
-const ADMINS = ['akrolsmir@gmail.com', 'hannah@manifund.org'] // ← add new admins here
+const ADMINS = ['akrolsmir@gmail.com', 'carol@manifund.org'] // ← add new admins here
 ```
 
 The email must match the address on their Manifund/Google account exactly
