@@ -1,17 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Avatar } from '@/components/avatar'
-import type { AudiencePerson, UpdateAudience } from '@/app/api/update-audience/route'
-
-const firstName = (p: AudiencePerson) => p.full_name?.split(' ')[0] || p.username
-
-function names(people: AudiencePerson[], total: number) {
-  const shown = people.slice(0, 3).map(firstName)
-  const rest = total - shown.length
-  if (rest > 0) return `${shown.join(', ')} and ${rest} other${rest === 1 ? '' : 's'}`
-  if (shown.length <= 1) return shown.join('')
-  return `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}`
-}
+import { names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
 
 function Faces(props: { people: AudiencePerson[] }) {
   return (
