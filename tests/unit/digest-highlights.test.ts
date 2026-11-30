@@ -9,9 +9,16 @@ const grant = (projectId: string, amount: number, isRegrantor = false) => ({
 const comment = (projectId: string, totalScore: number) => ({ projectId, totalScore })
 
 describe('P23 highlights in the weekly digest', () => {
-  test('money counts by log2(1 + amount / 250), plus 1 for a regrantor', () => {
+  test('money counts by log2(1 + week total / 250), plus 1 per regrantor', () => {
     expect(highlightScores([grant('a', 250)], []).get('a')).toBeCloseTo(1)
     expect(highlightScores([grant('a', 750, true)], []).get('a')).toBeCloseTo(3)
+  })
+  test('each donor after the first adds 0.25', () => {
+    expect(highlightScores([grant('a', 100), grant('a', 150)], []).get('a')).toBeCloseTo(1.25)
+  })
+  test('one $10k grant outweighs ten $100 ones', () => {
+    const small = Array.from({ length: 10 }, () => grant('small', 100))
+    expect(selectHighlights([grant('big', 10000), ...small], [])).toEqual(['big', 'small'])
   })
   test('comments count in full for the best, then half as much each', () => {
     const s = highlightScores([], [comment('a', 1), comment('a', 4), comment('a', 2)])

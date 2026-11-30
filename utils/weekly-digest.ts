@@ -15,6 +15,7 @@ import {
 } from './digest-projects'
 import { NOTABLE_COMMENT_RULES, notableCommentScore } from './notable-comments'
 import { DIGEST_HIGHLIGHT_RULES, onePerProject, selectHighlights } from './digest-highlights'
+import { isLikelyAiWritten } from './slop'
 
 /* TODOs:
 - [x] Pull out regrantor emails from Supabase
@@ -241,14 +242,15 @@ export async function getNewProjectsLastWeek(
 }
 
 async function countNewProjectsLastWeek(supabase: SupabaseClient, now: Date): Promise<number> {
-  const { count } = await supabase
+  // Counted as the homepage shows them: AI-written ones are left out
+  const { data } = await supabase
     .from('projects')
-    .select('id', { count: 'exact', head: true })
+    .select('id, ai_fraction')
     .not('stage', 'in', '("hidden","draft")')
     .gte('created_at', getOneWeekAgo(now).toISOString())
     .lte('created_at', now.toISOString())
     .throwOnError()
-  return count ?? 0
+  return (data ?? []).filter((p) => !isLikelyAiWritten(p.ai_fraction)).length
 }
 
 async function getProjectsByIds(
@@ -750,7 +752,7 @@ export function generateHtmlDigest(d: DigestContent): string {
         <tr><td>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
             <td style="font-size:14px;font-weight:700;color:${C.accent};letter-spacing:-0.01em;">${link(SITE, 'Manifund', `color:${C.accent};`)}</td>
-            <td align="right" style="font-size:13px;color:${C.muted};">Week of ${weekStart} to ${weekEnd}</td>
+            <td align="right" style="font-size:13px;color:${C.muted};">${weekStart.replace(/, \d{4}$/, '')} to ${weekEnd}</td>
           </tr></table>
         </td></tr>
         <tr><td style="padding:28px 0 0;">
@@ -854,6 +856,10 @@ export async function getDigestContent(
     getHighlyRatedStillRaising(supabase, now),
     countNewProjectsLastWeek(supabase, now),
   ])
+  // Very short comments ("lfg!") count toward a highlight but aren't quoted
+  const quotable = comments.notable.filter(
+    (c) => toPlaintext(c.content).trim().length >= DIGEST_HIGHLIGHT_RULES.minQuoteLength
+  )
   const highlightIds = selectHighlights(
     grants,
     comments.notable.map((c) => ({ projectId: c.project, totalScore: c.totalScore }))
@@ -871,7 +877,7 @@ export async function getDigestContent(
       {
         project,
         grants: grants.filter((g) => g.projectId === id),
-        comment: comments.notable.find((c) => c.project === id) ?? null,
+        comment: quotable.find((c) => c.project === id) ?? null,
       },
     ]
   })
@@ -889,7 +895,7 @@ export async function getDigestContent(
       .filter((g) => isNotableGrant(g) && !highlighted.has(g.projectId))
       .slice(0, DIGEST_HIGHLIGHT_RULES.moreGrantsLimit),
     moreComments: onePerProject(
-      comments.notable.filter((c) => !highlighted.has(c.project)),
+      quotable.filter((c) => !highlighted.has(c.project)),
       (c) => c.project,
       DIGEST_HIGHLIGHT_RULES.moreCommentsLimit
     ),

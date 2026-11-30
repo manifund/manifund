@@ -42,11 +42,12 @@ digest; highly rated projects show it on their pages. The prompt was chosen by t
   experimental AI rating system"), and an _AI review_ section after Comments, Offers, Shareholders and Donations with the score and Claude's
   opinion; its pill in the section bar says the score ("4/5"). Lower-rated projects show neither. The evaluation shown is the latest, as in P9.
 - **P23** The weekly digest opens with the week's totals (money given, donors, projects funded, new proposals,
-  comments), then up to 4 _highlights_: the projects with the most going on that week. A project scores
-  log2(1 + amount / $250) for each donor's money given or offered to it that week (+1 for a regrantor), plus its
-  notable comments' scores (C36), the best in full and each next at half the last; it needs 4 to be highlighted.
-  Each highlight shows the project, that week's grants to it and its best comment. Below: other grants of $1,000 or
-  more (or from regrantors), up to 10; other notable comments, one per project, up to 5; then P10. Constants in
+  comments; new proposals exclude AI-written ones), then up to 4 _highlights_: the projects with the most going on
+  that week. A project scores log2(1 + money given or offered to it that week / $250), +0.25 for each donor after the
+  first and +1 for each regrantor, plus its notable comments' scores (C36), the best in full and each next at half the
+  last; it needs 4 to be highlighted. Each highlight shows the project, that week's grants to it and its best
+  comment. Below: other grants of $1,000 or more (or from regrantors), up to 10; other notable comments, one per
+  project, up to 5; then P10. Comments under 40 characters count toward a score but aren't quoted. Constants in
   `utils/digest-highlights.ts`.
 
 ## Autograntor
