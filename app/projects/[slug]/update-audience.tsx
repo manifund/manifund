@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Avatar } from '@/components/avatar'
 import { Tooltip } from '@/components/tooltip'
-import { names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
+import { firstName, names, type AudiencePerson, type UpdateAudience } from '@/utils/update-audience'
 
 // Each face shows the person's name on hover and opens their profile in a new tab, so the update
 // being written stays open.
@@ -29,6 +29,32 @@ function Faces(props: { people: AudiencePerson[] }) {
         </Tooltip>
       ))}
     </div>
+  )
+}
+
+// "Maya, Sam, Lee and 25 others", the others linking to the full list of followers. A new tab,
+// so the update being written stays open.
+function FollowerNames(props: {
+  followers: AudiencePerson[]
+  followerCount: number
+  slug: string
+}) {
+  const { followers, followerCount, slug } = props
+  const shown = followers.slice(0, 3).map(firstName)
+  const rest = followerCount - shown.length
+  if (rest <= 0) return <>{names(followers, followerCount)}</>
+  return (
+    <>
+      {shown.join(', ')} and{' '}
+      <a
+        href={`/projects/${slug}/followers`}
+        target="_blank"
+        rel="noreferrer"
+        className="font-medium text-orange-600 hover:underline"
+      >
+        {rest} other{rest === 1 ? '' : 's'}
+      </a>
+    </>
   )
 }
 
@@ -62,8 +88,8 @@ export function UpdateAudienceRow(props: { audience: UpdateAudience | null; slug
         <div className="flex items-center gap-2">
           <Faces people={followers} />
           <span>
-            {names(followers, followerCount)} {followerCount === 1 ? 'follows' : 'follow'} this
-            project and will get it by email.
+            <FollowerNames followers={followers} followerCount={followerCount} slug={slug} />{' '}
+            {followerCount === 1 ? 'follows' : 'follow'} this project and will get it by email.
           </span>
         </div>
       )}
@@ -73,23 +99,7 @@ export function UpdateAudienceRow(props: { audience: UpdateAudience | null; slug
           <span>{names(admins, admins.length)} from the Manifund team read every update.</span>
         </div>
       )}
-      <p className="text-xs text-gray-500">
-        It’s also posted publicly on your project page.
-        {followerCount > 0 && (
-          <>
-            {' '}
-            {/* A new tab, so the update being written stays open. */}
-            <a
-              href={`/projects/${slug}/followers`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-orange-600 hover:underline"
-            >
-              See everyone who follows
-            </a>
-          </>
-        )}
-      </p>
+      <p className="text-xs text-gray-500">It’s also posted publicly on your project page.</p>
     </div>
   )
 }

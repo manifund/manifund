@@ -20,7 +20,7 @@ export default async function ProjectFollowersPage(props: { params: Promise<{ sl
   const { data: follows } = await supabase
     .from('project_follows')
     .select(
-      'follower_id, profiles!project_follows_follower_id_fkey(id, username, full_name, avatar_url, type, regranter_status)'
+      'follower_id, profiles!project_follows_follower_id_fkey(id, username, full_name, avatar_url, type, regranter_status, karma)'
     )
     .eq('project_id', project.id)
     .neq('follower_id', project.creator)
@@ -28,7 +28,7 @@ export default async function ProjectFollowersPage(props: { params: Promise<{ sl
   const followers = (follows ?? [])
     .map((f) => f.profiles)
     .filter((p) => !!p)
-    .sort((a, b) => (a.full_name || a.username).localeCompare(b.full_name || b.username))
+    .sort((a, b) => b.karma - a.karma) // highest karma first, as in the update reminders
 
   return (
     <div className="flex flex-col gap-4 p-5">

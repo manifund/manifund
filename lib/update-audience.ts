@@ -16,7 +16,7 @@ export async function getUpdateAudience(
     createAdminClient()
       .from('project_follows')
       .select(
-        'follower_id, profiles!project_follows_follower_id_fkey(id, username, full_name, avatar_url)'
+        'follower_id, profiles!project_follows_follower_id_fkey(id, username, full_name, avatar_url, karma)'
       )
       .eq('project_id', projectId)
       .throwOnError(),
@@ -26,9 +26,10 @@ export async function getUpdateAudience(
     // The creator isn't their own reader; admins are listed as the Manifund team instead.
     .filter((f) => f.follower_id !== creatorId && !admins.some((a) => a.id === f.follower_id))
     .map((f) => f.profiles)
-    .filter((p): p is AudiencePerson => !!p)
-    // People with a photo first: a wall of placeholder avatars motivates no one.
-    .sort((a, b) => Number(!!b.avatar_url) - Number(!!a.avatar_url))
+    .filter((p) => !!p)
+    // Highest karma first: the people whose attention means most come first.
+    .sort((a, b) => b.karma - a.karma)
+    .map(({ karma: _, ...p }): AudiencePerson => p)
   return { followers: followers.slice(0, SHOWN), followerCount: followers.length, admins }
 }
 

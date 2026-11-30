@@ -136,7 +136,7 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
 - **P32** Every progress update and final report goes to `/admin/updates` until an admin has read it: reacting to
   it or replying to it marks it read (`comments.admin_seen_at`), as does "Mark read" on that page.
 - **P33** The update form shows who will read the update, by name and face: the project's followers, who are
-  notified, and the Manifund admins. The reminder emails (P26, P34) name them too. Both link to
+  notified (highest karma first), and the Manifund admins. The reminder emails (P26, P34) name them too. Both link to
   `/projects/<slug>/followers`, the full list of followers (public, like all follows: F2).
 - **P34** Projects on the 3-month schedule also get one optional reminder a month in between required updates
   (one and two months after their latest update or approval), 501(c)(3)s included. Creator only, one email each
