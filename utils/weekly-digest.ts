@@ -568,6 +568,8 @@ const C = {
   rule: '#e7e5e4',
   track: '#f5f5f4',
   accent: '#ea580c',
+  // Tailwind orange-700, the site's darker orange
+  title: '#c2410c',
   quote: '#fdba74',
 }
 const SITE = 'https://manifund.org'
@@ -643,6 +645,15 @@ const progressBar = (p: FullProject) => {
     </tr></table>`
 }
 
+// The creator's profile picture, or their initial on a pale orange circle
+const avatar = (p: FullProject) => {
+  const name = getDisplayName(p.profiles)
+  const url = p.profiles?.avatar_url
+  return url
+    ? `<img src="${escapeHtml(url)}" width="20" height="20" alt="" style="display:inline-block;width:20px;height:20px;border-radius:10px;vertical-align:middle;object-fit:cover;" />`
+    : `<span style="display:inline-block;width:20px;height:20px;border-radius:10px;background:#ffedd5;color:${C.title};font-size:11px;font-weight:600;line-height:20px;text-align:center;vertical-align:middle;">${escapeHtml(name.charAt(0).toUpperCase())}</span>`
+}
+
 const generateHighlight = (h: Highlight): string => {
   const p = h.project
   const url = projectUrl(p.slug)
@@ -670,8 +681,8 @@ const generateHighlight = (h: Highlight): string => {
     : ''
   return `
   <tr><td style="padding:18px 0;border-bottom:1px solid ${C.rule};">
-    ${link(url, escapeHtml(p.title), 'display:block;font-size:17px;font-weight:600;line-height:1.3;')}
-    <div style="margin:3px 0 0;font-size:13px;color:${C.muted};">${escapeHtml(getDisplayName(p.profiles))}, ${raisedText(p)}</div>
+    ${link(url, escapeHtml(p.title), `display:block;font-size:17px;font-weight:600;line-height:1.3;color:${C.title};`)}
+    <div style="margin:6px 0 0;font-size:13px;line-height:20px;color:${C.muted};">${avatar(p)}&nbsp;&nbsp;<span style="vertical-align:middle;">${escapeHtml(getDisplayName(p.profiles))}, ${raisedText(p)}</span></div>
     ${progressBar(p)}
     ${grantLine}
     ${quote}
