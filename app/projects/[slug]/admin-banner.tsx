@@ -14,6 +14,7 @@ export function AdminBanner(props: {
   project: FullProject
   projectBids: BidAndProfile[]
   projectTxns: TxnAndProfiles[]
+  recipientIs501c3?: boolean
 }) {
   const { project, projectBids, projectTxns } = props
   const amountRaised = getAmountRaised(project, projectBids, projectTxns)
@@ -41,6 +42,7 @@ export function AdminBanner(props: {
             projectId={project.id}
             lobbying={project.lobbying}
             buttonContent="Approve or reject"
+            suggestUpdatesOptional={props.recipientIs501c3}
           />
         )}
         {isLeoMicrogrant && <LeoGrantButton projectId={project.id} />}

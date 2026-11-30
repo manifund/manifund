@@ -81,6 +81,8 @@ export type OverdueProject = {
   creatorEmail: string | null
   // From the grant agreement: 'individual', or the organization's entity class (us_501c3...).
   recipientKind: string | null
+  // Money given to the project (USD donations to its creator), as on its funding card.
+  amountRaised: number
 }
 
 // P27: the admins' follow-up queue. Active projects whose required update is two weeks past due
@@ -117,46 +119,87 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
   if (!rows.length) return []
 
   const ids = rows.map((r) => r.p.id)
-  const [{ data: reminders }, { data: signatories }, { data: users }] = await Promise.all([
-    admin
-      .from('update_reminders')
-      .select('project_id, due_on')
-      .in('project_id', ids)
-      .throwOnError(),
-    admin
-      .from('grant_agreement_private')
-      .select('project_id, signatory_email')
-      .in('project_id', ids)
-      .throwOnError(),
-    admin
-      .from('users')
-      .select('id, email')
-      .in(
-        'id',
-        rows.map((r) => r.p.profiles!.id)
-      )
-      .throwOnError(),
+  const creatorIds = [...new Set(rows.map((r) => r.p.profiles!.id))]
+  // Hundreds of ids: chunked so the URL stays short, and paged past the 1,000-row cap.
+  const [reminders, signatories, users, txns] = await Promise.all([
+    selectAllIn(ids, (chunk, from, to) =>
+      admin
+        .from('update_reminders')
+        .select('project_id, due_on')
+        .in('project_id', chunk)
+        .order('id')
+        .range(from, to)
+        .throwOnError()
+    ),
+    selectAllIn(ids, (chunk, from, to) =>
+      admin
+        .from('grant_agreement_private')
+        .select('project_id, signatory_email')
+        .in('project_id', chunk)
+        .order('project_id')
+        .range(from, to)
+        .throwOnError()
+    ),
+    selectAllIn(creatorIds, (chunk, from, to) =>
+      admin.from('users').select('id, email').in('id', chunk).range(from, to).throwOnError()
+    ),
+    selectAllIn(ids, (chunk, from, to) =>
+      admin
+        .from('txns')
+        .select('id, project, to_id, amount')
+        .in('project', chunk)
+        .eq('token', 'USD')
+        .order('id')
+        .range(from, to)
+        .throwOnError()
+    ),
   ])
-  const signatoryOf = new Map((signatories ?? []).map((s) => [s.project_id, s.signatory_email]))
-  const emailOf = new Map((users ?? []).map((u) => [u.id, u.email]))
+  const signatoryOf = new Map(signatories.map((s) => [s.project_id, s.signatory_email]))
+  const emailOf = new Map(users.map((u) => [u.id, u.email]))
 
-  return rows
-    .map(({ p, due, agreement }) => ({
-      id: p.id,
-      title: p.title,
-      slug: p.slug,
-      creator: p.profiles!,
-      due,
-      updateIntervalMonths: p.update_interval_months,
-      remindersSent: (reminders ?? []).filter((r) => r.project_id === p.id).length,
-      followedUpAt: p.update_followup_at,
-      reportOverdueAt: p.report_overdue_at,
-      signatoryEmail: signatoryOf.get(p.id) ?? null,
-      creatorEmail: emailOf.get(p.profiles!.id) ?? null,
-      recipientKind:
-        agreement?.recipient_type === 'organization'
-          ? (agreement.recipient_entity_class ?? 'organization')
-          : (agreement?.recipient_type ?? null),
-    }))
-    .sort((a, b) => a.due.getTime() - b.due.getTime())
+  return (
+    rows
+      .map(({ p, due, agreement }) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        creator: p.profiles!,
+        due,
+        updateIntervalMonths: p.update_interval_months,
+        remindersSent: reminders.filter((r) => r.project_id === p.id).length,
+        followedUpAt: p.update_followup_at,
+        reportOverdueAt: p.report_overdue_at,
+        signatoryEmail: signatoryOf.get(p.id) ?? null,
+        creatorEmail: emailOf.get(p.profiles!.id) ?? null,
+        amountRaised: txns
+          .filter((t) => t.project === p.id && t.to_id === p.profiles!.id)
+          .reduce((sum, t) => sum + t.amount, 0),
+        recipientKind:
+          agreement?.recipient_type === 'organization'
+            ? (agreement.recipient_entity_class ?? 'organization')
+            : (agreement?.recipient_type ?? null),
+      }))
+      // The most money at stake first.
+      .sort((a, b) => b.amountRaised - a.amountRaised)
+  )
+}
+
+const CHUNK = 50
+const PAGE = 1000
+
+// Every row of a query filtered on a long list of ids: runs it per chunk of ids, paging each.
+async function selectAllIn<T>(
+  ids: string[],
+  query: (chunk: string[], from: number, to: number) => PromiseLike<{ data: T[] | null }>
+): Promise<T[]> {
+  const out: T[] = []
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK)
+    for (let from = 0; ; from += PAGE) {
+      const { data } = await query(chunk, from, from + PAGE - 1)
+      out.push(...(data ?? []))
+      if (!data || data.length < PAGE) break
+    }
+  }
+  return out
 }

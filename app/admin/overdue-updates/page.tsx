@@ -4,6 +4,7 @@ import { Table } from '@/components/table-catalyst'
 import { requireAdmin } from '@/lib/require-admin'
 import { listOverdueProjects } from '@/lib/update-accountability'
 import { UpdateActionButton } from '../update-action-button'
+import { formatMoney } from '@/utils/formatting'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,6 +59,7 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
         <tr>
           <th className="p-2 text-left">Project</th>
           <th className="p-2 text-left">Creator</th>
+          <th className="p-2 text-left">Raised</th>
           <th className="p-2 text-left">Due</th>
           <th className="p-2 text-left">Reminders</th>
           <th className="p-2 text-left">Followed up</th>
@@ -97,6 +99,7 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
                   <div className="text-xs text-gray-500">signatory: {p.signatoryEmail}</div>
                 )}
               </td>
+              <td className="p-2 text-sm tabular-nums">{formatMoney(p.amountRaised)}</td>
               <td className="p-2 text-sm">
                 {format(p.due, 'MMM d, yyyy')}
                 <div className="text-xs text-gray-500">{formatDistanceToNowStrict(p.due)} ago</div>

@@ -49,6 +49,8 @@ type ProjectDisplayProps = {
   userProfile?: Profile
   creatorEmail?: string
   userIsAdmin?: boolean
+  // The grant agreement says the recipient is a 501(c)(3); only looked up for admins.
+  recipientIs501c3?: boolean
   network?: NetworkItem[] // what people the viewer follows did here (F8)
   givingFunds?: GivingFund[] // funds the viewer can give as (F2)
   // The tabs (comments, offers, similar projects), rendered by the page and streamed in later.
@@ -123,7 +125,12 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
   return (
     <div className="pb-16 pt-2 font-light">
       {userIsAdmin && (
-        <AdminBanner project={project} projectBids={projectBids} projectTxns={projectTxns} />
+        <AdminBanner
+          project={project}
+          projectBids={projectBids}
+          projectTxns={projectTxns}
+          recipientIs501c3={props.recipientIs501c3}
+        />
       )}
       {showExpandedTimeline ? (
         <ProjectTimeline
