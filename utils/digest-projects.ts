@@ -6,9 +6,10 @@ import { isSlopProject } from '@/utils/slop'
 // Which projects the weekly digest shows, in two sections: highly rated proposals still short of
 // their minimum, then the week's new projects.
 export const DIGEST_PROJECT_RULES = {
-  // New this week: karma plus the homepage's AI head start must be above this
+  // New this week: rated 3 or more by the AI, and karma plus the homepage's AI head start above this
+  newMinAiScore: 3,
   newMinValue: 3,
-  newLimit: 7,
+  newLimit: 5,
   highlyRatedMinScore: 4,
 }
 
@@ -34,6 +35,7 @@ export function selectNewProjects(
         new Date(p.created_at).getTime() >= now - WEEK_MS &&
         !excludeIds.has(p.id) &&
         !isSlopProject(p) &&
+        (aiRankingScore(p.project_ai_evals) ?? 0) >= DIGEST_PROJECT_RULES.newMinAiScore &&
         newProjectValue(p) > DIGEST_PROJECT_RULES.newMinValue
     )
     .sort(

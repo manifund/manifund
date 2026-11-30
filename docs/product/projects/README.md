@@ -33,14 +33,22 @@ digest; highly rated projects show it on their pages. The prompt was chosen by t
   4: +10, 5: +15; `aiScoreBoost` in `utils/karma.ts`) before the age decay, so new projects start from Claude's
   judgment and community karma takes over as it builds. Karma itself stays human-only. The score used is the latest
   evaluation.
-- **P10** The weekly digest shows projects in two sections. First, _featured_: proposals whose
+- **P10** The weekly digest's last section, _new and closing soon_, lists projects one line each. First, proposals whose
   AI score is 4 or 5 and that are below their minimum, shown twice, in the week they first qualify and the week
-  before they close. Then _new this week_: projects posted in the last 7 days, except AI-written ones the homepage
-  hides, whose karma plus the AI head start (P9) is above 3, highest first, up to 7. Rules in
-  `utils/digest-projects.ts`.
+  before they close. Then projects posted in the last 7 days, except AI-written ones the homepage hides, rated 3 or
+  more by the AI and whose karma plus the AI head start (P9) is above 3, highest first, up to 5. Projects already
+  highlighted (P23) are left out. Rules in `utils/digest-projects.ts`.
 - **P11** A project whose AI score is 4 or 5 shows a trophy on its card and next to its title ("highly rated by our
   experimental AI rating system"), and an _AI review_ section after Comments, Offers, Shareholders and Donations with the score and Claude's
   opinion; its pill in the section bar says the score ("4/5"). Lower-rated projects show neither. The evaluation shown is the latest, as in P9.
+- **P23** The weekly digest opens with the week's totals (money given, donors, projects funded, new proposals,
+  comments; new proposals exclude AI-written ones), then up to 4 _highlights_: the projects with the most going on
+  that week. A project scores log2(1 + money given or offered to it that week / $250), +0.25 for each donor after the
+  first and +1 for each regrantor, plus its notable comments' scores (C36), the best in full and each next at half the
+  last; it needs 4 to be highlighted. Each highlight shows the project, that week's grants to it and its best
+  comment. Below: other grants of $1,000 or more (or from regrantors), up to 10; other notable comments, one per
+  project, up to 5; then P10. Comments under 40 characters count toward a score but aren't quoted. Constants in
+  `utils/digest-highlights.ts`.
 
 ## Autograntor
 
