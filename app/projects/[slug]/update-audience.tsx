@@ -31,13 +31,11 @@ function Faces(props: { people: AudiencePerson[] }) {
   )
 }
 
-// Who will actually read this update (P33): the followers it's emailed to and the Manifund team.
-// Named, so the update feels like writing to people rather than filling in a form.
-export function UpdateAudienceRow(props: { projectId: string; open: boolean }) {
-  const { projectId, open } = props
+// Loaded as soon as the owner's page is up, so the box is ready when they open the form.
+export function useUpdateAudience(projectId: string, enabled: boolean) {
   const [audience, setAudience] = useState<UpdateAudience | null>(null)
   useEffect(() => {
-    if (!open || audience) return
+    if (!enabled) return
     let cancelled = false
     fetch(`/api/update-audience?projectId=${projectId}`)
       .then((res) => (res.ok ? res.json() : null))
@@ -46,7 +44,14 @@ export function UpdateAudienceRow(props: { projectId: string; open: boolean }) {
     return () => {
       cancelled = true
     }
-  }, [open, projectId, audience])
+  }, [projectId, enabled])
+  return audience
+}
+
+// Who will actually read this update (P33): the followers it's emailed to and the Manifund team.
+// Named, so the update feels like writing to people rather than filling in a form.
+export function UpdateAudienceRow(props: { audience: UpdateAudience | null }) {
+  const { audience } = props
   if (!audience) return null
   const { followers, followerCount, admins } = audience
   return (

@@ -133,7 +133,7 @@ export function ProjectActions(props: {
           {!isDraft && <Edit project={project} causesList={causesList} {...control('edit')} />}
           {project.stage === 'active' && (
             <>
-              <ProgressUpdate project={project} {...control('update')} />
+              <ProgressUpdate project={project} isOwner={isOwner} {...control('update')} />
               <CloseProject projectId={project.id} {...control('close')} />
             </>
           )}
