@@ -30,11 +30,11 @@ function face(p: AudiencePerson) {
   return `<td style="padding: 0 4px 0 0;">${inner}</td>`
 }
 
-function readerRow(people: AudiencePerson[], text: string) {
+function readerRow(people: AudiencePerson[], html: string) {
   return (
     `<table cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 0 0 10px;"><tr>` +
     people.map(face).join('') +
-    `<td style="padding: 0 0 0 6px; font-size: 14px; line-height: 1.4em; color: #374151;">${escapeHtml(text)}</td>` +
+    `<td style="padding: 0 0 0 6px; font-size: 14px; line-height: 1.4em; color: #374151;">${html}</td>` +
     `</tr></table>`
   )
 }
@@ -44,28 +44,33 @@ function readersHtml(audience: UpdateAudience, slug: string) {
   const { followers, followerCount, admins } = audience
   const rows: string[] = []
   if (followerCount > 0) {
+    // "Maya, Sam, Lee and <a>25 others</a>": the rest link to the full list of followers.
+    const shown = followers.slice(0, 3).map((p) => escapeHtml(firstName(p)))
+    const rest = followerCount - shown.length
+    const who =
+      rest > 0
+        ? `${shown.join(', ')} and ${link(`${SITE}/projects/${slug}/followers`, `${rest} other${rest === 1 ? '' : 's'}`)}`
+        : escapeHtml(names(followers, followerCount))
     rows.push(
       readerRow(
         followers,
-        `${names(followers, followerCount)} ${followerCount === 1 ? 'follows' : 'follow'} your project and will get your update by email.`
+        `${who} ${followerCount === 1 ? 'follows' : 'follow'} your project and will get your update by email.`
       )
     )
   }
   if (admins.length > 0) {
     rows.push(
-      readerRow(admins, `${names(admins, admins.length)} from the Manifund team read every update.`)
+      readerRow(
+        admins,
+        escapeHtml(`${names(admins, admins.length)} from the Manifund team read every update.`)
+      )
     )
   }
   if (!rows.length) return ''
-  const all =
-    followerCount > 0
-      ? `<div style="font-size: 13px; margin: 2px 0 0;">${link(`${SITE}/projects/${slug}/followers`, 'See everyone who follows your project')}</div>`
-      : ''
   return (
     `<div style="margin: 4px 0 18px; padding: 12px 14px; background: #f9fafb; border-radius: 8px;">` +
     `<div style="font-size: 13px; font-weight: bold; color: #111827; margin: 0 0 8px;">Who will read it</div>` +
     rows.join('') +
-    all +
     `</div>`
   )
 }
