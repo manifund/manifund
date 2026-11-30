@@ -14,6 +14,7 @@ import {
   selectNewProjects,
 } from './digest-projects'
 import { NOTABLE_COMMENT_RULES, notableCommentScore } from './notable-comments'
+import { DIGEST_HIGHLIGHT_RULES, onePerProject, selectHighlights } from './digest-highlights'
 
 /* TODOs:
 - [x] Pull out regrantor emails from Supabase
@@ -29,6 +30,7 @@ interface NotableComment {
   id: string
   content: any
   commenter: string
+  project: string
   profiles?: { username?: string; full_name?: string }
   projects?: { title?: string; slug?: string }
   comment_rxns?: Array<{ reaction: string }>
@@ -60,34 +62,6 @@ interface WeekRange {
 // Constants
 const NOTABLE_GRANT_THRESHOLD = 1000
 const LARGE_DONOR_THRESHOLD = 1000
-
-const EMAIL_STYLES = `
-  body { font-family: sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }
-  .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 768px; margin: 0 auto; }
-  .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #e0e0e0; padding-bottom: 20px; }
-  .header h1 { color: #2c3e50; margin: 0; font-size: 28px; }
-  .header p { color: #7f8c8d; margin: 5px 0 0 0; font-size: 14px; }
-  .section { margin: 20px 0; }
-  .section-header { margin: 25px 0 15px 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-  .section-header h2 { color: #2c3e50; margin: 0; font-size: 20px; }
-  .item { padding: 15px 0; }
-  .title { font-weight: bold; color: #2c3e50; font-size: 16px; margin-bottom: 5px; }
-  .title a { color: #ea580c; font-weight: bold; }
-  .creator { color: #7f8c8d; font-weight: 500; }
-  .name { color: #000; font-weight: 500; }
-  .amount { color: #000; font-weight: 600; }
-  .gray-text { color: #7f8c8d; }
-  .summary { color: #555; margin: 8px 0; font-size: 14px; }
-  .stats { font-size: 13px; color: #7f8c8d; margin-top: 8px; }
-  .stats span { display: inline-block; margin-right: 15px; }
-  .content { color: #555; font-size: 14px; margin: 5px 0; }
-  .content a { color: #ea580c; text-decoration: none !important; }
-  .reactions { font-size: 12px; color: #7f8c8d; margin-top: 5px; }
-  .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; font-size: 12px; color: #7f8c8d; }
-  .footer a { color: #3498db; text-decoration: none; }
-  .cta-button { display: inline-block; padding: 12px 25px; background-color: #ea580c; color: white !important; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
-  .no-projects { text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
-`
 
 // Utility functions
 const escapeHtml = (text: string): string =>
@@ -215,6 +189,12 @@ async function hydrateProjects(
   }))
 }
 
+// In the past, a project funded or closed since was still a proposal if it hadn't yet closed
+const asOfStage = (now: Date) => (p: any) =>
+  isPast(now) && p.stage !== 'proposal' && (closesAt(p) ?? 0) > now.getTime()
+    ? { ...p, stage: 'proposal' }
+    : p
+
 // Proposals rated 4-5 still short of their minimum, in their first week or the week before they close
 export async function getHighlyRatedStillRaising(
   supabase: SupabaseClient,
@@ -253,17 +233,36 @@ export async function getNewProjectsLastWeek(
     .gte('created_at', getOneWeekAgo(now).toISOString())
     .lte('created_at', now.toISOString())
     .throwOnError()
-  // In the past, a project funded or closed since was still a proposal if it hadn't yet closed
-  const asOfThen = (data ?? []).map((p: any) =>
-    isPast(now) && p.stage !== 'proposal' && (closesAt(p) ?? 0) > now.getTime()
-      ? { ...p, stage: 'proposal' }
-      : p
-  )
   return selectNewProjects(
-    await hydrateProjects(supabase, asOfThen, now),
+    await hydrateProjects(supabase, (data ?? []).map(asOfStage(now)), now),
     now.getTime(),
     excludeIds
   )
+}
+
+async function countNewProjectsLastWeek(supabase: SupabaseClient, now: Date): Promise<number> {
+  const { count } = await supabase
+    .from('projects')
+    .select('id', { count: 'exact', head: true })
+    .not('stage', 'in', '("hidden","draft")')
+    .gte('created_at', getOneWeekAgo(now).toISOString())
+    .lte('created_at', now.toISOString())
+    .throwOnError()
+  return count ?? 0
+}
+
+async function getProjectsByIds(
+  supabase: SupabaseClient,
+  ids: string[],
+  now: Date
+): Promise<FullProject[]> {
+  if (!ids.length) return []
+  const { data } = await supabase
+    .from('projects')
+    .select(PROJECT_FIELDS)
+    .in('id', ids)
+    .throwOnError()
+  return hydrateProjects(supabase, (data ?? []).map(asOfStage(now)), now)
 }
 
 export async function getNotableCommentsLastWeek(
@@ -271,6 +270,14 @@ export async function getNotableCommentsLastWeek(
   limit = NOTABLE_COMMENT_RULES.limit,
   now = new Date()
 ): Promise<NotableComment[]> {
+  return (await getCommentsLastWeek(supabase, now)).notable.slice(0, limit)
+}
+
+// The week's live project comments: how many, and the notable ones (C36), best first
+async function getCommentsLastWeek(
+  supabase: SupabaseClient,
+  now: Date
+): Promise<{ total: number; notable: NotableComment[] }> {
   const oneWeekAgo = getOneWeekAgo(now)
 
   const [{ data: regrantors }, { data: comments }] = await Promise.all([
@@ -296,7 +303,7 @@ export async function getNotableCommentsLastWeek(
 
   // An embedded filter can't drop the parent row, so comments on hidden projects are dropped here
   const live = (comments ?? []).filter((c) => c.projects && c.projects.stage !== 'hidden')
-  if (!live.length) return []
+  if (!live.length) return { total: 0, notable: [] }
 
   const reactorIds = Array.from(
     new Set(live.flatMap((c) => (c.comment_rxns ?? []).map((r: any) => r.reactor_id as string)))
@@ -332,14 +339,22 @@ export async function getNotableCommentsLastWeek(
     ]
   })
 
-  return scored.sort((a, b) => b.totalScore - a.totalScore).slice(0, limit)
+  return { total: live.length, notable: scored.sort((a, b) => b.totalScore - a.totalScore) }
 }
+
+const isNotableGrant = (grant: NotableGrant) =>
+  grant.isRegrantor || grant.amount >= NOTABLE_GRANT_THRESHOLD
 
 export async function getNotableGrantsLastWeek(
   supabase: SupabaseClient,
   limit = 15,
   now = new Date()
 ): Promise<NotableGrant[]> {
+  return (await getGrantsLastWeek(supabase, now)).filter(isNotableGrant).slice(0, limit)
+}
+
+// Every donor's money for each project this week, offers and donations combined, largest first
+async function getGrantsLastWeek(supabase: SupabaseClient, now: Date): Promise<NotableGrant[]> {
   const oneWeekAgo = getOneWeekAgo(now)
 
   const [{ data: regrantors }, { data: bids }, { data: donations }] = await Promise.all([
@@ -484,10 +499,7 @@ export async function getNotableGrantsLastWeek(
     )
   }
 
-  return Array.from(combined.values())
-    .filter((grant) => grant.isRegrantor || grant.amount >= NOTABLE_GRANT_THRESHOLD)
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, limit)
+  return Array.from(combined.values()).sort((a, b) => b.amount - a.amount)
 }
 
 export async function getLargeDonorsEmails(
@@ -544,260 +556,350 @@ export async function getHighKarmaEmails(
 }
 
 // Content generation functions
-// A card like the homepage's ProjectCard, in inline styles and tables so email clients keep it
-const generateProjectCard = (project: FullProject, showClose = false): string => {
-  const url = `https://manifund.org/projects/${escapeHtml(project.slug)}`
-  const name = getDisplayName(project.profiles)
-  const raised = getAmountRaised(project, project.bids, project.txns)
-  const goal = project.funding_goal
-  const percent = goal > 0 ? Math.min((raised / goal) * 100, 100) : 0
-  const showBar = project.stage === 'proposal' || project.stage === 'active'
-  const avatarUrl = (project.profiles as { avatar_url?: string | null } | undefined)?.avatar_url
-  const avatar = avatarUrl
-    ? `<img src="${escapeHtml(avatarUrl)}" width="24" height="24" alt="" style="display:inline-block;width:24px;height:24px;border-radius:12px;vertical-align:middle;object-fit:cover;" />`
-    : `<span style="display:inline-block;width:24px;height:24px;border-radius:12px;background:#ffedd5;color:#c2410c;font-size:12px;font-weight:600;line-height:24px;text-align:center;vertical-align:middle;">${escapeHtml(name.charAt(0).toUpperCase())}</span>`
-  const causes = (project.causes ?? [])
-    .map(
-      (c) =>
-        `<span style="display:inline-block;margin:0 4px 4px 0;padding:0 8px;border-radius:999px;background:#f3f4f6;color:#1f2937;font-size:12px;font-weight:300;line-height:20px;white-space:nowrap;">${escapeHtml(c.title)}</span>`
-    )
-    .join('')
-  const bar = showBar
-    ? `<div style="height:6px;border-radius:999px;background:#e5e7eb;margin:8px 0 6px;"><div style="height:6px;width:${percent > 0 ? Math.max(percent, 1.5) : 0}%;border-radius:999px;background:#f97316;"></div></div>`
-    : ''
-  const close = closesAt(project)
-  const closing =
-    showClose && close
-      ? ` · closes ${new Date(close).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' })}`
-      : ''
-  const money = `${formatMoney(raised)}${project.stage === 'proposal' ? ` / ${formatMoney(goal)}` : ' raised'}${closing}`
-  return `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
-      <tr><td style="padding:10px 16px 10px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td style="font-size:14px;color:#374151;">${avatar}&nbsp;&nbsp;<span style="vertical-align:middle;">${escapeHtml(name)}</span></td>
-          <td align="right" style="font-size:14px;font-weight:600;color:#f97316;white-space:nowrap;">&#9733; ${Math.round(project.karma ?? 0)}</td>
-        </tr></table>
-        <a href="${url}" style="display:block;margin:10px 0 2px;color:#111827;font-size:18px;font-weight:500;line-height:1.25;letter-spacing:-0.01em;text-decoration:none;">${escapeHtml(project.title)}</a>
-        ${project.blurb ? `<div style="margin:0 0 8px;color:#6b7280;font-size:14px;font-weight:300;line-height:1.4;">${escapeHtml(project.blurb)}</div>` : ''}
-        ${causes ? `<div style="margin:4px 0 0;">${causes}</div>` : ''}
-        ${bar}
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td style="font-size:14px;color:#9ca3af;"><a href="${url}#tabs" style="color:#9ca3af;text-decoration:none;">&#128172; ${project.comments.length}</a></td>
-          <td align="right" style="font-size:14px;color:#9ca3af;">${money}</td>
-        </tr></table>
-      </td></tr>
-    </table>
-  `
+// The email is tables and inline styles so mail clients keep the layout; one column, at most 560px.
+const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif`
+const C = {
+  ink: '#1c1917',
+  body: '#44403c',
+  muted: '#78716c',
+  faint: '#a8a29e',
+  rule: '#e7e5e4',
+  track: '#f5f5f4',
+  accent: '#ea580c',
+  quote: '#fdba74',
 }
+const SITE = 'https://manifund.org'
+const projectUrl = (slug?: string) => `${SITE}/projects/${escapeHtml(slug ?? '')}`
+const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+const link = (href: string, text: string, style = '') =>
+  `<a href="${href}" style="color:${C.ink};text-decoration:none;${style}">${text}</a>`
 
-const COMMENT_PREVIEW_CHARS = 600
+const COMMENT_PREVIEW_CHARS = 280
+const SHORT_COMMENT_PREVIEW_CHARS = 200
 
 // Cut at a word boundary so previews don't end mid-word
-const previewText = (raw: string) => {
+const previewText = (raw: string, max = COMMENT_PREVIEW_CHARS) => {
   // Paragraphs come through as blank-line breaks; keep at most one blank line
   const text = raw.trim().replace(/\n{3,}/g, '\n\n')
-  if (text.length <= COMMENT_PREVIEW_CHARS) return text
-  const cut = text.slice(0, COMMENT_PREVIEW_CHARS)
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
   const lastSpace = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('\n'))
   const words = cut.slice(0, lastSpace > 0 ? lastSpace : cut.length)
   return words.replace(/[\s,;:.\-–—]+$/, '') + '…'
 }
 
 const commentUrl = (comment: NotableComment) =>
-  `https://manifund.org/projects/${comment.projects?.slug || ''}?tab=comments#${comment.id}`
+  `${SITE}/projects/${comment.projects?.slug || ''}?tab=comments#${comment.id}`
 
-const generateCommentItem = (comment: NotableComment): string => {
-  const commenterName = getDisplayName(comment.profiles)
-  const projectTitle = comment.projects?.title || 'Unknown Project'
-  const projectSlug = comment.projects?.slug || ''
-  const commentText = previewText(toPlaintext(comment.content).trim())
+const regrantorMark = (isRegrantor: boolean) =>
+  isRegrantor ? ` <span title="Regrantor" style="color:${C.accent};">&#9733;</span>` : ''
 
-  const reactionHtml = Object.entries(comment.reactionCounts)
-    .map(([emoji, count]) => `${emoji}${(count as number) > 1 ? count : ''}`)
+const reactionsText = (comment: NotableComment) =>
+  Object.entries(comment.reactionCounts)
+    .map(([emoji, count]) => `${emoji}${count > 1 ? count : ''}`)
     .join(' ')
-
-  return `
-    <div class="item">
-      <div class="content">
-        <span class="name">${escapeHtml(commenterName)}${comment.isRegrantor ? ' ⭐️' : ''}</span>
-        <span class="gray-text"> on <a href="https://manifund.org/projects/${escapeHtml(
-          projectSlug
-        )}">${escapeHtml(projectTitle)}</a></span>
-      </div>
-      <div class="summary">${escapeHtml(commentText).replace(/\n/g, '<br>')}&nbsp;<a href="${escapeHtml(
-        commentUrl(comment)
-      )}" title="Open this comment on Manifund" aria-label="Open this comment on Manifund" style="color:#ea580c;text-decoration:none;font-weight:600;">&#8599;</a></div>
-      ${reactionHtml ? `<div class="reactions">${reactionHtml}</div>` : ''}
-    </div>
-  `
-}
 
 const GRANT_VERBS: Record<NotableGrant['kind'], string> = {
   donation: 'donated',
   bid: 'offered',
   mixed: 'offered and donated',
 }
-const grantVerb = (grant: NotableGrant) => GRANT_VERBS[grant.kind]
 
-const generateGrantItem = (grant: NotableGrant): string => {
-  const bidderName = getDisplayName(grant.profiles)
-  const projectTitle = grant.projects?.title || 'Unknown Project'
-  const projectSlug = grant.projects?.slug || ''
+const raisedText = (p: FullProject) => {
+  const raised = getAmountRaised(p, p.bids, p.txns)
+  return p.stage === 'proposal'
+    ? `${formatMoney(raised)} of ${formatMoney(p.funding_goal)}`
+    : `${formatMoney(raised)} raised`
+}
 
+const closeDate = (p: FullProject) => {
+  const close = closesAt(p)
+  return close
+    ? new Date(close).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'America/Los_Angeles',
+      })
+    : null
+}
+
+const sectionHeading = (title: string) => `
+  <tr><td style="padding:36px 0 0;">
+    <div style="font-size:13px;font-weight:600;color:${C.ink};padding-bottom:8px;border-bottom:1px solid ${C.ink};">${title}</div>
+  </td></tr>`
+
+const progressBar = (p: FullProject) => {
+  if (p.stage !== 'proposal' && p.stage !== 'active') return ''
+  const raised = getAmountRaised(p, p.bids, p.txns)
+  const goal = p.funding_goal
+  const pct = goal > 0 ? Math.min((raised / goal) * 100, 100) : 0
   return `
-    <div class="item">
-      <div class="content">
-        <span class="name">${escapeHtml(bidderName)}${
-          grant.isRegrantor ? ' ⭐️' : ''
-        }</span> ${grantVerb(grant)} <span class="amount">$${grant.amount.toLocaleString()}</span> to 
-        <span><a href="https://manifund.org/projects/${escapeHtml(
-          projectSlug
-        )}">${escapeHtml(projectTitle)}</a></span>
-      </div>
-    </div>
-  `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;"><tr>
+      <td style="height:4px;line-height:4px;font-size:0;background:${C.track};border-radius:2px;">
+        <div style="height:4px;width:${pct > 0 ? Math.max(pct, 1.5) : 0}%;background:${C.accent};border-radius:2px;"></div>
+      </td>
+    </tr></table>`
 }
 
-const generateSection = (
-  title: string,
-  items: any[],
-  itemGenerator: (item: any) => string
-): string => {
-  if (!items.length) return ''
-
-  return `
-    <div class="section">
-      <div class="section-header">
-        <h2>${title}</h2>
-      </div>
-      ${items.map(itemGenerator).join('')}
-    </div>
-  `
-}
-
-const generatePlaintextSection = (
-  title: string,
-  items: any[],
-  itemGenerator: (item: any) => string
-): string => {
-  if (!items.length) return ''
-
-  return `\n${title}:\n\n${items.map(itemGenerator).join('')}`
-}
-
-// Main generation functions
-const generateCardsSection = (title: string, cards: string) => `
-    <div class="section">
-      <div class="section-header">
-        <h2>${title}</h2>
-      </div>
-      ${cards}
-    </div>
-  `
-
-export function generateHtmlDigest(
-  projects: FullProject[],
-  notableComments: NotableComment[] = [],
-  notableGrants: NotableGrant[] = [],
-  highlyRated: FullProject[] = [],
-  now = new Date()
-): string {
-  const { weekStart, weekEnd } = formatWeekRange(now)
-
-  const highlyRatedSection = highlyRated.length
-    ? generateCardsSection(
-        'Featured',
-        highlyRated.map((p) => generateProjectCard(p, true)).join('')
-      )
+const generateHighlight = (h: Highlight): string => {
+  const p = h.project
+  const url = projectUrl(p.slug)
+  const shown = h.grants.slice(0, 3)
+  const rest = h.grants.slice(3)
+  const grantLine = shown.length
+    ? `<div style="margin:10px 0 0;font-size:14px;line-height:1.5;color:${C.body};">${shown
+        .map(
+          (g) =>
+            `<strong style="color:${C.ink};font-weight:600;">${dollars(g.amount)}</strong> from ${escapeHtml(getDisplayName(g.profiles))}${regrantorMark(g.isRegrantor)}`
+        )
+        .join(', ')}${
+        rest.length
+          ? `, and ${dollars(rest.reduce((sum, g) => sum + g.amount, 0))} from ${rest.length} more`
+          : ''
+      }</div>`
     : ''
-  const newSection = projects.length
-    ? generateCardsSection('New this week', projects.map((p) => generateProjectCard(p)).join(''))
-    : '<div class="no-projects">No new projects stood out this week.</div>'
-  const projectsSection = `
-      ${highlyRatedSection}
-      ${newSection}
-      <div style="text-align: center;">
-        <a href="https://manifund.org/projects" class="cta-button">View all projects</a>
-      </div>
-    `
-
-  const commentsSection = generateSection('Notable Comments', notableComments, generateCommentItem)
-  const grantsSection = generateSection('Notable Grants', notableGrants, generateGrantItem)
-
+  const c = h.comment
+  const quote = c
+    ? `<div style="margin:12px 0 0;padding:0 0 0 12px;border-left:2px solid ${C.quote};font-size:14px;line-height:1.5;color:${C.body};">
+        <span style="color:${C.ink};font-weight:600;">${escapeHtml(getDisplayName(c.profiles))}</span>${regrantorMark(c.isRegrantor)}:
+        ${escapeHtml(previewText(toPlaintext(c.content))).replace(/\n+/g, ' ')}
+        <a href="${escapeHtml(commentUrl(c))}" style="color:${C.accent};text-decoration:none;white-space:nowrap;">Read&nbsp;more</a>
+      </div>`
+    : ''
   return `
-<!DOCTYPE html>
+  <tr><td style="padding:18px 0;border-bottom:1px solid ${C.rule};">
+    ${link(url, escapeHtml(p.title), 'display:block;font-size:17px;font-weight:600;line-height:1.3;')}
+    <div style="margin:3px 0 0;font-size:13px;color:${C.muted};">${escapeHtml(getDisplayName(p.profiles))}, ${raisedText(p)}</div>
+    ${progressBar(p)}
+    ${grantLine}
+    ${quote}
+  </td></tr>`
+}
+
+const generateGrantRow = (g: NotableGrant): string => `
+  <tr>
+    <td valign="top" align="right" style="padding:7px 12px 7px 0;width:76px;font-size:14px;font-weight:600;color:${C.ink};white-space:nowrap;">${dollars(g.amount)}</td>
+    <td valign="top" style="padding:7px 0;font-size:14px;line-height:1.45;color:${C.body};border-bottom:1px solid ${C.track};">
+      ${escapeHtml(getDisplayName(g.profiles))}${regrantorMark(g.isRegrantor)} ${GRANT_VERBS[g.kind]} to
+      ${link(projectUrl(g.projects?.slug), escapeHtml(g.projects?.title || 'a project'), 'font-weight:500;')}
+    </td>
+  </tr>`
+
+const generateCommentRow = (c: NotableComment): string => {
+  const reactions = reactionsText(c)
+  return `
+  <tr><td style="padding:12px 0;border-bottom:1px solid ${C.track};">
+    <div style="font-size:13px;color:${C.muted};">
+      <span style="color:${C.ink};font-weight:600;">${escapeHtml(getDisplayName(c.profiles))}</span>${regrantorMark(c.isRegrantor)}
+      on ${link(projectUrl(c.projects?.slug), escapeHtml(c.projects?.title || 'a project'), 'font-weight:500;')}
+    </div>
+    <div style="margin:4px 0 0;font-size:14px;line-height:1.5;color:${C.body};">
+      ${escapeHtml(previewText(toPlaintext(c.content), SHORT_COMMENT_PREVIEW_CHARS)).replace(/\n+/g, ' ')}
+      <a href="${escapeHtml(commentUrl(c))}" style="color:${C.accent};text-decoration:none;white-space:nowrap;">Read&nbsp;more</a>
+    </div>
+    ${reactions ? `<div style="margin:4px 0 0;font-size:12px;color:${C.faint};">${reactions}</div>` : ''}
+  </td></tr>`
+}
+
+const generateListedProject = (item: ListedProject): string => {
+  const p = item.project
+  const close = closeDate(p)
+  const when = item.closing && close ? `closes ${close}` : 'new'
+  return `
+  <tr><td style="padding:10px 0;border-bottom:1px solid ${C.track};">
+    ${link(projectUrl(p.slug), escapeHtml(p.title), 'font-size:15px;font-weight:500;line-height:1.35;')}
+    <div style="margin:2px 0 0;font-size:13px;color:${C.muted};">${escapeHtml(getDisplayName(p.profiles))}, ${raisedText(p)}, ${when}</div>
+  </td></tr>`
+}
+
+const summaryHeadline = (s: DigestStats) =>
+  s.given > 0
+    ? `${dollars(s.given)} given to ${s.fundedProjects} project${s.fundedProjects === 1 ? '' : 's'}`
+    : 'A quiet week for giving'
+
+const summaryDetail = (s: DigestStats) => {
+  const parts = [
+    s.given > 0 ? `by ${s.donors} donor${s.donors === 1 ? '' : 's'}` : null,
+    `${s.newProjects} new proposal${s.newProjects === 1 ? '' : 's'}`,
+    `${s.comments} comment${s.comments === 1 ? '' : 's'}`,
+  ].filter(Boolean) as string[]
+  return s.given > 0
+    ? `${parts[0]}, plus ${parts[1]} and ${parts[2]}.`
+    : `${parts[0]} and ${parts[1]}.`
+}
+
+const rows = (title: string, items: string[]) =>
+  items.length
+    ? `${sectionHeading(title)}<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${items.join('')}</table></td></tr>`
+    : ''
+
+export function generateHtmlDigest(d: DigestContent): string {
+  const { weekStart, weekEnd } = formatWeekRange(d.now)
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manifund: Weekly Digest</title>
-    <style>${EMAIL_STYLES}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Manifund weekly digest</title>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Manifund: Weekly Digest</h1>
-            <p>${weekStart} - ${weekEnd}</p>
-        </div>
-        ${projectsSection}
-        ${grantsSection}
-        ${commentsSection}
-        <div class="footer">
-            <p>Not interested? <a href="{{{ pm:unsubscribe }}}">Unsubscribe</a></p>
-        </div>
-    </div>
+<body style="margin:0;padding:0;background:#ffffff;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+    <tr><td align="center" style="padding:28px 16px 40px;font-family:${FONT};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};">
+        <tr><td>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td style="font-size:14px;font-weight:700;color:${C.accent};letter-spacing:-0.01em;">${link(SITE, 'Manifund', `color:${C.accent};`)}</td>
+            <td align="right" style="font-size:13px;color:${C.muted};">Week of ${weekStart} to ${weekEnd}</td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:28px 0 0;">
+          <div style="font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;color:${C.ink};">${summaryHeadline(d.stats)}</div>
+          <div style="margin:8px 0 0;font-size:15px;line-height:1.5;color:${C.body};">${summaryDetail(d.stats)}</div>
+        </td></tr>
+        ${d.highlights.length ? `${sectionHeading('Highlights')}${d.highlights.map(generateHighlight).join('')}` : ''}
+        ${rows('More grants', d.moreGrants.map(generateGrantRow))}
+        ${rows('From the comments', d.moreComments.map(generateCommentRow))}
+        ${rows('New and closing soon', d.newAndClosing.map(generateListedProject))}
+        <tr><td style="padding:36px 0 0;font-size:13px;line-height:1.6;color:${C.muted};">
+          <a href="${SITE}/projects" style="color:${C.ink};">Browse all projects</a> &nbsp;
+          <a href="${SITE}/digest" style="color:${C.ink};">Past digests</a> &nbsp;
+          <a href="{{{ pm:unsubscribe }}}" style="color:${C.muted};">Unsubscribe</a>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
 </body>
-</html>
-  `
+</html>`
 }
 
-export function generatePlaintextDigest(
-  projects: FullProject[],
-  notableComments: NotableComment[] = [],
-  notableGrants: NotableGrant[] = [],
-  highlyRated: FullProject[] = [],
+export function generatePlaintextDigest(d: DigestContent): string {
+  const { weekStart, weekEnd } = formatWeekRange(d.now)
+  const out: string[] = [
+    `Manifund weekly digest, ${weekStart} to ${weekEnd}`,
+    '',
+    `${summaryHeadline(d.stats)}, ${summaryDetail(d.stats)}`,
+  ]
+  const section = (title: string, lines: string[]) => {
+    if (lines.length) out.push('', `${title}:`, '', ...lines)
+  }
+  const star = (r: boolean) => (r ? ' ⭐️' : '')
+  section(
+    'Highlights',
+    d.highlights.map((h) => {
+      const p = h.project
+      const lines = [`- ${p.title} (${raisedText(p)}) ${SITE}/projects/${p.slug}`]
+      if (h.grants.length)
+        lines.push(
+          `  ${h.grants.map((g) => `${dollars(g.amount)} from ${getDisplayName(g.profiles)}${star(g.isRegrantor)}`).join(', ')}`
+        )
+      if (h.comment)
+        lines.push(
+          `  ${getDisplayName(h.comment.profiles)}: ${previewText(toPlaintext(h.comment.content)).replace(/\n+/g, ' ')}`
+        )
+      return lines.join('\n')
+    })
+  )
+  section(
+    'More grants',
+    d.moreGrants.map(
+      (g) =>
+        `- ${getDisplayName(g.profiles)}${star(g.isRegrantor)} ${GRANT_VERBS[g.kind]} ${dollars(g.amount)} to ${g.projects?.title || 'a project'}`
+    )
+  )
+  section(
+    'From the comments',
+    d.moreComments.map(
+      (c) =>
+        `- ${getDisplayName(c.profiles)}${star(c.isRegrantor)} on "${c.projects?.title || 'a project'}": ${previewText(toPlaintext(c.content), SHORT_COMMENT_PREVIEW_CHARS).replace(/\n+/g, ' ')} ${commentUrl(c)}`
+    )
+  )
+  section(
+    'New and closing soon',
+    d.newAndClosing.map(
+      ({ project: p, closing }) =>
+        `- ${p.title}, by ${getDisplayName(p.profiles)} (${raisedText(p)}${closing && closeDate(p) ? `, closes ${closeDate(p)}` : ''}) ${SITE}/projects/${p.slug}`
+    )
+  )
+  out.push('', `Past digests: ${SITE}/digest`)
+  return out.join('\n') + '\n'
+}
+
+type Highlight = { project: FullProject; grants: NotableGrant[]; comment: NotableComment | null }
+type ListedProject = { project: FullProject; closing: boolean }
+type DigestStats = {
+  given: number
+  donors: number
+  fundedProjects: number
+  newProjects: number
+  comments: number
+}
+export type DigestContent = {
+  now: Date
+  stats: DigestStats
+  highlights: Highlight[]
+  moreGrants: NotableGrant[]
+  moreComments: NotableComment[]
+  newAndClosing: ListedProject[]
+}
+
+// Everything the digest says, as of `now` (P10, P23, C36)
+export async function getDigestContent(
+  supabase: SupabaseClient,
   now = new Date()
-): string {
-  const { weekStart, weekEnd } = formatWeekRange(now)
-
-  let text = `Manifund: Weekly Digest\n${weekStart} - ${weekEnd}\n\n`
-  const projectLine = (project: FullProject) => {
-    const creatorName = getDisplayName(project.profiles)
-    const summary = project.blurb ? ` - ${project.blurb}` : ''
-    return `- ${project.title}, by ${creatorName}${summary} https://manifund.org/projects/${project.slug}\n`
-  }
-
-  if (highlyRated.length > 0) {
-    text += 'Featured:\n\n' + highlyRated.map(projectLine).join('') + '\n'
-  }
-  if (projects.length === 0) {
-    text += 'No new projects stood out this week.\n'
-  } else {
-    text += 'New this week:\n\n' + projects.map(projectLine).join('')
-  }
-
-  text += generatePlaintextSection('Notable comments this week', notableComments, (comment) => {
-    const commenterName = getDisplayName(comment.profiles)
-    const projectTitle = comment.projects?.title || 'Unknown Project'
-    const commentText = previewText(toPlaintext(comment.content).trim())
-    const reactionText = Object.entries(comment.reactionCounts)
-      .map(([emoji, count]) => `${emoji}${(count as number) > 1 ? count : ''}`)
-      .join(' ')
-    return `- ${commenterName}${
-      comment.isRegrantor ? ' ⭐️' : ''
-    } on "${projectTitle}": ${commentText} ${reactionText} ${commentUrl(comment)}\n`
+): Promise<DigestContent> {
+  const [grants, comments, featured, newCount] = await Promise.all([
+    getGrantsLastWeek(supabase, now),
+    getCommentsLastWeek(supabase, now),
+    getHighlyRatedStillRaising(supabase, now),
+    countNewProjectsLastWeek(supabase, now),
+  ])
+  const highlightIds = selectHighlights(
+    grants,
+    comments.notable.map((c) => ({ projectId: c.project, totalScore: c.totalScore }))
+  )
+  const highlighted = new Set(highlightIds)
+  const [highlightProjects, newProjects] = await Promise.all([
+    getProjectsByIds(supabase, highlightIds, now),
+    getNewProjectsLastWeek(supabase, new Set([...highlightIds, ...featured.map((p) => p.id)]), now),
+  ])
+  const byId = new Map(highlightProjects.map((p) => [p.id, p]))
+  const highlights = highlightIds.flatMap((id) => {
+    const project = byId.get(id)
+    if (!project) return []
+    return [
+      {
+        project,
+        grants: grants.filter((g) => g.projectId === id),
+        comment: comments.notable.find((c) => c.project === id) ?? null,
+      },
+    ]
   })
-
-  text += generatePlaintextSection('Notable grants this week', notableGrants, (grant) => {
-    const bidderName = getDisplayName(grant.profiles)
-    const projectTitle = grant.projects?.title || 'Unknown Project'
-    return `- ${bidderName}${
-      grant.isRegrantor ? ' ⭐️' : ''
-    } ${grantVerb(grant)} $${grant.amount.toLocaleString()} to ${projectTitle}\n`
-  })
-
-  return text
+  return {
+    now,
+    stats: {
+      given: grants.reduce((sum, g) => sum + g.amount, 0),
+      donors: new Set(grants.map((g) => g.donorId)).size,
+      fundedProjects: new Set(grants.map((g) => g.projectId)).size,
+      newProjects: newCount,
+      comments: comments.total,
+    },
+    highlights,
+    moreGrants: grants
+      .filter((g) => isNotableGrant(g) && !highlighted.has(g.projectId))
+      .slice(0, DIGEST_HIGHLIGHT_RULES.moreGrantsLimit),
+    moreComments: onePerProject(
+      comments.notable.filter((c) => !highlighted.has(c.project)),
+      (c) => c.project,
+      DIGEST_HIGHLIGHT_RULES.moreCommentsLimit
+    ),
+    newAndClosing: [
+      ...featured
+        .filter((p) => !highlighted.has(p.id))
+        .map((project) => ({ project, closing: true })),
+      ...newProjects.map((project) => ({ project, closing: false })),
+    ],
+  }
 }
 
 export const DIGEST_FROM = 'Manifund Digest <digest@manifund.org>'
@@ -806,7 +908,7 @@ export type BuiltDigest = {
   subject: string
   htmlBody: string
   textBody: string
-  counts: { featured: number; projects: number; comments: number; grants: number }
+  counts: { highlights: number; grants: number; comments: number; projects: number }
 }
 
 // The digest as it would be sent at `now` (default: right now)
@@ -814,22 +916,17 @@ export async function buildWeeklyDigest(
   supabase: SupabaseClient,
   now = new Date()
 ): Promise<BuiltDigest> {
-  const highlyRated = await getHighlyRatedStillRaising(supabase, now)
-  const [projects, notableComments, notableGrants] = await Promise.all([
-    getNewProjectsLastWeek(supabase, new Set(highlyRated.map((p) => p.id)), now),
-    getNotableCommentsLastWeek(supabase, NOTABLE_COMMENT_RULES.limit, now),
-    getNotableGrantsLastWeek(supabase, 15, now),
-  ])
+  const content = await getDigestContent(supabase, now)
   const { weekStart } = formatWeekRange(now)
   return {
     subject: `Manifund: Weekly Digest, from ${weekStart}`,
-    htmlBody: generateHtmlDigest(projects, notableComments, notableGrants, highlyRated, now),
-    textBody: generatePlaintextDigest(projects, notableComments, notableGrants, highlyRated, now),
+    htmlBody: generateHtmlDigest(content),
+    textBody: generatePlaintextDigest(content),
     counts: {
-      featured: highlyRated.length,
-      projects: projects.length,
-      comments: notableComments.length,
-      grants: notableGrants.length,
+      highlights: content.highlights.length,
+      grants: content.moreGrants.length,
+      comments: content.moreComments.length,
+      projects: content.newAndClosing.length,
     },
   }
 }
@@ -841,7 +938,7 @@ export async function sendWeeklyDigest(supabase: SupabaseClient): Promise<void> 
   const { subject, htmlBody, textBody, counts } = await buildWeeklyDigest(supabase)
 
   console.log(
-    `Found ${counts.featured} highly rated, ${counts.projects} new projects, ${counts.comments} notable comments, ${counts.grants} notable grants`
+    `Found ${counts.highlights} highlights, ${counts.grants} more grants, ${counts.comments} more comments, ${counts.projects} new or closing projects`
   )
 
   // Karma 50+, $1,000+ deposited, or a regrantor (N8)

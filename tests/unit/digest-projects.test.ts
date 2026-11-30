@@ -29,21 +29,30 @@ const evals = (...scores: [number, number][]) =>
   scores.map(([score, d]) => ({ score, created_at: daysAgo(d) }))
 
 describe('P10 new this week in the weekly digest', () => {
-  test('needs karma plus the AI head start above 3', () => {
+  test('needs an AI rating of 3 or more, and karma plus the AI head start above 3', () => {
     expect(selectNewProjects([project({ project_ai_evals: evals([3, 1]) })], NOW)).toHaveLength(1)
     expect(selectNewProjects([project({ project_ai_evals: evals([2, 1]) })], NOW)).toHaveLength(0)
     expect(
-      selectNewProjects([project({ karma: 10, project_ai_evals: evals([1, 1]) })], NOW)
-    ).toHaveLength(1)
+      selectNewProjects([project({ karma: 10, project_ai_evals: evals([2, 1]) })], NOW)
+    ).toHaveLength(0)
+    expect(selectNewProjects([project({ karma: 50 })], NOW)).toHaveLength(0)
+    expect(
+      selectNewProjects([project({ karma: -1, project_ai_evals: evals([3, 1]) })], NOW)
+    ).toHaveLength(0)
+  })
+  test('up to 5', () => {
+    const many = Array.from({ length: 7 }, () => project({ project_ai_evals: evals([4, 1]) }))
+    expect(selectNewProjects(many, NOW)).toHaveLength(5)
   })
   test('leaves out older, AI-written and already-featured projects', () => {
     const p = project({ project_ai_evals: evals([4, 1]) })
-    expect(selectNewProjects([project({ created_at: daysAgo(8), karma: 50 })], NOW)).toHaveLength(0)
-    expect(selectNewProjects([project({ karma: 50, ai_fraction: 1 })], NOW)).toHaveLength(0)
+    const good = { karma: 50, project_ai_evals: evals([4, 1]) }
+    expect(selectNewProjects([project({ ...good, created_at: daysAgo(8) })], NOW)).toHaveLength(0)
+    expect(selectNewProjects([project({ ...good, ai_fraction: 1 })], NOW)).toHaveLength(0)
     expect(selectNewProjects([p], NOW, new Set([p.id]))).toHaveLength(0)
   })
   test('ranks by that value, highest first', () => {
-    const low = project({ title: 'low', karma: 5 })
+    const low = project({ title: 'low', karma: 5, project_ai_evals: evals([3, 1]) })
     const high = project({ title: 'high', project_ai_evals: evals([4, 1]) })
     expect(selectNewProjects([low, high], NOW).map((p) => p.title)).toEqual(['high', 'low'])
   })
