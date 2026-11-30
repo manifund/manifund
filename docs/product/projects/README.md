@@ -117,7 +117,8 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
   (`update_reminders`). Only active projects, and only deadlines from 1 December 2026: projects already overdue
   before then get no automatic reminders.
 - **P27** After the third reminder, a project whose updates are required appears at `/admin/overdue-updates`;
-  projects already overdue before 1 December 2026 appear there straight away. An admin emails the creator (and
+  projects already overdue before 1 December 2026 appear there straight away. So do approved projects that were hidden
+  without a final report (they still owe updates, but can't post until unhidden, so they can't be marked overdue). An admin emails the creator (and
   signatory) and records the follow-up; if they still don't post, the admin marks the report overdue. Nothing is
   marked automatically. The page shows what the agreement says the recipient is, so admins can spot 501(c)(3)s
   (P28).

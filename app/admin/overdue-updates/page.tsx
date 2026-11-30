@@ -85,6 +85,11 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
                   >
                     {p.title}
                   </Link>
+                  {p.hidden && (
+                    <span className="mt-0.5 inline-block rounded bg-gray-100 px-1.5 text-xs text-gray-600">
+                      Hidden: can’t post updates until unhidden
+                    </span>
+                  )}
                   <div className="text-xs text-gray-500">every {p.updateIntervalMonths} months</div>
                 </td>
                 <td className="p-2">
@@ -104,7 +109,9 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
                     <div className="text-xs text-gray-500">signatory: {p.signatoryEmail}</div>
                   )}
                 </td>
-                <td className="whitespace-nowrap p-2 text-sm tabular-nums">{formatMoney(p.amountRaised)}</td>
+                <td className="whitespace-nowrap p-2 text-sm tabular-nums">
+                  {formatMoney(p.amountRaised)}
+                </td>
                 <td className="p-2 text-sm">
                   {format(p.due, 'MMM d, yyyy')}
                   <div className="text-xs text-gray-500">
@@ -132,7 +139,7 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
                         label="Mark followed up"
                       />
                     )}
-                    {!p.reportOverdueAt && (
+                    {!p.reportOverdueAt && !p.hidden && (
                       <UpdateActionButton
                         action="mark_overdue"
                         projectId={p.id}

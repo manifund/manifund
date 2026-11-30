@@ -83,21 +83,27 @@ export type OverdueProject = {
   recipientKind: string | null
   // Money given to the project (USD donations to its creator), as on its funding card.
   amountRaised: number
+  // Hidden from the public: its creator can't post on it until it's unhidden.
+  hidden: boolean
 }
 
 // P27: the admins' follow-up queue. Active projects whose required update is two weeks past due
-// (after the last reminder), plus every project already marked overdue.
+// (after the last reminder), plus every project already marked overdue. Also funded projects
+// that were hidden without a final report: they still owe updates (hiding an approved project
+// was allowed until P7 changed in November 2026).
 export async function listOverdueProjects(now = new Date()): Promise<OverdueProject[]> {
   const admin = createAdminClient()
   const { data: projects } = await admin
     .from('projects')
     .select(
-      'id, title, slug, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), grant_agreements(approved_at, recipient_type, recipient_entity_class)'
+      'id, title, slug, stage, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), grant_agreements(approved_at, recipient_type, recipient_entity_class)'
     )
-    .eq('stage', 'active')
+    .or('stage.eq.active,and(stage.eq.hidden,approved.eq.true)')
     .throwOnError()
 
   const rows = (projects ?? []).flatMap((p) => {
+    // A final report closes the project; a hidden one may have been closed before it was hidden.
+    if (p.comments.some((c) => c.special_type === 'final report')) return []
     const lastUpdateAt =
       p.comments
         .filter((c) => c.special_type === 'progress update')
@@ -171,6 +177,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
         reportOverdueAt: p.report_overdue_at,
         signatoryEmail: signatoryOf.get(p.id) ?? null,
         creatorEmail: emailOf.get(p.profiles!.id) ?? null,
+        hidden: p.stage === 'hidden',
         amountRaised: txns
           .filter((t) => t.project === p.id && t.to_id === p.profiles!.id)
           .reduce((sum, t) => sum + t.amount, 0),
