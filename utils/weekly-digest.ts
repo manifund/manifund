@@ -568,11 +568,11 @@ const C = {
   rule: '#e7e5e4',
   track: '#f5f5f4',
   accent: '#ea580c',
-  // Tailwind orange-700, the site's darker orange
-  title: '#c2410c',
   quote: '#fdba74',
 }
 const SITE = 'https://manifund.org'
+// The site's wordmark font; mail clients that ignore web fonts (Gmail) fall back to a slab serif
+const LOGO_FONT = `'Josefin Slab', Rockwell, 'Roboto Slab', Georgia, serif`
 const projectUrl = (slug?: string) => `${SITE}/projects/${escapeHtml(slug ?? '')}`
 const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 const link = (href: string, text: string, style = '') =>
@@ -651,7 +651,7 @@ const avatar = (p: FullProject) => {
   const url = p.profiles?.avatar_url
   return url
     ? `<img src="${escapeHtml(url)}" width="20" height="20" alt="" style="display:inline-block;width:20px;height:20px;border-radius:10px;vertical-align:middle;object-fit:cover;" />`
-    : `<span style="display:inline-block;width:20px;height:20px;border-radius:10px;background:#ffedd5;color:${C.title};font-size:11px;font-weight:600;line-height:20px;text-align:center;vertical-align:middle;">${escapeHtml(name.charAt(0).toUpperCase())}</span>`
+    : `<span style="display:inline-block;width:20px;height:20px;border-radius:10px;background:#ffedd5;color:${C.accent};font-size:11px;font-weight:600;line-height:20px;text-align:center;vertical-align:middle;">${escapeHtml(name.charAt(0).toUpperCase())}</span>`
 }
 
 const generateHighlight = (h: Highlight): string => {
@@ -680,8 +680,8 @@ const generateHighlight = (h: Highlight): string => {
       </div>`
     : ''
   return `
-  <tr><td style="padding:18px 0;border-bottom:1px solid ${C.rule};">
-    ${link(url, escapeHtml(p.title), `display:block;font-size:17px;font-weight:600;line-height:1.3;color:${C.title};`)}
+  <tr><td style="padding:18px 0 36px;border-bottom:1px solid ${C.rule};">
+    ${link(url, escapeHtml(p.title), `display:block;font-size:17px;font-weight:600;line-height:1.3;color:${C.accent};`)}
     <div style="margin:6px 0 0;font-size:13px;line-height:20px;color:${C.muted};">${avatar(p)}&nbsp;&nbsp;<span style="vertical-align:middle;">${escapeHtml(getDisplayName(p.profiles))}, ${raisedText(p)}</span></div>
     ${progressBar(p)}
     ${grantLine}
@@ -755,6 +755,7 @@ export function generateHtmlDigest(d: DigestContent): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <title>Manifund weekly digest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:wght@650&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:#ffffff;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
@@ -762,7 +763,11 @@ export function generateHtmlDigest(d: DigestContent): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};">
         <tr><td>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-            <td style="font-size:14px;font-weight:700;color:${C.accent};letter-spacing:-0.01em;">${link(SITE, 'Manifund', `color:${C.accent};`)}</td>
+            <td style="font-family:${LOGO_FONT};font-size:24px;font-weight:650;line-height:28px;color:${C.accent};">${link(
+              SITE,
+              `<span style="vertical-align:middle;">Manifund</span><img src="${SITE}/Manifox.png" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;margin-left:4px;vertical-align:middle;border:0;" />`,
+              `color:${C.accent};font-family:${LOGO_FONT};`
+            )}</td>
             <td align="right" style="font-size:13px;color:${C.muted};">${weekStart.replace(/, \d{4}$/, '')} to ${weekEnd}</td>
           </tr></table>
         </td></tr>
