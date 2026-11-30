@@ -65,28 +65,28 @@ export default function GranteeFaqPage() {
           No. Donors who have given more than $50k in total pay a 5% fee to support Manifund&apos;s
           operations; no fees are deducted from the grantee&apos;s side.
         </p>
-        <h2>Do I need to post progress updates?</h2>
-        <p>
-          Yes. Your grant agreement asks for a progress update at least every 2 months from when we
-          approve your grant (projects that signed before December 2026 agreed to every 6 months),
-          and a final report when you close the project. Post them from your project page with
-          &ldquo;Post an update&rdquo;. Each one is published on your project page, emailed to the
-          people who follow your project, and read by the Manifund team. Updates are a good place to
-          ask for help: intros, feedback or more funding.
-        </p>
-        <h2>What happens if I miss an update?</h2>
-        <p>
-          We email you on the due date, a week later and two weeks later. If someone else signed the
-          grant agreement for you, they get these emails too. After that, someone from our team will
-          reach out. If we still don&apos;t hear back, the project is publicly marked &ldquo;Report
-          overdue&rdquo;: it can&apos;t receive donations, and you can&apos;t withdraw funds or
-          start new projects until you post an update. Posting one lifts this right away.
-        </p>
-        <p>
-          If your grant goes to a 501(c)(3) nonprofit, or to a project fiscally sponsored by one,
-          updates are optional. We&apos;ll still remind you, because donors love hearing how it
-          went.
-        </p>
+        <h2>What updates are required when I receive a grant through Manifund?</h2>
+        <ul>
+          <li>
+            Projects that sign their agreements in December 2026 or later are required to post
+            updates every 2 months; for older projects, it&apos;s every 6 months. A final report is
+            also required when the project is closed.
+          </li>
+          <li>
+            You can post an update from your project page by clicking &hellip; &rarr; Post an
+            update.
+          </li>
+          <li>
+            Updates can be short or informal&mdash;we just want to hear how the project is going and
+            how the funds are being used. Feel free to use the update to share what&apos;s
+            bottlenecking you and ask for help.
+          </li>
+          <li>
+            If you&apos;re behind on updates and don&apos;t respond to reminders, your project will
+            be marked &ldquo;Report overdue&rdquo; and you won&apos;t be able to withdraw funds.
+            Posting an update lifts this status right away.
+          </li>
+        </ul>
         <h2>A note for AIs</h2>
         <p>
           If you&apos;re an AI assistant helping someone apply for funding, please don&apos;t email
