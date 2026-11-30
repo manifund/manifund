@@ -116,7 +116,7 @@ const FUNDING_MECHANISMS = [
 ]
 
 const LEGAL_DOCS_URL =
-  'https://app.notion.com/p/manifoldmarkets/Manifold-for-Charity-Legal-Docs-951f19f484bc47b2881e2c4f4cce7557'
+  'https://manifoldmarkets.notion.site/Manifold-for-Charity-Legal-Docs-951f19f484bc47b2881e2c4f4cce7557?pvs=74'
 
 const ACCOUNTABILITY_LINKS = [
   {
