@@ -104,7 +104,7 @@ export function reminderEmail(
     step === 0
       ? [`A progress update on `, ` is due today (${dueText}).`]
       : [`A progress update on `, ` was due on ${dueText}, and we haven't seen one yet.`]
-  const why = `Your grant agreement asks for an update at least every ${update_interval_months} months, so Manifund and your ${funders} know how things are going. It can be short: what you did, what's next, and anything you need help with.`
+  const why = `Your grant agreement asks for an update at least every ${update_interval_months} months, so Manifund and your ${funders} know how things are going. It can be short and informal: what you've done so far, what's next, and anything you need help with. It's a good chance to get feedback, help, and support from ${funders}.`
   const escalation =
     step === 2 && !updates_optional
       ? "This is our last automatic reminder. Next, someone from the Manifund team will follow up with you. Projects with an overdue report are marked publicly and can't receive donations or withdraw funds until they post."
