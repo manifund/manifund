@@ -12,7 +12,7 @@ import { ArrowLongRightIcon, BeakerIcon, BoltIcon, UserGroupIcon } from '@heroic
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card } from '@/components/layout/card'
-import { MegaphoneIcon } from '@heroicons/react/24/outline'
+import { BanknotesIcon, MegaphoneIcon, ScaleIcon } from '@heroicons/react/24/outline'
 import { Suspense } from 'react'
 import Loading from '../loading'
 import { StatsServerComponent } from './stats-sc'
@@ -115,6 +115,29 @@ const FUNDING_MECHANISMS = [
   },
 ]
 
+const LEGAL_DOCS_URL =
+  'https://app.notion.com/p/manifoldmarkets/Manifold-for-Charity-Legal-Docs-951f19f484bc47b2881e2c4f4cce7557'
+
+const ACCOUNTABILITY_LINKS = [
+  {
+    title: 'Finances',
+    description: 'The live USD balance of every Manifund account, from our transaction ledger.',
+    href: '/finances',
+    label: 'manifund.org/finances',
+    icon: BanknotesIcon,
+    external: false,
+  },
+  {
+    title: 'Legal documents',
+    description:
+      'Our EIN and W-9, IRS 501(c)(3) determination, Form 990s, bylaws, incorporation filings, and board of directors.',
+    href: LEGAL_DOCS_URL,
+    label: 'View on Notion',
+    icon: ScaleIcon,
+    external: true,
+  },
+]
+
 const TEAM_MEMBERS = [
   {
     name: 'Austin Chen',
@@ -205,6 +228,42 @@ export default function AboutPage() {
           })}
         </div>
       </Col>
+      <section aria-labelledby="accountability-heading" className="px-5 py-8 sm:px-10">
+        <div className="mx-auto max-w-2xl">
+          <h2 id="accountability-heading" className="text-center text-3xl font-bold">
+            Finances and legal documents
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-center leading-7 text-gray-600">
+            Check our books and our paperwork for yourself.
+          </p>
+          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {ACCOUNTABILITY_LINKS.map((item) => (
+              <li key={item.title} className="flex">
+                <SiteLink
+                  href={item.href}
+                  className="group flex w-full items-start gap-4 rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
+                >
+                  <div className="shrink-0 rounded-lg bg-orange-600 p-2">
+                    <item.icon aria-hidden="true" className="h-6 w-6 stroke-2 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-gray-600">{item.description}</p>
+                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-orange-600 group-hover:underline group-hover:underline-offset-4">
+                      {item.label}
+                      {item.external ? (
+                        <ArrowUpRightIcon aria-hidden="true" className="h-4 w-4" />
+                      ) : (
+                        <ArrowLongRightIcon aria-hidden="true" className="h-4 w-4 stroke-2" />
+                      )}
+                    </span>
+                  </div>
+                </SiteLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <Col className="w-full gap-5 p-5 sm:p-10">
         <h1 className="text-center text-3xl font-bold">Our team</h1>
         <div className="grid grid-cols-2 gap-10">
@@ -277,6 +336,10 @@ export default function AboutPage() {
           className="underline hover:text-gray-700"
         >
           88-3668801
+        </SiteLink>
+        .{' '}
+        <SiteLink href={LEGAL_DOCS_URL} className="underline hover:text-gray-700">
+          Legal documents
         </SiteLink>
       </p>
     </>
