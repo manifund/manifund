@@ -121,7 +121,6 @@ const LEGAL_DOCS_URL =
 const ACCOUNTABILITY_LINKS = [
   {
     title: 'Finances',
-    description: 'The live USD balance of every Manifund account, from our transaction ledger.',
     href: '/finances',
     label: 'manifund.org/finances',
     icon: BanknotesIcon,
@@ -129,8 +128,6 @@ const ACCOUNTABILITY_LINKS = [
   },
   {
     title: 'Legal documents',
-    description:
-      'Our EIN and W-9, IRS 501(c)(3) determination, Form 990s, bylaws, incorporation filings, and board of directors.',
     href: LEGAL_DOCS_URL,
     label: 'View on Notion',
     icon: ScaleIcon,
@@ -233,9 +230,6 @@ export default function AboutPage() {
           <h2 id="accountability-heading" className="text-center text-3xl font-bold">
             Finances and legal documents
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-center leading-7 text-gray-600">
-            Check our books and our paperwork for yourself.
-          </p>
           <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {ACCOUNTABILITY_LINKS.map((item) => (
               <li key={item.title} className="flex">
@@ -248,7 +242,6 @@ export default function AboutPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-gray-600">{item.description}</p>
                     <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-orange-600 group-hover:underline group-hover:underline-offset-4">
                       {item.label}
                       {item.external ? (
