@@ -49,6 +49,21 @@ over later.
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
+- **F40** Reviewer bonus: a Community Choice participant (someone with an unrevoked roles allowance) who posts a review
+  of at least `CC_REVIEW_MIN_WORDS` words (250) while the round is open earns `CC_REVIEWER_AMOUNT` ($100) more to give,
+  once. A review is a top-level plain comment on a project or an org page; replies, progress updates and other comment
+  types don't count, nor does a review of a project the person created (org pages have no owner yet, so any org
+  counts). It's checked after the comment is saved and after its author edits it (an edit can bring a review up to
+  length); a comment held for review earns it only once an admin approves it. The bonus counts toward the cap, first
+  come first served; once the cap is reached it is skipped silently (logged). A failure never stops the comment from
+  saving. The allowance records the comment and its project or org. Code: `lib/community-choice-review.ts`, called
+  from `lib/comments`.
+- **F41** `/admin/community-choice` lists every allowance in the fund, newest first: the person, reason, amount, the
+  roles claimed or a link to the review, when it was created and when revoked; and totals: claimed against the cap,
+  revoked, and what participants have given and offered as the fund.
+- **F42** A site admin can revoke an allowance there, or undo that (`/api/fund-allowances/<id>`). A revoked allowance
+  stops counting toward the person's remaining allowance and the cap; money already given stays given. Undoing is
+  refused if it would take the round over its cap. A revoked Reviewer bonus isn't earned again by another review.
 
 ## Decisions
 
