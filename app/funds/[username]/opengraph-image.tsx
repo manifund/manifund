@@ -21,7 +21,7 @@ export default async function Image(props: { params: Promise<{ username: string 
   }
   const extras = FUND_PAGES[fund.username] ?? {}
   const [admins, causes, font, fox] = await Promise.all([
-    getFundAdmins(supabase, fund.id),
+    extras.hideAdmins ? [] : getFundAdmins(supabase, fund.id),
     supabase.from('causes').select('open').eq('fund_id', fund.id).throwOnError(),
     readFile(join(process.cwd(), 'public/ReadexPro-Regular.ttf')),
     readFile(join(process.cwd(), 'public/SolidWhiteManifox.png')),

@@ -274,7 +274,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
               {mission}
             </p>
           )}
-          {admins.length > 0 && (
+          {admins.length > 0 && !extras.hideAdmins && (
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80">
               <span>Run by</span>
               {admins.map((admin) => (

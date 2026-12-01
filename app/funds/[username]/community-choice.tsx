@@ -42,10 +42,10 @@ export function roundPhase(now = new Date()): RoundPhase {
 export function roundSections(round: CommunityChoiceRound, donationCount: number): Section[] {
   const count = (n: number) => (n > 0 ? `${n}` : undefined)
   return [
+    { id: 'about', label: 'About' },
     { id: 'projects', label: 'Projects', stat: count(round.projects.length) },
     { id: 'gifts', label: 'Recent gifts' },
     { id: 'participants', label: 'Participants', stat: count(round.participants.length) },
-    { id: 'about', label: 'About' },
     { id: 'pool', label: 'Pool', stat: count(donationCount) },
   ]
 }
@@ -119,8 +119,8 @@ export function RoundBar(props: {
   } else {
     status = (
       <p>
-        Claim {RANGE}, depending on your roles, and give it to any Manifund proposal or active
-        project.
+        Claim {RANGE}, based on your past community contributions, and give it to any Manifund
+        proposal or active project.
       </p>
     )
     action = (
@@ -134,7 +134,7 @@ export function RoundBar(props: {
     <div className="mt-4 flex flex-col gap-4 rounded-lg bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="text-xl font-normal tracking-tight text-gray-900">
-          {phase === 'closed' ? 'Giving has closed' : `Give by ${lastDay}, anywhere on Earth`}
+          {phase === 'closed' ? 'Giving has closed' : `Give by ${lastDay}`}
         </div>
         <div className="max-w-[60ch] text-pretty text-[15px] leading-normal text-gray-600">
           {status}
@@ -204,6 +204,10 @@ export function RoundSections(props: {
   const open = phase === 'open'
   return (
     <>
+      <section id="about" className={sectionClass}>
+        <RoundAbout />
+      </section>
+
       <section id="projects" className={sectionClass}>
         <h2 className={headingClass}>Projects</h2>
         {round.projects.length > 0 ? (
@@ -322,10 +326,6 @@ export function RoundSections(props: {
             {open ? 'Nobody has claimed yet.' : 'Nobody claimed an allowance.'}
           </p>
         )}
-      </section>
-
-      <section id="about" className={sectionClass}>
-        <RoundAbout />
       </section>
 
       <section id="pool" className={sectionClass}>

@@ -97,14 +97,15 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 
 ### The Community Choice round page
 
-- **F30** `/funds/community-choice` is the fund page (F5) of `@community-choice`, with the round's sections in place of
-  About, Grants and Applications (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
-  `app/funds/[username]/community-choice.tsx`). Its mission and facts (ends, $50–$500 per person, funded by) are in
-  `fund-pages.ts`, built from `utils/community-choice.ts`; with no cover image yet, the cover is the gradient. Under the
-  cover a bar says to give by the last day (Dec 8, anywhere on Earth) with the time left. While the round is open it
-  offers "Claim your $50–$500" (to `/edit-profile/roles`); someone signed in who has claimed sees what they have left
-  of their allowance instead (F14); once the cap is claimed, someone who hasn't sees "The round is full", with the
-  waitlist link when there is one. After the end it says "Giving closed on December 8."
+- **F30** `/funds/community-choice` is the fund page (F5) of `@community-choice`, with the round's sections (About
+  first, then Projects, Recent gifts, Participants, Pool) in place of About, Grants and Applications
+  (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
+  `app/funds/[username]/community-choice.tsx`). Its cover (rehosted in Supabase storage), mission and facts are in
+  `fund-pages.ts`; it hides "Run by" on the cover, the `/funds` card and the preview card (`hideAdmins`), though its
+  admins still give from it (F2). Under the cover a bar says to give by the last day (Dec 8) with the time left.
+  While the round is open it offers "Claim your $50–$500" (to `/edit-profile/roles`); someone signed in who has
+  claimed sees what they have left of their allowance instead (F14); once the cap is claimed, someone who hasn't sees
+  "The round is full", with the waitlist link when there is one. After the end it says "Giving closed on December 8."
 - **F31** In place of F4's figures: **claimed** (unrevoked allowances, reviewer bonuses included) of the cap, **given**
   (the fund's donations and pending offers that carry an `actor_id`), **left in pool** (the fund's balance less its
   pending offers, as F4's available to grant) and the number of **participants** (F34). The donate box gives to the
