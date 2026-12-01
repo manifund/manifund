@@ -65,7 +65,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   `profile_roles` frozen before 2026's claims.
 - **F14** An allowance holder (someone with an unrevoked row in `fund_allowances`) can give as the fund from any
   project's donate box, or an org page's (which gives to the org's project, O2), which starts on the fund while they
-  have money left and shows what's left and the deadline. They can give only to a project (a proposal's offer or an
+  have money left and shows what's left and the deadline, with presets of $50, $100, $200 and $500. They can give only to a project (a proposal's offer or an
   active project's donation, with the usual limits), only while the round is open, and only up to what's left: their
   unrevoked allowances, less the fund's donations and pending offers they directed. A declined or withdrawn offer stops
   counting, so they can give it again while the round is open; after it, the money stays with the fund. Transfers to a

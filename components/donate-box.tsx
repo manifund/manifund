@@ -15,7 +15,7 @@ import { DepositButton } from './deposit-buttons'
 import { buttonClass } from './button'
 import { donationLimitError, MIN_DONATION, usd } from '@/utils/donation-limits'
 import clsx from 'clsx'
-import { CC_END_LABEL } from '@/utils/community-choice'
+import { CC_END_LABEL, CC_PRESETS } from '@/utils/community-choice'
 
 const PRESETS = [50, 100, 500, 1000]
 const DEFAULT_AMOUNT = 100
@@ -116,7 +116,9 @@ export function DonateBox(props: {
     }
   }
   const verb = isBid ? 'Offer' : 'Donate'
-  const presets = PRESETS.filter((preset) => fundingLeft === undefined || preset <= fundingLeft)
+  const presets = (asFund?.allowance ? CC_PRESETS : PRESETS).filter(
+    (preset) => fundingLeft === undefined || preset <= fundingLeft
+  )
   const body = (
     <div className="flex flex-col gap-3">
       {!props.embedded && (

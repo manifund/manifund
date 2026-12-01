@@ -11,6 +11,7 @@ import type { GivingFund } from '@/db/fund'
 import type { Profile } from '@/db/profile'
 import type { Project } from '@/db/project'
 import { donationLimitError, usd } from '@/utils/donation-limits'
+import { CC_PRESETS } from '@/utils/community-choice'
 
 const PRESETS = [50, 100, 500, 1000]
 
@@ -114,7 +115,7 @@ export function OrgDonateBox(props: {
             </div>
           )}
           <div className="mt-3.5 grid grid-cols-4 gap-1.5">
-            {PRESETS.map((preset) => (
+            {(asFund?.allowance ? CC_PRESETS : PRESETS).map((preset) => (
               <button
                 key={preset}
                 type="button"
