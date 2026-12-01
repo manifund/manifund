@@ -28,6 +28,23 @@ import { fundPath } from '@/utils/funds'
 import { GrantCards, type GrantAmount } from './grant-cards'
 import { GrantComments, type GrantComment } from './grant-comments'
 import { SunlightAbout } from './sunlight-about'
+import {
+  getAllowancesWithProfiles,
+  getMiniProfilesByIds,
+  giversWithoutAllowance,
+  isCommunityChoiceFund,
+  roundGifts,
+  summarizeRound,
+} from '@/db/community-choice'
+import { getRemainingAllowance } from '@/db/fund-allowance'
+import { CC_CAP } from '@/utils/community-choice'
+import {
+  RoundBar,
+  RoundFigures,
+  RoundSections,
+  roundPhase,
+  roundSections,
+} from './community-choice'
 
 export const revalidate = 60
 
@@ -62,6 +79,8 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     notFound()
   }
   const extras = FUND_PAGES[fund.username] ?? {}
+  // The Community Choice round's page is this one with its own sections (F30)
+  const isRound = isCommunityChoiceFund(fund)
   const [
     admins,
     fundTxns,
@@ -72,6 +91,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     userProfile,
     userTxns,
     userBids,
+    userAllowance,
   ] = await Promise.all([
     getFundAdmins(supabase, fund.id),
     getFullTxnsByUser(supabase, fund.id),
@@ -82,6 +102,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     user ? getProfileById(supabase, user.id) : undefined,
     user ? getTxnAndProjectsByUser(supabase, user.id) : [],
     user ? getPendingBidsByUser(supabase, user.id) : [],
+    isRound && user ? getRemainingAllowance(supabase, fund.id, user.id) : null,
   ])
   // Projects tagged with any of the fund's causes are its applications (F6).
   const applications = uniqBy(
@@ -115,9 +136,11 @@ export default async function FundPage(props: { params: Promise<{ username: stri
   for (const bid of pendingOffers) addGrant(bid.project, 'offered', bid.amount, bid.created_at)
   const grantProjectIds = Object.keys(grantAmounts)
   const adminIds = admins.map((admin) => admin.id)
-  const [unsortedGrantProjects, adminComments] = await Promise.all([
-    getFullProjectsByIds(supabase, grantProjectIds),
-    grantProjectIds.length > 0 && adminIds.length > 0
+  const gifts = isRound ? roundGifts(fund.id, fundTxns, fundBids) : []
+  const [unsortedGrantProjects, adminComments, allowances] = await Promise.all([
+    getFullProjectsByIds(supabase, [...grantProjectIds, ...gifts.map((gift) => gift.projectId)]),
+    // The round's page shows no grant comments
+    !isRound && grantProjectIds.length > 0 && adminIds.length > 0
       ? supabase
           .from('comments')
           .select(
@@ -129,6 +152,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
           .throwOnError()
           .then((res) => res.data ?? [])
       : [],
+    isRound ? getAllowancesWithProfiles(supabase, fund.id) : [],
   ])
   const grantProjects = orderBy(
     unsortedGrantProjects,
@@ -166,28 +190,47 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     fund.id,
     fund.accreditation_status
   )
+  const round = isRound
+    ? summarizeRound({
+        gifts,
+        allowances,
+        projects: unsortedGrantProjects,
+        projectSummaries: Object.fromEntries(
+          [...fundTxns, ...fundBids].flatMap((row) =>
+            row.project && row.projects ? [[row.project, row.projects]] : []
+          )
+        ),
+        extraProfiles: await getMiniProfilesByIds(
+          supabase,
+          giversWithoutAllowance(gifts, allowances)
+        ),
+      })
+    : null
+  const phase = roundPhase()
   const userCharityBalance = userProfile
     ? calculateCharityBalance(userTxns, userBids, userProfile.id, userProfile.accreditation_status)
     : 0
 
-  const sections: Section[] = [
-    { id: 'about', label: 'About' },
-    { id: 'grants', label: 'Grants', stat: grantCount > 0 ? `${grantCount}` : undefined },
-    ...(showApplications
-      ? [
-          {
-            id: 'applications',
-            label: 'Applications',
-            stat: applications.length > 0 ? `${applications.length}` : undefined,
-          },
-        ]
-      : []),
-    {
-      id: 'donations',
-      label: 'Donations',
-      stat: donations.length > 0 ? `${donations.length}` : undefined,
-    },
-  ]
+  const sections: Section[] = round
+    ? roundSections(round, donations.length)
+    : [
+        { id: 'about', label: 'About' },
+        { id: 'grants', label: 'Grants', stat: grantCount > 0 ? `${grantCount}` : undefined },
+        ...(showApplications
+          ? [
+              {
+                id: 'applications',
+                label: 'Applications',
+                stat: applications.length > 0 ? `${applications.length}` : undefined,
+              },
+            ]
+          : []),
+        {
+          id: 'donations',
+          label: 'Donations',
+          stat: donations.length > 0 ? `${donations.length}` : undefined,
+        },
+      ]
   const cover = extras.cover ?? fund.avatar_url
   const mission = extras.mission ?? fund.bio
   const sectionClass = 'flex scroll-mt-20 flex-col gap-5'
@@ -231,7 +274,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
               {mission}
             </p>
           )}
-          {admins.length > 0 && (
+          {admins.length > 0 && !extras.hideAdmins && (
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80">
               <span>Run by</span>
               {admins.map((admin) => (
@@ -255,108 +298,123 @@ export default async function FundPage(props: { params: Promise<{ username: stri
         </div>
       </header>
 
+      {round && <RoundBar phase={phase} allowance={userAllowance} full={round.claimed >= CC_CAP} />}
+
       <SectionNav sections={sections} />
 
       {/* Below xl the rail's cards come first: donating, then the facts. */}
       <div className="flex flex-col gap-7 pt-7 xl:flex-row xl:items-start">
         <main className="order-2 flex min-w-0 flex-1 flex-col gap-16 xl:order-1">
-          <section id="about" className={sectionClass}>
-            {fund.username === 'sunlight' ? (
-              <SunlightAbout admins={admins} />
-            ) : fund.long_description ? (
-              <RichContent
-                content={fund.long_description}
-                className="max-w-[720px] text-gray-700"
-              />
-            ) : (
-              <p className="text-gray-500">Nothing written about {fund.full_name} yet.</p>
-            )}
-          </section>
-
-          <section id="grants" className={sectionClass}>
-            <h2 className={headingClass}>Grants</h2>
-            {grantCount === 0 ? (
-              <p className="max-w-[60ch] text-[15px] leading-relaxed text-gray-500">
-                {fund.full_name} hasn’t made any grants yet. Each one will appear here, with how
-                much it was for, as soon as it’s made.
-              </p>
-            ) : (
-              <>
-                {commentedGrants.length > 0 && (
-                  <GrantComments
-                    projects={commentedGrants}
-                    amounts={grantAmounts}
-                    comments={grantComments}
-                    userId={user?.id}
-                    userProfile={userProfile ?? undefined}
-                    userCharityBalance={userCharityBalance}
+          {round ? (
+            <RoundSections round={round} donations={donations} phase={phase} />
+          ) : (
+            <>
+              <section id="about" className={sectionClass}>
+                {fund.username === 'sunlight' ? (
+                  <SunlightAbout admins={admins} />
+                ) : fund.long_description ? (
+                  <RichContent
+                    content={fund.long_description}
+                    className="max-w-[720px] text-gray-700"
                   />
+                ) : (
+                  <p className="text-gray-500">Nothing written about {fund.full_name} yet.</p>
                 )}
-                {uncommentedGrants.length > 0 && (
-                  <GrantCards projects={uncommentedGrants} amounts={grantAmounts} />
-                )}
-                {otherGrants.length > 0 && (
-                  <OutgoingDonationsHistory donations={otherGrants} pendingDonateBids={[]} />
-                )}
-              </>
-            )}
-          </section>
+              </section>
 
-          {showApplications && (
-            <section id="applications" className={sectionClass}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className={headingClass}>Applications</h2>
-                {applySlug && (
-                  <Link href={`/create?prize=${applySlug}`} className={buttonClass('md', 'orange')}>
-                    Start an application
-                  </Link>
+              <section id="grants" className={sectionClass}>
+                <h2 className={headingClass}>Grants</h2>
+                {grantCount === 0 ? (
+                  <p className="max-w-[60ch] text-[15px] leading-relaxed text-gray-500">
+                    {fund.full_name} hasn’t made any grants yet. Each one will appear here, with how
+                    much it was for, as soon as it’s made.
+                  </p>
+                ) : (
+                  <>
+                    {commentedGrants.length > 0 && (
+                      <GrantComments
+                        projects={commentedGrants}
+                        amounts={grantAmounts}
+                        comments={grantComments}
+                        userId={user?.id}
+                        userProfile={userProfile ?? undefined}
+                        userCharityBalance={userCharityBalance}
+                      />
+                    )}
+                    {uncommentedGrants.length > 0 && (
+                      <GrantCards projects={uncommentedGrants} amounts={grantAmounts} />
+                    )}
+                    {otherGrants.length > 0 && (
+                      <OutgoingDonationsHistory donations={otherGrants} pendingDonateBids={[]} />
+                    )}
+                  </>
                 )}
-              </div>
-              {applications.length > 0 ? (
-                <div className="font-normal">
-                  <ProjectsDisplay projects={applications} causesList={causesList} noFilter />
-                </div>
-              ) : (
-                <p className="text-[15px] text-gray-500">
-                  {applySlug
-                    ? 'No applications yet. Every application is a public proposal, listed here.'
-                    : `${fund.full_name} isn’t taking applications yet.`}
-                </p>
+              </section>
+
+              {showApplications && (
+                <section id="applications" className={sectionClass}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className={headingClass}>Applications</h2>
+                    {applySlug && (
+                      <Link
+                        href={`/create?prize=${applySlug}`}
+                        className={buttonClass('md', 'orange')}
+                      >
+                        Start an application
+                      </Link>
+                    )}
+                  </div>
+                  {applications.length > 0 ? (
+                    <div className="font-normal">
+                      <ProjectsDisplay projects={applications} causesList={causesList} noFilter />
+                    </div>
+                  ) : (
+                    <p className="text-[15px] text-gray-500">
+                      {applySlug
+                        ? 'No applications yet. Every application is a public proposal, listed here.'
+                        : `${fund.full_name} isn’t taking applications yet.`}
+                    </p>
+                  )}
+                </section>
               )}
-            </section>
-          )}
 
-          <section id="donations" className={sectionClass}>
-            <h2 className={headingClass}>Donations</h2>
-            {donations.length > 0 ? (
-              <div className="font-normal">
-                <DonationsHistory donations={donations} />
-              </div>
-            ) : (
-              <p className="text-[15px] text-gray-500">No donations yet.</p>
-            )}
-          </section>
+              <section id="donations" className={sectionClass}>
+                <h2 className={headingClass}>Donations</h2>
+                {donations.length > 0 ? (
+                  <div className="font-normal">
+                    <DonationsHistory donations={donations} />
+                  </div>
+                ) : (
+                  <p className="text-[15px] text-gray-500">No donations yet.</p>
+                )}
+              </section>
+            </>
+          )}
         </main>
 
         <aside className="contents xl:sticky xl:top-16 xl:order-2 xl:flex xl:w-80 xl:flex-none xl:flex-col xl:gap-4">
           <div className="order-1 flex flex-col gap-4">
-            <dl className="grid grid-cols-3 rounded-lg bg-white shadow-sm xl:grid-cols-1">
-              {figures.map((figure, i) => (
-                <div
-                  key={figure.label}
-                  className={
-                    i > 0
-                      ? 'border-l border-gray-100 px-5 py-4 xl:flex xl:items-baseline xl:justify-between xl:border-l-0 xl:border-t'
-                      : 'px-5 py-4 xl:flex xl:items-baseline xl:justify-between'
-                  }
-                >
-                  <dt className="text-xs text-gray-500 xl:text-sm">{figure.label}</dt>
-                  <dd className="mt-1 text-xl font-normal tabular-nums text-gray-900 xl:mt-0 xl:text-lg">
-                    {figure.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {round ? (
+              <RoundFigures round={round} leftInPool={available} />
+            ) : (
+              <dl className="grid grid-cols-3 rounded-lg bg-white shadow-sm xl:grid-cols-1">
+                {figures.map((figure, i) => (
+                  <div
+                    key={figure.label}
+                    className={
+                      i > 0
+                        ? 'border-l border-gray-100 px-5 py-4 xl:flex xl:items-baseline xl:justify-between xl:border-l-0 xl:border-t'
+                        : 'px-5 py-4 xl:flex xl:items-baseline xl:justify-between'
+                    }
+                  >
+                    <dt className="text-xs text-gray-500 xl:text-sm">{figure.label}</dt>
+                    <dd className="mt-1 text-xl font-normal tabular-nums text-gray-900 xl:mt-0 xl:text-lg">
+                      {figure.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <DonateBox charity={fund} profile={userProfile} maxDonation={userCharityBalance} />
           </div>
           {extras.facts && extras.facts.length > 0 && (

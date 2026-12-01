@@ -4,8 +4,13 @@ import { FullTxn, getFullTxnsByUser, getTxnAndProjectsByUser } from '@/db/txn'
 import { getPendingBidsByUser } from '@/db/bid'
 import { calculateCharityBalance } from '@/utils/math'
 
-// A fund the viewer can give as, with what it has left to give.
-export type GivingFund = { fund: Profile; balance: number }
+// A fund the viewer can give as, with what it has left to give. For a Community Choice participant (F14),
+// `allowance` is what they personally have left, and `balance` is already capped to it.
+export type GivingFund = {
+  fund: Profile
+  balance: number
+  allowance?: { remaining: number; total: number; open: boolean; closesAt: string }
+}
 
 export async function isFundAdmin(supabase: SupabaseClient, fundId: string, userId: string) {
   const { data, error } = await supabase

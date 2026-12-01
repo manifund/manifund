@@ -1,3 +1,6 @@
+import { CC_END, CC_FUND_USERNAME, CC_ROLE_AMOUNT } from '@/utils/community-choice'
+import { CC_MAX_PER_PERSON, formatGivingDay } from '@/db/community-choice'
+
 // What a fund's page shows beyond its profile: a cover, a one-line mission and the facts in its side card.
 // Keyed by the fund's username. A fund without an entry gets its avatar as the cover and no facts.
 export type FundPageExtras = {
@@ -6,6 +9,8 @@ export type FundPageExtras = {
   facts?: { label: string; value: string }[]
   // Leave out the Applications section and its tab, for a fund that considers any public proposal
   hideApplications?: boolean
+  // Leave out "Run by" (cover, index card, preview card); the admins can still give from and withdraw for the fund
+  hideAdmins?: boolean
 }
 
 export const FUND_PAGES: Record<string, FundPageExtras> = {
@@ -21,5 +26,20 @@ export const FUND_PAGES: Record<string, FundPageExtras> = {
       { label: 'Fee', value: '5% of donations' },
     ],
     hideApplications: true,
+  },
+  // Community Choice 2026 (F30)
+  [CC_FUND_USERNAME]: {
+    // Rehosted from Midjourney, like Sunlight's
+    cover:
+      'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/image-uploads/funds/community-choice-cover-2.jpg',
+    mission: "This Giving Season, we're inviting the community to help direct $100k to charities",
+    facts: [
+      // Short value: the preview card (F12) has room for two narrow facts
+      { label: 'Ends', value: formatGivingDay(CC_END, 'short') },
+      { label: 'Per person', value: `$${CC_ROLE_AMOUNT}–$${CC_MAX_PER_PERSON}` },
+      { label: 'Funded by', value: 'Joel Becker and Ross Rheingans-Yoo' },
+    ],
+    hideApplications: true,
+    hideAdmins: true,
   },
 }

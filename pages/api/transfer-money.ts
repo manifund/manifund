@@ -11,7 +11,7 @@ import { TEMPLATE_IDS } from '@/utils/email'
 import { notify, templateEmail } from '@/lib/notifications/notify'
 import { getURL } from '@/utils/constants'
 import { isAdmin } from '@/db/profile'
-import { isFundAdmin } from '@/db/fund'
+import { allowanceGiftError, getFundGiver } from '@/db/fund-allowance'
 import { notifyFundAdmins } from '@/lib/notifications/fund-donation'
 
 export const config = {
@@ -30,12 +30,21 @@ type MoneyTransferProps = {
 export default async function handler(req: NextRequest) {
   const { fromId, toId, amount, projectId } = (await req.json()) as MoneyTransferProps
   const { supabase, user } = await getUserAndClient(req)
-  // Yourself, a fund you administer (F2), or anyone for site admins.
-  if (
-    !user ||
-    (user.id !== fromId && !isAdmin(user) && !(await isFundAdmin(supabase, fromId, user.id)))
-  ) {
+  if (!user) {
     return NextResponse.error()
+  }
+  // Yourself, a fund you administer (F2) or hold a Community Choice allowance in (F14), or anyone for site admins.
+  const giver = user.id === fromId ? null : await getFundGiver(supabase, fromId, user.id)
+  if (user.id !== fromId && !isAdmin(user) && !giver) {
+    return NextResponse.error()
+  }
+  // F14: allowance holders give only to projects, only while the round is open, only what they have left.
+  // A site admin who also holds an allowance is held to it too when giving as the fund.
+  if (giver?.kind === 'allowance') {
+    const allowanceError = allowanceGiftError(giver, amount, !!projectId)
+    if (allowanceError) {
+      return new Response(allowanceError, { status: 400 })
+    }
   }
   const profile = await getProfileById(supabase, fromId)
   if (!profile) {
@@ -59,7 +68,7 @@ export default async function handler(req: NextRequest) {
   }
   // A person's donation to a grant project: the donate box's limits ($10 minimum, nothing past the funding goal).
   // Admins' manual transfers (admin page, "Create txn") are corrections and skip them.
-  if (projectId && !isAdmin(user)) {
+  if (projectId && (!isAdmin(user) || giver?.kind === 'allowance')) {
     const [project, projectTxns] = await Promise.all([
       getProjectAndBidsById(supabase, projectId),
       getTxnsByProject(supabase, projectId),
@@ -97,6 +106,8 @@ export default async function handler(req: NextRequest) {
       token: 'USD',
       project: projectId ?? null,
       type: projectId ? 'project donation' : 'profile donation',
+      // who directed a fund's gift (F16)
+      actor_id: donor.type === 'fund' ? user.id : null,
     })
     .select('id')
     .single()
@@ -104,11 +115,14 @@ export default async function handler(req: NextRequest) {
     console.error(error)
     return NextResponse.error()
   }
+  // F16: a fund's gift names the person who directed it, e.g. "Alice via Community Choice"
+  const actor = donor.type === 'fund' ? await getProfileById(supabaseAdmin, user.id) : null
+  const donorName = actor ? `${actor.full_name || actor.username} via ${donor.full_name}` : donor.full_name
   if (projectId) {
     const project = await getProjectById(supabaseAdmin, projectId)
     const postmarkVars = {
       amount: amount,
-      donorName: donor.full_name,
+      donorName,
       projectTitle: project.title,
       projectUrl: `https://manifund.org/projects/${project.slug}`,
     }
@@ -122,7 +136,14 @@ export default async function handler(req: NextRequest) {
       email: templateEmail(TEMPLATE_IDS.PROJECT_DONATION, postmarkVars, toId),
     })
     // people who follow the donor (F4; never throws)
-    await onDonation({ donorId: donor.id, projectId, amount, txnId: txn?.id })
+    // A fund's gift reaches the followers of the person who directed it
+    await onDonation({
+      donorId: actor?.id ?? donor.id,
+      projectId,
+      amount,
+      txnId: txn?.id,
+      via: actor ? donor.full_name : undefined,
+    })
     const { error } = await supabase.rpc('follow_project', {
       project_id: projectId,
       // A fund can't follow under RLS; the admin giving from it does.

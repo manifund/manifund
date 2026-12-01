@@ -184,6 +184,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ),
     },
     { name: 'Karma', path: '/admin/karma' },
+    { name: 'Community Choice', path: '/admin/community-choice' },
     { name: 'Tools', path: '/admin/tools' },
   ]
 

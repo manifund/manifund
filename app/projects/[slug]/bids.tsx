@@ -2,7 +2,7 @@
 import { Button } from '@/components/button'
 import { Col } from '@/components/layout/col'
 import { Row } from '@/components/layout/row'
-import { UserAvatarAndBadge } from '@/components/user-link'
+import { GiverBadge } from '@/components/user-link'
 import { BidAndProfile, deleteBid } from '@/db/bid'
 import { Project, TOTAL_SHARES } from '@/db/project'
 import { formatLargeNumber, formatMoney } from '@/utils/formatting'
@@ -108,7 +108,9 @@ export function Bid(props: {
     userSellableShares,
     adminFundIds,
   } = props
-  const fundOffer = !!adminFundIds?.includes(bid.bidder)
+  // F8, F14: a fund's admins withdraw any of its offers; a Community Choice participant withdraws their own
+  const fundOffer =
+    !!adminFundIds?.includes(bid.bidder) || (!!userProfile && bid.actor_id === userProfile.id)
   const showTrade =
     userProfile &&
     bid.bidder !== userProfile.id &&
@@ -117,7 +119,7 @@ export function Bid(props: {
   return (
     <div className="grid w-full grid-cols-3 items-center gap-3 rounded p-3 text-sm hover:bg-gray-200">
       <Row className="justify-start">
-        <UserAvatarAndBadge profile={bid.profiles} />
+        <GiverBadge profile={bid.profiles} actor={bid.actor} projectCreatorId={project?.creator} />
       </Row>
       <Row className="items-center justify-end">
         {showValuation ? (

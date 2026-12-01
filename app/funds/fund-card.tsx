@@ -35,7 +35,7 @@ export function FundCard(props: { summary: FundSummary }) {
         {mission && (
           <p className="line-clamp-2 text-pretty text-sm leading-[1.55] text-gray-600">{mission}</p>
         )}
-        {admins.length > 0 && (
+        {admins.length > 0 && !FUND_PAGES[fund.username]?.hideAdmins && (
           <p className="mt-auto pt-1 text-xs text-gray-500">
             Run by {admins.map((admin) => admin.full_name).join(' and ')}
           </p>

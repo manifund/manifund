@@ -11,7 +11,7 @@ import { JSONContent } from '@tiptap/react'
 import { Avatar } from './avatar'
 import { RightCarrotIcon } from './icons'
 import { Row } from './layout/row'
-import { UserAvatarAndBadge } from './user-link'
+import { GiverBadge } from './user-link'
 import { TextEditor } from './editor'
 import { useTextEditor } from '@/hooks/use-text-editor'
 import { IconButton } from './button'
@@ -94,7 +94,11 @@ export function Donation(props: { txn: TxnAndProfiles; replyContext?: ReplyConte
     <div className="rounded p-2">
       <Row className="justify-between">
         <Row className="items-center gap-1">
-          <UserAvatarAndBadge profile={txn.profiles as Profile} />
+          <GiverBadge
+            profile={txn.profiles as Profile}
+            actor={txn.actor}
+            projectCreatorId={txn.to_id}
+          />
           <span className="text-gray-600"> donated </span>
           <span>{formatMoney(txn.amount)}</span>
         </Row>

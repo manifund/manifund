@@ -14,7 +14,7 @@ import { getBidsByUser } from '@/db/bid'
 import NoAccess from '@/app/no-access'
 import { notFound } from 'next/navigation'
 import { networkFor } from '@/db/network'
-import { getGivingFunds } from '@/db/fund'
+import { getDonateBoxFunds } from '@/db/fund-allowance'
 
 export const revalidate = 0
 
@@ -77,7 +77,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
     ),
     // what people the viewer follows did on this project (F8)
     user ? networkFor(supabase, user.id) : undefined,
-    user ? getGivingFunds(supabase, user.id) : [],
+    user ? getDonateBoxFunds(supabase, user.id) : [],
   ])
   const creatorEmail = userProfile?.regranter_status
     ? await getUserEmail(createAdminClient(), project.creator)
@@ -125,7 +125,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
                 projectBids={projectBids}
                 projectTxns={projectTxns}
                 prizeCause={prizeCause}
-                adminFundIds={givingFunds.map((g) => g.fund.id)}
+                adminFundIds={givingFunds.filter((g) => !g.allowance).map((g) => g.fund.id)}
               />
             </Suspense>
           }

@@ -188,6 +188,9 @@ Ids are stable once merged: tests name them, and a removed rule keeps its id in 
   comment needs a score of 1 (an author with karma 100, or one reaction from someone with karma 10) and either a
   positive reaction or 100 characters; replies and admin verdict notes never count. The best one on each highlighted
   project goes with it (P23), then up to 5 more, one per project, highest first; a quiet week can have none. Creators' updates count like any comment. Constants in `utils/notable-comments.ts`.
+- **C43** During Community Choice, a review of 250+ words posted as a top-level plain comment on a project (not your
+  own) or an org page earns its author the Reviewer bonus, once (`../funds/README.md` F40). Posting and editing never
+  wait on it or fail because of it.
 
 ## Decisions
 

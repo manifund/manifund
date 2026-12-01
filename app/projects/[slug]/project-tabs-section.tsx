@@ -81,32 +81,54 @@ export async function ProjectTabsSection(props: {
   )
 }
 
-// What each fund gave or offered this project, and who runs it
+// What each fund gave or offered this project, and whose comment can explain it (F11): the person who directed the
+// gift when it records one (F16), else the fund's admins.
 async function getFundGifts(
   supabase: SupabaseClient,
   projectId: string,
   txns: TxnAndProfiles[],
   pendingBids: BidAndProfile[]
 ) {
-  const funds = new Map<
-    string,
-    { fundName: string; fundUsername: string; donated: number; offered: number }
-  >()
-  const entry = (id: string, name: string, username: string) => {
-    if (!funds.has(id))
-      funds.set(id, { fundName: name, fundUsername: username, donated: 0, offered: 0 })
-    return funds.get(id)!
+  type Gift = {
+    fundId: string
+    actorId: string | null
+    fundName: string
+    fundUsername: string
+    donated: number
+    offered: number
+    times: string[]
+  }
+  const gifts = new Map<string, Gift>()
+  const entry = (fundId: string, actorId: string | null, name: string, username: string) => {
+    const key = `${fundId}:${actorId ?? ''}`
+    if (!gifts.has(key))
+      gifts.set(key, {
+        fundId,
+        actorId,
+        fundName: name,
+        fundUsername: username,
+        donated: 0,
+        offered: 0,
+        times: [],
+      })
+    return gifts.get(key)!
   }
   for (const txn of txns) {
-    if (txn.profiles?.type === 'fund' && txn.from_id && txn.token === 'USD' && !txn.bundle)
-      entry(txn.from_id, txn.profiles.full_name, txn.profiles.username).donated += txn.amount
+    if (txn.profiles?.type === 'fund' && txn.from_id && txn.token === 'USD' && !txn.bundle) {
+      const gift = entry(txn.from_id, txn.actor_id, txn.profiles.full_name, txn.profiles.username)
+      gift.donated += txn.amount
+      gift.times.push(txn.created_at)
+    }
   }
   for (const bid of pendingBids) {
-    if (bid.profiles?.type === 'fund' && bid.type === 'donate')
-      entry(bid.bidder, bid.profiles.full_name, bid.profiles.username).offered += bid.amount
+    if (bid.profiles?.type === 'fund' && bid.type === 'donate') {
+      const gift = entry(bid.bidder, bid.actor_id, bid.profiles.full_name, bid.profiles.username)
+      gift.offered += bid.amount
+      gift.times.push(bid.created_at)
+    }
   }
-  if (funds.size === 0) return []
-  const fundIds = [...funds.keys()]
+  if (gifts.size === 0) return []
+  const fundIds = [...new Set([...gifts.values()].map((g) => g.fundId))]
   // Accepted offers count too: they're often when the admin explained the grant
   const [{ data: admins }, { data: bids }] = await Promise.all([
     supabase
@@ -116,19 +138,23 @@ async function getFundGifts(
       .throwOnError(),
     supabase
       .from('bids')
-      .select('bidder, created_at')
+      .select('bidder, actor_id, created_at')
       .eq('project', projectId)
       .in('bidder', fundIds)
       .throwOnError(),
   ])
-  return fundIds.map((id) => {
+  return [...gifts.values()].map((gift) => {
     const times = [
-      ...txns.filter((txn) => txn.from_id === id).map((txn) => txn.created_at),
-      ...(bids ?? []).filter((bid) => bid.bidder === id).map((bid) => bid.created_at),
+      ...gift.times,
+      ...(bids ?? [])
+        .filter((bid) => bid.bidder === gift.fundId && bid.actor_id === gift.actorId)
+        .map((bid) => bid.created_at),
     ].sort()
     return {
-      ...funds.get(id)!,
-      adminIds: (admins ?? []).filter((a) => a.fund_id === id).map((a) => a.profile_id),
+      ...gift,
+      adminIds: gift.actorId
+        ? [gift.actorId]
+        : (admins ?? []).filter((a) => a.fund_id === gift.fundId).map((a) => a.profile_id),
       firstAt: times[0],
     }
   })

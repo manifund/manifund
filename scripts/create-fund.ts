@@ -1,7 +1,8 @@
 // Creates a fund (F7): its profile, its admins, and the cause its applications are tagged with.
 // Safe to re-run: an existing fund or cause with the same username/slug is updated, admins are only added.
 //   bun scripts/create-fund.ts --username my-fund --name "My Fund" --bio "One line" --admins Austin,carol
-//   add --open to take applications (the cause shows on the create form), --dry-run to print what it would write
+//   add --open to take applications (the cause shows on the create form), --no-cause for a fund that takes no
+//   applications (Community Choice), --dry-run to print what it would write
 import { createAdminClient } from '@/db/supabase-admin'
 
 function arg(name: string) {
@@ -35,7 +36,11 @@ async function main() {
     header_image_url: '',
   }
   if (process.argv.includes('--dry-run')) {
-    console.log({ fund: { username, full_name: name, bio, type: 'fund' }, admins, cause })
+    console.log({
+      fund: { username, full_name: name, bio, type: 'fund' },
+      admins,
+      cause: process.argv.includes('--no-cause') ? null : cause,
+    })
     return
   }
 
@@ -64,12 +69,16 @@ async function main() {
       { onConflict: 'fund_id,profile_id', ignoreDuplicates: true }
     )
     .throwOnError()
-  await supabase
-    .from('causes')
-    .upsert({ ...cause, fund_id: fund.id }, { onConflict: 'slug' })
-    .throwOnError()
+  const noCause = process.argv.includes('--no-cause')
+  if (!noCause) {
+    await supabase
+      .from('causes')
+      .upsert({ ...cause, fund_id: fund.id }, { onConflict: 'slug' })
+      .throwOnError()
+  }
   console.log(
-    `ok: /${username} (${fund.id}), admins ${adminUsernames.join(', ')}, cause ${username}`
+    `ok: /${username} (${fund.id}), admins ${adminUsernames.join(', ')}` +
+      (noCause ? ', no cause' : `, cause ${username}`)
   )
 }
 

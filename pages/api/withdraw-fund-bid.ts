@@ -7,7 +7,8 @@ export const config = {
   regions: ['sfo1'],
 }
 
-// F8: a fund admin withdraws one of the fund's pending offers.
+// F8: a fund admin withdraws one of the fund's pending offers; a Community Choice participant withdraws the offers
+// they made as the fund (F14).
 export default async function handler(req: NextRequest) {
   const { bidId } = (await req.json()) as { bidId: string }
   const { supabase, user } = await getUserAndClient(req)
@@ -16,14 +17,14 @@ export default async function handler(req: NextRequest) {
   }
   const { data: bid } = await supabase
     .from('bids')
-    .select('id, bidder, status')
+    .select('id, bidder, status, actor_id')
     .eq('id', bidId)
     .maybeSingle()
     .throwOnError()
   if (!bid || bid.status !== 'pending') {
     return new Response('Offer not found', { status: 404 })
   }
-  if (!(await isFundAdmin(supabase, bid.bidder, user.id))) {
+  if (bid.actor_id !== user.id && !(await isFundAdmin(supabase, bid.bidder, user.id))) {
     return new Response('Unauthorized', { status: 401 })
   }
   await createAdminClient()
