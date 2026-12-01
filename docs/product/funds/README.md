@@ -49,21 +49,31 @@ over later.
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
-- **F40** Reviewer bonus: a Community Choice participant (someone with an unrevoked roles allowance) who posts a review
-  of at least `CC_REVIEW_MIN_WORDS` words (250) while the round is open earns `CC_REVIEWER_AMOUNT` ($100) more to give,
-  once. A review is a top-level plain comment on a project or an org page; replies, progress updates and other comment
-  types don't count, nor does a review of a project the person created (org pages have no owner yet, so any org
-  counts). It's checked after the comment is saved and after its author edits it (an edit can bring a review up to
-  length); a comment held for review earns it only once an admin approves it. The bonus counts toward the cap, first
-  come first served; once the cap is reached it is skipped silently (logged). A failure never stops the comment from
-  saving. The allowance records the comment and its project or org. Code: `lib/community-choice-review.ts`, called
-  from `lib/comments`.
-- **F41** `/admin/community-choice` lists every allowance in the fund, newest first: the person, reason, amount, the
-  roles claimed or a link to the review, when it was created and when revoked; and totals: claimed against the cap,
-  revoked, and what participants have given and offered as the fund.
-- **F42** A site admin can revoke an allowance there, or undo that (`/api/fund-allowances/<id>`). A revoked allowance
-  stops counting toward the person's remaining allowance and the cap; money already given stays given. Undoing is
-  refused if it would take the round over its cap. A revoked Reviewer bonus isn't earned again by another review.
+
+### Community Choice 2026: giving
+
+Community Choice is a fund, `@community-choice`, that hundreds of people give from, each up to an allowance they
+claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" cause, whose page
+(`/causes/ea-community-choice`) and data stay as they were; its matching account is now `@community-choice-2024`.
+
+- **F13** Every figure and date for the round is in `utils/community-choice.ts`: the fund's username, start and end
+  (the end of Dec 8 anywhere on Earth, 2026-12-09 12:00 UTC), the $100k cap, $50 per role, the $100 Reviewer bonus,
+  the 250-word threshold and the role list. The 2024 page's Participants tab reads `profile_roles_2024`, a copy of
+  `profile_roles` frozen before 2026's claims.
+- **F14** An allowance holder (someone with an unrevoked row in `fund_allowances`) can give as the fund from any
+  project's donate box, which starts on the fund while they have money left and shows what's left and the deadline.
+  They can give only to a project (a proposal's offer or an active project's donation, with the usual limits), only
+  while the round is open, and only up to what's left: their unrevoked allowances, less the fund's donations and
+  pending offers they directed. A declined or withdrawn offer stops counting, so they can give it again while the
+  round is open; after it, the money stays with the fund. Transfers to a profile are refused. They can withdraw
+  their own pending offers, not other people's. Fund admins keep F2 and F8, with no limit. All of it is checked on
+  the server (`place-bid`, `transfer-money`, `withdraw-fund-bid`, via `getFundGiver` in `db/fund-allowance.ts`).
+- **F15** Allowances are inserted only through `claim_fund_allowance`, which checks the cap and inserts under a lock,
+  so simultaneous claims can't overshoot it. One allowance per person per reason (`roles`, `reviewer`).
+- **F16** A fund's offer or donation records who directed it (`actor_id`, on bids and txns; an offer's carries over to
+  the donation it becomes). Everywhere it's shown it reads "Alice via Community Choice", tagged "own project" when
+  Alice created the project: the project's Offers and Donations, the recipient's email, and the email to Alice's
+  followers. F11 uses it: a gift with an actor matches that person's comment, not the admins'.
 
 ### Claiming a Community Choice allowance
 
@@ -110,19 +120,39 @@ over later.
 - **F36** The page loads each kind of data once: the fund's txns and bids, its allowances with their holders, and the
   projects given to; it doesn't query per project or per person.
 
+### Reviewer bonus
+
+- **F40** Reviewer bonus: a Community Choice participant (someone with an unrevoked roles allowance) who posts a review
+  of at least `CC_REVIEW_MIN_WORDS` words (250) while the round is open earns `CC_REVIEWER_AMOUNT` ($100) more to give,
+  once. A review is a top-level plain comment on a project or an org page; replies, progress updates and other comment
+  types don't count, nor does a review of a project the person created (org pages have no owner yet, so any org
+  counts). It's checked after the comment is saved and after its author edits it (an edit can bring a review up to
+  length); a comment held for review earns it only once an admin approves it. The bonus counts toward the cap, first
+  come first served; once the cap is reached it is skipped silently (logged). A failure never stops the comment from
+  saving. The allowance records the comment and its project or org. Code: `lib/community-choice-review.ts`, called
+  from `lib/comments`.
+- **F41** `/admin/community-choice` lists every allowance in the fund, newest first: the person, reason, amount, the
+  roles claimed or a link to the review, when it was created and when revoked; and totals: claimed against the cap,
+  revoked, and what participants have given and offered as the fund.
+- **F42** A site admin can revoke an allowance there, or undo that (`/api/fund-allowances/<id>`). A revoked allowance
+  stops counting toward the person's remaining allowance and the cap; money already given stays given. Undoing is
+  refused if it would take the round over its cap. A revoked Reviewer bonus isn't earned again by another review.
+
 ## Decisions
 
-| Date       | Decided by | Decision                                                                                                                                         | Why                                                       |
-| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| 2026-11-25 | Caroline   | No Applications section for Sunlight Fund (F5)                                                                                                   | It considers any public proposal; no cause to apply to    |
-| 2026-11-11 | Caroline   | Build on the existing `fund` profile type, with `fund_admins`, for the new fund                                                                  | One page instead of a profile, a project and a cause      |
-| 2026-11-11 | Caroline   | Falcon Fund stays as it is for now                                                                                                               | Prove the model on the new fund before moving a live fund |
-| 2026-11-11 | Caroline   | Applications through a cause, as Falcon does (F6)                                                                                                | The create form already handles it                        |
-| 2026-11-11 | Caroline   | Either admin gives alone; no approval step (F2)                                                                                                  |                                                           |
-| 2026-11-11 | Caroline   | Admins withdraw fund offers and hear about donations (F8, F9); regrantor-style grants wait                                                       |                                                           |
-| 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                           | A fund page is shared to raise money                      |
-| 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                | Each Sunlight grant so far has its comment within an hour |
-| 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on        |
+| Date       | Decided by | Decision                                                                                                                                         | Why                                                        |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| 2026-11-25 | Caroline   | No Applications section for Sunlight Fund (F5)                                                                                                   | It considers any public proposal; no cause to apply to     |
+| 2026-11-11 | Caroline   | Build on the existing `fund` profile type, with `fund_admins`, for the new fund                                                                  | One page instead of a profile, a project and a cause       |
+| 2026-11-11 | Caroline   | Falcon Fund stays as it is for now                                                                                                               | Prove the model on the new fund before moving a live fund  |
+| 2026-11-11 | Caroline   | Applications through a cause, as Falcon does (F6)                                                                                                | The create form already handles it                         |
+| 2026-11-11 | Caroline   | Either admin gives alone; no approval step (F2)                                                                                                  |                                                            |
+| 2026-11-11 | Caroline   | Admins withdraw fund offers and hear about donations (F8, F9); regrantor-style grants wait                                                       |                                                            |
+| 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                           | A fund page is shared to raise money                       |
+| 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                | Each Sunlight grant so far has its comment within an hour  |
+| 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)          | Money stays in one place; unspent allowances simply expire |
+| 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged           |                                                            |
+| 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on         |
 
 ## Open questions
 
@@ -130,4 +160,4 @@ over later.
 
 ## Tests
 
-- **Routes**: F2 (`tests/routes/funds.test.ts`).
+- **Routes**: F2, F14, F20, F23 (`tests/routes/funds.test.ts`).
