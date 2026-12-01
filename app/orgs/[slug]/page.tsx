@@ -23,7 +23,12 @@ import { Reviews } from './reviews'
 import { manifundUsername } from './manifund-reviews'
 import { STAR_RATINGS, averageRating } from '../rating'
 import { OrgDonateBox, OrgSiteDonateCard } from './org-donate-box'
-import { canPledge, isPlaceholder, PLACEHOLDER_FUNDING_GOAL } from '@/utils/org-pledge'
+import {
+  canPledge,
+  isPlaceholder,
+  PLACEHOLDER_FUNDING_GOAL,
+  takesDonations,
+} from '@/utils/org-pledge'
 
 const TRACE_URL = 'https://trace.manifund.org'
 const CONTACT = 'mailto:hi@manifund.org'
@@ -77,9 +82,7 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
 
   // Donations go to the org's project that's open for funding: the oldest one, when there are several. Its
   // placeholder for pledges (O18) only when it has none of its own.
-  const open = [...projects]
-    .reverse()
-    .filter((project) => project.stage === 'proposal' || project.stage === 'active')
+  const open = [...projects].reverse().filter(takesDonations)
   const openProject = open.find((project) => !isPlaceholder(project)) ?? open[0]
 
   // "gave $500" beside reviewers who donated to any of the org's projects.

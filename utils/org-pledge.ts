@@ -1,3 +1,7 @@
+import type { FullProject } from '@/db/project'
+import { fundingLeft } from '@/utils/donation-limits'
+import { getAmountRaised } from '@/utils/math'
+
 // Pledges to an org that has no fundraiser of its own on Manifund (O17–O20). They go to a placeholder project
 // that Manifund creates for the org, owned by one shared profile until someone from the org claims it.
 export const UNCLAIMED_USERNAME = 'unclaimed-orgs'
@@ -12,6 +16,13 @@ export const placeholderSlug = (orgSlug: string) => `org-${orgSlug}`
 
 export const isPlaceholder = (project: { profiles?: { username: string } | null }) =>
   project.profiles?.username === UNCLAIMED_USERNAME
+
+// O2: a project of the org's that can still take money: a proposal, or an active project short of its goal. A
+// fully funded active project is done fundraising even though it's still active.
+export const takesDonations = (project: FullProject) =>
+  project.stage === 'proposal' ||
+  (project.stage === 'active' &&
+    fundingLeft(project.funding_goal, getAmountRaised(project, project.bids, project.txns)) > 0)
 
 // Orgs we don't take pledges for, by org slug, with why.
 export const NO_PLEDGES: Record<string, string> = {

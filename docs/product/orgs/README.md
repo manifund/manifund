@@ -27,7 +27,8 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
 - **O1** Everyone can read every org page; a slug with no org is a 404.
 - **O16** A hidden org (`orgs.hidden`) is in neither the directory nor reachable at its address, which is a 404
   like a slug with no org. Its row, links and reviews are kept.
-- **O2** Donating to an org is donating to its project that is open for funding (a proposal or an active project): an
+- **O2** Donating to an org is donating to its project that is open for funding (a proposal, or an active project short
+  of its funding goal; a fully funded one is done fundraising): an
   offer for a proposal, a donation for an active one, from the donor's balance, or from a fund they can give as (a
   fund's admin, or a Community Choice participant: F2, F14 in `docs/product/funds/README.md`). With several open
   projects, the oldest is offered. With none of its own, the page links to the org's own donation page if it has one,
