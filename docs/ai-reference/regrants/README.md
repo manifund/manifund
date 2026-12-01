@@ -107,8 +107,8 @@ Ids are stable once merged: tests name them, and a removed rule keeps its id in 
 ### Community Choice roles
 
 - **G18** A person has at most one set of roles, which anyone can read and only that person can write.
-- **G19** Claiming roles is paused: `/api/submit-role` refuses every request ("Funds paused", 400) and records
-  nothing, no roles and no money.
+- **G19** Retired 2026-12-01: `/api/submit-role` is gone. Claiming roles for Community Choice 2026 is
+  `/api/community-choice/claim` (docs/product/funds, F20 onward).
 
 ## Decisions
 
@@ -141,8 +141,8 @@ For the team:
   person's profile); presumably Manifund does both by hand. Worth writing down how.
 - **The fixed-offer button** hard-codes an account name, a cause and an amount. Fine while it's one program; a general
   "fund adds a fixed offer" would replace it if more appear.
-- **Community Choice roles (G18, G19)**: the round is over and claiming is paused. Keep the table and the paused
-  route, or retire both (the people area documents profiles)?
+- **Community Choice roles (G18)**: claiming moved to the 2026 round (docs/product/funds); the 2024 answers are
+  frozen in `profile_roles_2024`.
 
 ## Later
 
@@ -157,5 +157,5 @@ against a dev server); see `tests/ai-reference/README.md`. Each test names the r
 - **Database** (`tests/ai-reference/db/regrants.test.ts`): G5-G9 (the grant functions: what they write, who may call
   them), G13-G15 (the verdict function), G18 (roles).
 - **Routes** (`tests/ai-reference/routes/regrants.test.ts`): G1-G4, G7 (through the route), G9 and G13 (an approval
-  activates a grant at its minimum), G11, G12, G16, G17 (refusals), G19. Not tested (`test.todo`): G12's admin
+  activates a grant at its minimum), G11, G12, G16, G17 (refusals). Not tested (`test.todo`): G12's admin
   without a name (admins come from the server's environment). G10 (the recipient's email) has no test here.

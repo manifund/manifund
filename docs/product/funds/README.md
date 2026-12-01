@@ -50,6 +50,26 @@ over later.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
 
+### Claiming a Community Choice allowance
+
+- **F20** People claim at `/edit-profile/roles`. A signed-out visitor is sent to sign in and comes back there. Each
+  person claims their roles allowance once (`/api/community-choice/claim`); a second claim is refused.
+- **F21** The allowance is $50 per role (`CC_ROLES`), worked out on the server from the answers and the account's
+  creation date; the total shown while ticking is display only. Member is automatic. Donor is a tick. Organizer,
+  Scholar, Volunteer, Worker and Senior are a tick plus one line saying what it is, which can't be empty. Insider is
+  automatic for accounts made before the round (`CC_INSIDER_BEFORE`) and can't be ticked.
+- **F22** Claims are taken only while the round is open (`isRoundOpen`); before or after, the page and the route
+  say when it opens or that it closed, with the date.
+- **F23** Claims are first come, first served up to the round's cap (`CC_CAP`, reviewer bonuses included). A claim
+  that would go over is refused with "The round is full", and the waitlist link once there is one.
+- **F24** A claim also writes the person's `profile_roles` row (insider as worked out in F21), replacing what was
+  there. The form starts from that row, so 2024 claimants see their 2024 answers (the 2024 page reads the frozen
+  `profile_roles_2024`).
+- **F25** Once claimed, the page shows the claim instead of the form: what was claimed for roles (and a Reviewer
+  bonus, if credited), what's been given or offered, what's left (F14), the deadline, the roles, and links to
+  browse proposals, `/orgs` and the round's page. The Reviewer bonus isn't claimed here: the page describes it and
+  says it's credited for a review written during the round.
+
 ## Decisions
 
 | Date       | Decided by | Decision                                                                                                                                         | Why                                                       |

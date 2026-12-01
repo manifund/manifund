@@ -1,9 +1,8 @@
-import { CommunityChoiceBanner } from '@/app/banner'
 import { getProfileById, getUser } from '@/db/profile'
 import { createServerSupabaseClient } from '@/db/supabase-server'
 import { SiteLink } from './site-link'
 
-// Separated from banner.tsx to be a server component
+// Server component: reads the signed-in profile
 export async function CompleteProfileBanner() {
   const supabase = await createServerSupabaseClient()
   const user = await getUser(supabase)
