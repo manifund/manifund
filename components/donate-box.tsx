@@ -43,11 +43,7 @@ export function DonateBox(props: {
       : undefined
   )
   // A Community Choice participant starts on the round's money while they have some to give (F14).
-  const [asFundId, setAsFundId] = useState<string | undefined>(
-    () =>
-      givingFunds.find((g) => g.allowance?.open && g.allowance.remaining > 0 && g.balance > 0)?.fund
-        .id
-  )
+  const [asFundId, setAsFundId] = useState<string | undefined>(() => defaultFundId(givingFunds))
   const asFund = givingFunds.find((g) => g.fund.id === asFundId)
   const maxDonation = asFund ? asFund.balance : props.maxDonation
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -146,30 +142,7 @@ export function DonateBox(props: {
         </p>
       )}
       {profile && givingFunds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-gray-500">Give as</span>
-          <div className="inline-flex rounded-md bg-gray-100 p-0.5">
-            {[
-              { id: undefined, name: 'You' },
-              ...givingFunds.map((g) => ({ id: g.fund.id, name: g.fund.full_name })),
-            ].map((option) => (
-              <button
-                key={option.id ?? 'self'}
-                type="button"
-                aria-pressed={asFundId === option.id}
-                onClick={() => setAsFundId(option.id)}
-                className={clsx(
-                  'rounded px-2.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
-                  asFundId === option.id
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
-                )}
-              >
-                {option.name}
-              </button>
-            ))}
-          </div>
-        </div>
+        <GiveAsPicker givingFunds={givingFunds} asFundId={asFundId} onChange={setAsFundId} />
       )}
       {profile && asFund?.allowance && (
         <AllowanceNote name={asFund.fund.full_name} allowance={asFund.allowance} />
@@ -246,9 +219,53 @@ export function DonateBox(props: {
   return props.embedded ? body : <Card className="p-5">{body}</Card>
 }
 
+// A Community Choice participant starts on the round's money while they have some to give (F14).
+export function defaultFundId(givingFunds: GivingFund[]) {
+  return givingFunds.find((g) => g.allowance?.open && g.allowance.remaining > 0 && g.balance > 0)
+    ?.fund.id
+}
+
+// "Give as: You | <fund>" for someone who can give as a fund (F2, F14).
+export function GiveAsPicker(props: {
+  givingFunds: GivingFund[]
+  asFundId: string | undefined
+  onChange: (fundId: string | undefined) => void
+}) {
+  const { givingFunds, asFundId, onChange } = props
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="text-gray-500">Give as</span>
+      <div className="inline-flex rounded-md bg-gray-100 p-0.5">
+        {[
+          { id: undefined, name: 'You' },
+          ...givingFunds.map((g) => ({ id: g.fund.id, name: g.fund.full_name })),
+        ].map((option) => (
+          <button
+            key={option.id ?? 'self'}
+            type="button"
+            aria-pressed={asFundId === option.id}
+            onClick={() => onChange(option.id)}
+            className={clsx(
+              'rounded px-2.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
+              asFundId === option.id
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-800'
+            )}
+          >
+            {option.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // What a Community Choice participant has left and until when (F14). The deadline is shown in the viewer's own
 // time zone as well, since "anywhere on Earth" is easy to misread.
-function AllowanceNote(props: { name: string; allowance: NonNullable<GivingFund['allowance']> }) {
+export function AllowanceNote(props: {
+  name: string
+  allowance: NonNullable<GivingFund['allowance']>
+}) {
   const { name, allowance } = props
   if (!allowance.open) {
     return <p className="text-sm text-gray-500">{name} giving has closed.</p>

@@ -126,9 +126,9 @@ export function ClaimedView(props: {
         <section>
           <h2 className="font-normal text-gray-900">How to give</h2>
           <p className="mt-1 max-w-[60ch] text-pretty text-gray-600">
-            On a proposal or active project, open the donate box and choose to give as{' '}
-            {fund.full_name || 'the fund'}. You can split your allowance across as many projects as
-            you like.
+            On a proposal, an active project or an org&apos;s page, open the donate box and choose
+            to give as {fund.full_name || 'the fund'}. You can split your allowance across as many
+            projects as you like.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/projects" className={buttonClass('md', 'orange')}>
