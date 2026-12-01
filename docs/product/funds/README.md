@@ -82,7 +82,8 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 ### Claiming a Community Choice allowance
 
 - **F20** People claim at `/edit-profile/roles`. A signed-out visitor is sent to sign in and comes back there. Each
-  person claims their roles allowance once (`/api/community-choice/claim`); a second claim is refused.
+  person claims their roles allowance once (`/api/community-choice/claim`); a second claim is refused, though they
+  can change their roles afterwards (F26).
 - **F21** The allowance is $50 per role (`CC_ROLES`), worked out on the server from the answers and the account's
   creation date; the total shown while ticking is display only. Member is automatic. Donor is a tick. Organizer,
   Scholar, Volunteer, Worker and Senior are a tick plus one line saying what it is, which can't be empty. Insider is
@@ -98,6 +99,12 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   bonus, if credited), what's been given or offered, what's left (F14), the deadline, the roles, and links to
   browse proposals, `/orgs` and the round's page. The Reviewer bonus isn't claimed here: the page describes it and
   says it's credited for a review written during the round.
+- **F26** While the round is open, someone who has claimed can edit their roles from the claimed page, in the same
+  form starting from their answers (`PUT /api/community-choice/claim`). The amount is worked out again as in F21 and
+  replaces their roles allowance, up or down; `profile_roles` is rewritten as in F24. A raise is checked against the
+  cap under the claim lock (`update_fund_allowance`) and refused with "The round is full" when it doesn't fit. The
+  new total, with any Reviewer bonus, can't fall below what they've given and offered already. A revoked allowance
+  (F42) can't be edited. Each edit keeps the previous amount, roles and answers in the allowance's `details.edits`.
 
 ### The Community Choice round page
 
@@ -156,6 +163,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 | 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                           | A fund page is shared to raise money                       |
 | 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                | Each Sunlight grant so far has its comment within an hour  |
 | 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)          | Money stays in one place; unspent allowances simply expire |
+| 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                           |                                                            |
 | 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged           |                                                            |
 | 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on         |
 

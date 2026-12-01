@@ -7,12 +7,20 @@ import { formatMoneyPrecise } from '@/utils/formatting'
 import { buttonClass } from '@/components/button'
 import { fundPath } from '@/utils/funds'
 import { lastDay } from './round-dates'
+import { EditRoles } from './edit-roles'
+import { prefill } from './answers'
 
 // The role keys a claim recorded in its details ({ roles: [...] }).
 function claimedRoles(allowance: FundAllowance) {
   const details = allowance.details as { roles?: unknown } | null
   const keys = Array.isArray(details?.roles) ? details.roles : []
   return CC_ROLES.filter((role) => keys.includes(role.key))
+}
+
+// The answers a claim recorded in its details ({ answers: {...} }), to start an edit from (F26).
+function claimedAnswers(allowance: FundAllowance) {
+  const details = allowance.details as { answers?: Record<string, unknown> } | null
+  return prefill(details?.answers as Parameters<typeof prefill>[0])
 }
 
 // F25: what the person claimed, what's left, the deadline and where to give it.
@@ -22,8 +30,9 @@ export function ClaimedView(props: {
   reviewerAllowance?: FundAllowance
   summary: AllowanceSummary
   open: boolean
+  accountCreatedAt: string
 }) {
-  const { fund, rolesAllowance, reviewerAllowance, summary, open } = props
+  const { fund, rolesAllowance, reviewerAllowance, summary, open, accountCreatedAt } = props
   const roles = claimedRoles(rolesAllowance)
   const lines = [
     {
@@ -92,8 +101,12 @@ export function ClaimedView(props: {
       </div>
 
       {roles.length > 0 && (
-        <section>
-          <h2 className="font-normal text-gray-900">Your roles</h2>
+        <EditRoles
+          answers={claimedAnswers(rolesAllowance)}
+          currentAmount={rolesAllowance.amount}
+          accountCreatedAt={accountCreatedAt}
+          canEdit={open && !rolesAllowance.revoked_at}
+        >
           <ul className="mt-2 flex flex-wrap gap-2">
             {roles.map((role) => (
               <li
@@ -109,7 +122,7 @@ export function ClaimedView(props: {
               </li>
             )}
           </ul>
-        </section>
+        </EditRoles>
       )}
 
       {rolesAllowance.revoked_at && (

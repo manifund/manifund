@@ -69,6 +69,7 @@ export default async function ClaimPage() {
           reviewerAllowance={reviewerAllowance}
           summary={summary}
           open={isRoundOpen()}
+          accountCreatedAt={profile?.created_at ?? ''}
         />
       </Shell>
     )

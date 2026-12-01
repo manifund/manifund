@@ -138,6 +138,39 @@ export async function claimAllowance(
   return { ok: true, allowance: data as FundAllowance }
 }
 
+export type UpdateResult =
+  | { ok: true; allowance: FundAllowance }
+  | { ok: false; error: 'not_claimed' | 'revoked' | 'cap_reached' }
+
+// Changes an unrevoked allowance's amount and details (F26). A raise is checked against the round's cap under the
+// same lock as claims (update_fund_allowance), and the previous amount and details go into details.edits.
+export async function updateAllowance(
+  admin: SupabaseClient<Database>,
+  args: {
+    fundId: string
+    userId: string
+    amount: number
+    reason: AllowanceReason
+    details: Json
+  }
+): Promise<UpdateResult> {
+  const { data, error } = await admin.rpc('update_fund_allowance', {
+    p_fund_id: args.fundId,
+    p_user_id: args.userId,
+    p_reason: args.reason,
+    p_amount: args.amount,
+    p_details: args.details,
+    p_cap: CC_CAP,
+  })
+  if (error) {
+    if (error.message.includes('not claimed')) return { ok: false, error: 'not_claimed' }
+    if (error.message.includes('revoked')) return { ok: false, error: 'revoked' }
+    if (error.message.includes('cap reached')) return { ok: false, error: 'cap_reached' }
+    throw error
+  }
+  return { ok: true, allowance: data as FundAllowance }
+}
+
 // Total of unrevoked allowances in the fund, for the round page and the cap.
 export async function getClaimedTotal(supabase: SupabaseClient, fundId: string) {
   const allowances = await getAllowances(supabase, fundId)

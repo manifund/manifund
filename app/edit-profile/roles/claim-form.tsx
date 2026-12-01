@@ -6,31 +6,21 @@ import clsx from 'clsx'
 import { Button } from '@/components/button'
 import { Checkbox, Input } from '@/components/input'
 import type { ProfileRoles } from '@/db/profile'
+import { Answers, DetailKey, prefill } from './answers'
 import { CC_ROLES, CcClaim, CcRole, claimAmount, claimedRoleKeys } from '@/utils/community-choice'
 import { formatMoneyPrecise } from '@/utils/formatting'
 
-type DetailKey = 'organizer' | 'scholar' | 'volunteer' | 'worker' | 'senior'
-// A detail role is ticked when its answer is a string (maybe still empty), unticked when null.
-type Answers = { donor: boolean } & Record<DetailKey, string | null>
-
 type ClaimError = { error: string; code?: string; waitlistUrl?: string | null }
 
-// F24: answers start from the person's profile_roles row, so 2024 claimants see what they said then.
-function prefill(roles?: ProfileRoles): Answers {
-  return {
-    donor: !!roles?.donor,
-    organizer: roles?.organizer || null,
-    scholar: roles?.scholar || null,
-    volunteer: roles?.volunteer || null,
-    worker: roles?.worker || null,
-    senior: roles?.senior || null,
-  }
-}
-
-export function ClaimForm(props: { profileRoles?: ProfileRoles; accountCreatedAt: string }) {
-  const { profileRoles, accountCreatedAt } = props
+export function ClaimForm(props: {
+  profileRoles?: ProfileRoles
+  accountCreatedAt: string
+  // F26: editing an existing claim, starting from these answers; saving replaces the claim's roles and amount
+  edit?: { answers: Answers; currentAmount: number; onDone: () => void }
+}) {
+  const { profileRoles, accountCreatedAt, edit } = props
   const router = useRouter()
-  const [answers, setAnswers] = useState<Answers>(() => prefill(profileRoles))
+  const [answers, setAnswers] = useState<Answers>(() => edit?.answers ?? prefill(profileRoles))
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<ClaimError | null>(null)
 
@@ -48,19 +38,20 @@ export function ClaimForm(props: { profileRoles?: ProfileRoles; accountCreatedAt
     setError(null)
     try {
       const response = await fetch('/api/community-choice/claim', {
-        method: 'POST',
+        method: edit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(answers),
       })
       const data = (await response.json().catch(() => ({}))) as ClaimError
       if (!response.ok) {
-        setError({ ...data, error: data.error || 'The claim did not go through. Try again.' })
+        setError({ ...data, error: data.error || 'That did not go through. Try again.' })
         if (data.code === 'already_claimed') router.refresh()
         return
       }
+      edit?.onDone()
       router.refresh()
     } catch {
-      setError({ error: 'The claim did not go through. Check your connection and try again.' })
+      setError({ error: 'That did not go through. Check your connection and try again.' })
     } finally {
       setSubmitting(false)
     }
@@ -82,7 +73,9 @@ export function ClaimForm(props: { profileRoles?: ProfileRoles; accountCreatedAt
       <div className="sticky bottom-0 rounded-b-xl border-t border-gray-100 bg-white/95 px-5 py-4 backdrop-blur-sm sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div>
-            <div className="text-sm text-gray-500">Your allowance</div>
+            <div className="text-sm text-gray-500">
+              {edit ? 'Your allowance for roles' : 'Your allowance'}
+            </div>
             <div
               className="text-[28px] font-medium leading-tight tabular-nums text-gray-900"
               aria-live="polite"
@@ -90,19 +83,37 @@ export function ClaimForm(props: { profileRoles?: ProfileRoles; accountCreatedAt
               {formatMoneyPrecise(total)}
             </div>
           </div>
-          <Button
-            type="submit"
-            size="lg"
-            loading={submitting}
-            disabled={missingDetail || submitting}
-            className="w-full sm:w-auto"
-          >
-            {submitting
-              ? 'Claiming…'
-              : missingDetail
-                ? 'Add a line for each role you ticked'
-                : `Claim ${formatMoneyPrecise(total)}`}
-          </Button>
+          <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+            {edit && (
+              <Button
+                type="button"
+                size="lg"
+                color="light-orange"
+                onClick={edit.onDone}
+                disabled={submitting}
+                className="flex-1 sm:flex-none"
+              >
+                Cancel
+              </Button>
+            )}
+            <Button
+              type="submit"
+              size="lg"
+              loading={submitting}
+              disabled={missingDetail || submitting}
+              className="flex-1 sm:flex-none"
+            >
+              {submitting
+                ? edit
+                  ? 'Saving…'
+                  : 'Claiming…'
+                : missingDetail
+                  ? 'Add a line for each role you ticked'
+                  : edit
+                    ? saveLabel(total, edit.currentAmount)
+                    : `Claim ${formatMoneyPrecise(total)}`}
+            </Button>
+          </div>
         </div>
         {error && (
           <p className="mt-3 text-sm text-rose-600" role="alert">
@@ -203,6 +214,13 @@ function RoleRow(props: {
       )}
     </li>
   )
+}
+
+// "Save", or "Save: +$50" / "Save: −$50" when the allowance changes.
+function saveLabel(total: number, current: number) {
+  const diff = total - current
+  if (diff === 0) return 'Save'
+  return `Save: ${diff > 0 ? '+' : '−'}${formatMoneyPrecise(Math.abs(diff))}`
 }
 
 function RoleText(props: { role: CcRole }) {
