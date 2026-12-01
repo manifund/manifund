@@ -2171,6 +2171,17 @@ export type Database = {
         }
         Returns: Database['public']['Tables']['fund_allowances']['Row']
       }
+      update_fund_allowance: {
+        Args: {
+          p_amount: number
+          p_cap: number
+          p_details: Json
+          p_fund_id: string
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: Database['public']['Tables']['fund_allowances']['Row']
+      }
       _transfer_project:
         | {
             Args: {

@@ -1,7 +1,7 @@
 // Giving as a fund (F2): bob runs a fund made for the run, alice doesn't. Everything the tests write (the
 // fund, its admin row, its txns and offers, the proposal) is deleted at the end.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { as, type Client } from '../helpers/http'
+import { anonymous, as, type Client } from '../helpers/http'
 import { getWorld, makeProject, type World } from '../helpers/fixtures'
 import { sql } from '../helpers/db'
 import { RUN } from '../helpers/content'
@@ -167,5 +167,55 @@ describe('F15 claim_fund_allowance holds the cap and one claim per reason', () =
     await expect(
       sql`select claim_fund_allowance(${fundId}, ${w.people.bob.id}, 50, 'roles', '{}'::jsonb, 100)`
     ).rejects.toThrow(/cap reached/)
+  })
+})
+
+describe('F26 update_fund_allowance changes a claim within the cap', () => {
+  const allowance = async (userId: string) =>
+    (
+      await sql`select amount::float as amount, details, revoked_at from fund_allowances
+                where fund_id = ${fundId} and user_id = ${userId} and reason = 'roles'`
+    )[0]
+
+  standard('lowering works and keeps the previous amount in details.edits', async () => {
+    const before = await allowance(w.people.rita.id)
+    await sql`select update_fund_allowance(${fundId}, ${w.people.rita.id}, 'roles', ${before.amount - 1},
+              '{"roles":["member"]}'::jsonb, 100000)`
+    const after = await allowance(w.people.rita.id)
+    expect(after.amount).toBe(before.amount - 1)
+    expect(after.details.roles).toEqual(['member'])
+    expect(after.details.edits.at(-1).amount).toBe(before.amount)
+    // put it back for the other tests
+    await sql`update fund_allowances set amount = ${before.amount}, details = ${before.details}
+              where fund_id = ${fundId} and user_id = ${w.people.rita.id} and reason = 'roles'`
+  })
+
+  standard('a raise over the cap is refused', async () => {
+    const before = await allowance(w.people.rita.id)
+    await expect(
+      sql`select update_fund_allowance(${fundId}, ${w.people.rita.id}, 'roles', ${before.amount + 50},
+          '{}'::jsonb, ${before.amount})`
+    ).rejects.toThrow(/cap reached/)
+  })
+
+  standard('someone without a claim, or with a revoked one, is refused', async () => {
+    await expect(
+      sql`select update_fund_allowance(${fundId}, ${w.people.bob.id}, 'roles', 50, '{}'::jsonb, 100000)`
+    ).rejects.toThrow(/not claimed/)
+    await sql`update fund_allowances set revoked_at = now()
+              where fund_id = ${fundId} and user_id = ${w.people.rita.id} and reason = 'roles'`
+    try {
+      await expect(
+        sql`select update_fund_allowance(${fundId}, ${w.people.rita.id}, 'roles', 50, '{}'::jsonb, 100000)`
+      ).rejects.toThrow(/revoked/)
+    } finally {
+      await sql`update fund_allowances set revoked_at = null
+                where fund_id = ${fundId} and user_id = ${w.people.rita.id} and reason = 'roles'`
+    }
+  })
+
+  standard('the route refuses edits from someone signed out', async () => {
+    const r = await anonymous().put('/api/community-choice/claim', { donor: true })
+    expect(r.status).toBe(401)
   })
 })

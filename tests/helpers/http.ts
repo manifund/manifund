@@ -10,6 +10,7 @@ export type Client = {
   id: string
   get(path: string): Promise<Res & { text: string }>
   post(path: string, body?: unknown): Promise<Res>
+  put(path: string, body?: unknown): Promise<Res>
   patch(path: string, body?: unknown): Promise<Res>
   del(path: string, body?: unknown): Promise<Res>
 }
@@ -54,6 +55,7 @@ function client(id: string, cookie?: string): Client {
     id,
     get: (path) => call(cookie, 'GET', path),
     post: (path, body) => call(cookie, 'POST', path, body),
+    put: (path, body) => call(cookie, 'PUT', path, body),
     patch: (path, body) => call(cookie, 'PATCH', path, body),
     del: (path, body) => call(cookie, 'DELETE', path, body),
   }
