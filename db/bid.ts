@@ -6,7 +6,8 @@ import { Project, ProjectSummary } from './project'
 export type Bid = Database['public']['Tables']['bids']['Row']
 export type BidInsert = Database['public']['Tables']['bids']['Insert']
 export type BidAndProject = Bid & { projects: ProjectSummary }
-export type BidAndProfile = Bid & { profiles: Profile }
+// `actor`: who directed a fund's offer (F16)
+export type BidAndProfile = Bid & { profiles: Profile; actor?: MiniProfile | null }
 export type FullBid = Bid & { profiles: Profile } & { projects: Project }
 // Home's offers list: the bidder and the project, as the rows show them
 export type RecentBid = BidAndProject & { profiles: MiniProfile }
@@ -44,7 +45,9 @@ export async function getPendingBidsByUser(supabase: SupabaseClient, userId: str
 export async function getBidsByProject(supabase: SupabaseClient, project: string) {
   const { data, error } = await supabase
     .from('bids')
-    .select('*, profiles(*)')
+    .select(
+      '*, profiles!bids_bidder_fkey(*), actor:profiles!bids_actor_id_fkey(id, username, full_name, avatar_url, type)'
+    )
     .eq('project', project)
   if (error) {
     throw error

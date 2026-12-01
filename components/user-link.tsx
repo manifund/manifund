@@ -5,6 +5,7 @@ import { Avatar } from './avatar'
 import { ShieldCheckIcon, WrenchIcon } from '@heroicons/react/20/solid'
 import { MiniProfile } from '@/db/profile'
 import { CheckBadgeIcon } from '@heroicons/react/24/outline'
+import { fundPath } from '@/utils/funds'
 
 export function shortenName(name: string) {
   const firstName = name.split(' ')[0]
@@ -36,6 +37,32 @@ export function UserAvatarAndBadge(props: {
         short={short}
         creatorBadge={creatorBadge}
       />
+    </div>
+  )
+}
+
+// Who gave: the giver, or for a fund's gift directed by a person, "Alice via Community Choice" (F16), noting when
+// it went to the giver's own project.
+export function GiverBadge(props: {
+  profile: MiniProfile
+  actor?: MiniProfile | null
+  projectCreatorId?: string
+  short?: boolean
+}) {
+  const { profile, actor, projectCreatorId, short } = props
+  if (!actor || profile.type !== 'fund') {
+    return <UserAvatarAndBadge profile={profile} short={short} />
+  }
+  return (
+    <div className="flex min-w-0 flex-row flex-wrap items-center gap-x-1">
+      <UserAvatarAndBadge profile={actor} short={short} />
+      <span className="text-gray-500">via</span>
+      <SiteLink href={fundPath(profile.username)} className="text-gray-700 hover:underline">
+        {profile.full_name}
+      </SiteLink>
+      {projectCreatorId === actor.id && (
+        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">own project</span>
+      )}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import uuid from 'react-uuid'
 import { createAdminClient, getUserAndClient } from '@/db/edge'
 import { getProjectAndBidsById } from '@/db/project'
 import { getProfileAndBidsById } from '@/db/profile'
-import { isFundAdmin } from '@/db/fund'
+import { allowanceGiftError, getFundGiver } from '@/db/fund-allowance'
 import { getTxnAndProjectsByUser } from '@/db/txn'
 import { calculateCashBalance, calculateCharityBalance } from '@/utils/math'
 import { calcFundingNeeded, calcTotalOffered } from '@/utils/activate-project'
@@ -20,7 +20,7 @@ type BidProps = {
   valuation: number
   amount: number
   type: Bid['type']
-  // Give as a fund the user administers instead of as themselves (F2).
+  // Give as a fund instead of as yourself: one you administer (F2), or Community Choice with an allowance (F14).
   asFundId?: string
 }
 
@@ -33,8 +33,15 @@ export default async function handler(req: NextRequest) {
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(valuation) || valuation < 0) {
     return new Response('Invalid amount', { status: 400 })
   }
-  if (asFundId && (type !== 'donate' || !(await isFundAdmin(supabase, asFundId, user.id)))) {
+  const giver = asFundId ? await getFundGiver(supabase, asFundId, user.id) : null
+  if (asFundId && (type !== 'donate' || !giver)) {
     return new Response('Unauthorized', { status: 401 })
+  }
+  if (giver?.kind === 'allowance') {
+    const allowanceError = allowanceGiftError(giver, amount, true)
+    if (allowanceError) {
+      return new Response(allowanceError, { status: 400 })
+    }
   }
   const bidderId = asFundId ?? user.id
   const [bidder, txns, bids, project] = await Promise.all([
@@ -88,6 +95,8 @@ export default async function handler(req: NextRequest) {
     amount: actualBidAmount,
     status: 'pending' as Bid['status'],
     type,
+    // who directed a fund's offer; carried onto the donation it becomes (F16)
+    actor_id: asFundId ? user.id : null,
   }
   // RLS only lets people insert their own bids; a fund's is written by the server once checked above.
   await (asFundId ? createAdminClient() : supabase).from('bids').insert([newBid]).throwOnError()

@@ -1,8 +1,8 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { Database, Json } from '@/db/database.types'
 import { Profile } from '@/db/profile'
-import { getFundBalance } from '@/db/fund'
-import { CC_CAP, CC_FUND_USERNAME, isRoundOpen } from '@/utils/community-choice'
+import { getFundBalance, getGivingFunds, GivingFund, isFundAdmin } from '@/db/fund'
+import { CC_CAP, CC_END, CC_FUND_USERNAME, isRoundOpen } from '@/utils/community-choice'
 
 export { isRoundOpen }
 
@@ -142,6 +142,72 @@ export async function claimAllowance(
 export async function getClaimedTotal(supabase: SupabaseClient, fundId: string) {
   const allowances = await getAllowances(supabase, fundId)
   return sum(allowances.filter((a) => !a.revoked_at).map((a) => a.amount))
+}
+
+// Who may give as a fund (F2, F14): its admins without a limit, and Community Choice allowance holders up to what
+// they have left, only to projects, only while the round is open.
+export type FundGiver =
+  | { kind: 'admin' }
+  | { kind: 'allowance'; allowance: AllowanceSummary; open: boolean }
+  | null
+
+export async function getFundGiver(
+  supabase: SupabaseClient,
+  fundId: string,
+  userId: string
+): Promise<FundGiver> {
+  if (await isFundAdmin(supabase, fundId, userId)) {
+    return { kind: 'admin' }
+  }
+  const allowance = await getRemainingAllowance(supabase, fundId, userId)
+  if (allowance.total <= 0) {
+    return null
+  }
+  return { kind: 'allowance', allowance, open: isRoundOpen() }
+}
+
+// The refusal for an allowance holder's gift as the fund, or null when it's allowed (F14).
+export function allowanceGiftError(
+  giver: Extract<FundGiver, { kind: 'allowance' }>,
+  amount: number,
+  toProject: boolean
+) {
+  if (!toProject) {
+    return 'Community Choice money can only go to a project.'
+  }
+  if (!giver.open) {
+    return 'Community Choice giving has closed.'
+  }
+  if (amount > giver.allowance.remaining + 0.005) {
+    return `You have $${giver.allowance.remaining.toLocaleString('en-US')} of Community Choice money left to give.`
+  }
+  return null
+}
+
+// Funds the viewer can give as in the donate box: those they administer (F2), plus Community Choice when they hold
+// an allowance there (F14), listed first so the box starts on it while the round is open.
+export async function getDonateBoxFunds(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<GivingFund[]> {
+  const [adminFunds, cc] = await Promise.all([
+    getGivingFunds(supabase, userId),
+    getAllowanceFund(supabase, userId),
+  ])
+  if (!cc || adminFunds.some((g) => g.fund.id === cc.fund.id)) {
+    return adminFunds
+  }
+  const ccFund: GivingFund = {
+    fund: cc.fund,
+    balance: cc.open ? Math.min(cc.allowance.remaining, cc.fundBalance) : 0,
+    allowance: {
+      remaining: cc.allowance.remaining,
+      total: cc.allowance.total,
+      open: cc.open,
+      closesAt: CC_END.toISOString(),
+    },
+  }
+  return [ccFund, ...adminFunds]
 }
 
 function sum(xs: number[]) {

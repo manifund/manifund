@@ -15,6 +15,7 @@ import { DepositButton } from './deposit-buttons'
 import { buttonClass } from './button'
 import { donationLimitError, MIN_DONATION, usd } from '@/utils/donation-limits'
 import clsx from 'clsx'
+import { CC_END_LABEL } from '@/utils/community-choice'
 
 const PRESETS = [50, 100, 500, 1000]
 const DEFAULT_AMOUNT = 100
@@ -41,7 +42,12 @@ export function DonateBox(props: {
       ? DEFAULT_AMOUNT
       : undefined
   )
-  const [asFundId, setAsFundId] = useState<string>()
+  // A Community Choice participant starts on the round's money while they have some to give (F14).
+  const [asFundId, setAsFundId] = useState<string | undefined>(
+    () =>
+      givingFunds.find((g) => g.allowance?.open && g.allowance.remaining > 0 && g.balance > 0)?.fund
+        .id
+  )
   const asFund = givingFunds.find((g) => g.fund.id === asFundId)
   const maxDonation = asFund ? asFund.balance : props.maxDonation
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -56,7 +62,9 @@ export function DonateBox(props: {
 
   let errorMessage = null
   if (overBalance) {
-    errorMessage = `${asFund ? asFund.fund.full_name + ' has' : 'You have'} ${usd(available)} to give.`
+    errorMessage = asFund?.allowance
+      ? `You have ${usd(available)} of ${asFund.fund.full_name} money left to give.`
+      : `${asFund ? asFund.fund.full_name + ' has' : 'You have'} ${usd(available)} to give.`
   } else if (amount) {
     errorMessage = donationLimitError(amount, fundingLeft ?? null)
   }
@@ -163,7 +171,10 @@ export function DonateBox(props: {
           </div>
         </div>
       )}
-      {profile && asFund && needsFunds ? (
+      {profile && asFund?.allowance && (
+        <AllowanceNote name={asFund.fund.full_name} allowance={asFund.allowance} />
+      )}
+      {profile && asFund?.allowance && needsFunds ? null : profile && asFund && needsFunds ? (
         <p className="text-sm text-gray-500">
           {asFund.fund.full_name} has {usd(available)} to give.
         </p>
@@ -233,4 +244,35 @@ export function DonateBox(props: {
     </div>
   )
   return props.embedded ? body : <Card className="p-5">{body}</Card>
+}
+
+// What a Community Choice participant has left and until when (F14). The deadline is shown in the viewer's own
+// time zone as well, since "anywhere on Earth" is easy to misread.
+function AllowanceNote(props: { name: string; allowance: NonNullable<GivingFund['allowance']> }) {
+  const { name, allowance } = props
+  if (!allowance.open) {
+    return <p className="text-sm text-gray-500">{name} giving has closed.</p>
+  }
+  if (allowance.remaining <= 0) {
+    return (
+      <p className="text-sm text-gray-500">
+        You&apos;ve given all {usd(allowance.total)} of your {name} money.
+      </p>
+    )
+  }
+  const closes = new Date(allowance.closesAt).toLocaleString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  return (
+    <p className="text-sm text-gray-600">
+      You have <span className="font-medium text-gray-900">{usd(allowance.remaining)}</span> of{' '}
+      {usd(allowance.total)} to give from {name}, until {CC_END_LABEL} (
+      <span suppressHydrationWarning>{closes}</span> your time). It comes from the fund, not your
+      balance.
+    </p>
+  )
 }

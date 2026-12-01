@@ -1242,9 +1242,9 @@ export type Database = {
       }
       profile_roles_2024: {
         Row: {
-          donor: boolean
+          donor: boolean | null
           id: string
-          insider: boolean
+          insider: boolean | null
           organizer: string | null
           scholar: string | null
           senior: string | null
@@ -1252,9 +1252,9 @@ export type Database = {
           worker: string | null
         }
         Insert: {
-          donor?: boolean
+          donor?: boolean | null
           id: string
-          insider?: boolean
+          insider?: boolean | null
           organizer?: string | null
           scholar?: string | null
           senior?: string | null
@@ -1262,9 +1262,9 @@ export type Database = {
           worker?: string | null
         }
         Update: {
-          donor?: boolean
+          donor?: boolean | null
           id?: string
-          insider?: boolean
+          insider?: boolean | null
           organizer?: string | null
           scholar?: string | null
           senior?: string | null

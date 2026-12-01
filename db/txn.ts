@@ -6,7 +6,8 @@ import { ProjectSummary } from './project'
 export type Txn = Database['public']['Tables']['txns']['Row']
 export type TxnAndProject = Txn & { projects?: ProjectSummary }
 export type FullTxn = Txn & { projects?: ProjectSummary } & { profiles?: Profile }
-export type TxnAndProfiles = Txn & { profiles?: Profile }
+// `actor`: who directed a fund's gift (F16), when the query asks for it
+export type TxnAndProfiles = Txn & { profiles?: Profile; actor?: MiniProfile | null }
 // Home's donations list: the donor and the project, as the rows show them
 export type RecentTxn = TxnAndProject & { profiles?: MiniProfile }
 export type TxnType = Database['public']['Tables']['txns']['Row']['type']
@@ -67,7 +68,9 @@ export async function getIncomingTxnsByUserWithDonor(supabase: SupabaseClient, u
 export async function getTxnsByProject(supabase: SupabaseClient, project: string) {
   const { data, error } = await supabase
     .from('txns')
-    .select('*, profiles!txns_from_id_fkey(*)')
+    .select(
+      '*, profiles!txns_from_id_fkey(*), actor:profiles!txns_actor_id_fkey(id, username, full_name, avatar_url, type)'
+    )
     .eq('project', project)
   if (error) {
     throw error

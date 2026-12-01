@@ -221,6 +221,8 @@ export async function onDonation(input: {
   amount: number
   txnId?: string | null
   bidId?: string | null
+  // the fund the donor gave through (F16), e.g. "Community Choice"
+  via?: string
 }) {
   try {
     await notifyDonationFollowers(input)
@@ -247,7 +249,7 @@ async function notifyDonationFollowers(input: Parameters<typeof onDonation>[0]) 
     .eq('id', input.donorId)
     .single()
   if (!p || !donor) return
-  const who = donor.full_name || donor.username
+  const who = (donor.full_name || donor.username) + (input.via ? ` via ${input.via}` : '')
   const href = `${base()}/projects/${p.slug}`
   // an offer (a bid) may still be withdrawn or come back, so it's worded as one; money moved is a donation
   const offered = !!input.bidId && !input.txnId
