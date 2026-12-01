@@ -96,7 +96,7 @@ export function BalanceSheet() {
     // 500k initial - donated - David MCF - AmmonLam
     charity: 500000 - 315832 - 186747,
     // Mox: Mercury + Stripe
-    mox: 68_177,
+    mox: 62_637 + 5_540,
 
     mox_fund: 142_300,
     // Committed by Lightcone Commons to Mox, not yet received
