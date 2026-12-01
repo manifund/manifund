@@ -51,8 +51,7 @@ export function OrgSiteDonateCard(
             Pledge funds on Manifund to {box.orgName}
           </button>
           <p className="mt-2 text-[13px] leading-normal text-gray-500">
-            {box.orgName} hasn&apos;t created a Manifund profile, but if we&apos;re able we&apos;ll
-            pass along pledged funds to them.
+            {`${box.orgName} hasn't created a Manifund profile, but if we're able we'll pass along pledged funds to them.`}
           </p>
           {open && (
             <div className="mt-3.5">
