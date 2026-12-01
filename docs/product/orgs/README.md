@@ -66,7 +66,7 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   citizens and permanent residents.
 - **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
   by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
-  about text (or summary), a link to its website and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
+  website link, about text (or summary) and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
   closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or handled by
   hand. Code: `lib/org-pledge.ts`.
 - **O19** A placeholder's project page says Manifund set it up for pledges to the org and how to claim it, in place of

@@ -36,7 +36,7 @@ async function getUnclaimedProfileId(admin: SupabaseClient) {
   return data.id as string
 }
 
-// The org's own "about" from its org page, or its summary, then a link to its website. The notice above the
+// A link to the org's website, then its own "about" from its org page, or its summary. The notice above the
 // description (O19) says what the page is.
 function placeholderDescription(org: Org) {
   const about = (org.about as { content?: unknown[] } | null)?.content ?? []
@@ -58,7 +58,7 @@ function placeholderDescription(org: Org) {
         },
       ]
     : []
-  return { type: 'doc', content: [...(about.length > 0 ? about : summary), ...website] }
+  return { type: 'doc', content: [...website, ...(about.length > 0 ? about : summary)] }
 }
 
 // O18: the org's open placeholder project, created on the first pledge. One per org: its slug is fixed, so a
