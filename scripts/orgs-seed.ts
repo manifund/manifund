@@ -677,7 +677,6 @@ export const ORG_PROJECTS: Record<string, string[]> = {
   '1day-sooner': ['create-a-special'],
   '80k': ['80000-hours'],
   evitable: ['evitable-a-new-public-facing-ai-risk-nonprofit-a1ll15pvkcb'],
-  'humans-in-control': ['student-organizing-program-for-humans-in-control'],
   sentinel: ['fund-sentinel-for-q4-2024'],
   aifp: ['ai-forecasting-and-policy-research-by-the-ai-2027-team'],
   cais: ['ai-safety--society'],
