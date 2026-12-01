@@ -6,6 +6,8 @@ import { useState } from 'react'
 import { Button } from '@/components/button'
 import { AmountInput } from '@/components/input'
 import { SignInButton } from '@/components/sign-in-button'
+import { AllowanceNote, defaultFundId, GiveAsPicker } from '@/components/donate-box'
+import type { GivingFund } from '@/db/fund'
 import type { Profile } from '@/db/profile'
 import type { Project } from '@/db/project'
 import { donationLimitError, usd } from '@/utils/donation-limits'
@@ -13,7 +15,8 @@ import { donationLimitError, usd } from '@/utils/donation-limits'
 const PRESETS = [50, 100, 500, 1000]
 
 // Donating to an org is donating to its project on Manifund: an offer while the project is a proposal, a
-// donation once it's active (the same two requests as the project page's donate box).
+// donation once it's active (the same two requests as the project page's donate box). Someone who can give as a
+// fund (an admin, F2, or a Community Choice participant, F14) can give it from the fund instead.
 export function OrgDonateBox(props: {
   orgName: string
   project: Project
@@ -21,8 +24,13 @@ export function OrgDonateBox(props: {
   maxDonation: number
   // What's left of the project's funding goal (fundingLeft); the server applies the same cap.
   fundingLeft: number
+  // Funds the viewer can give as (getDonateBoxFunds).
+  givingFunds?: GivingFund[]
 }) {
-  const { orgName, project, profile, maxDonation, fundingLeft } = props
+  const { orgName, project, profile, fundingLeft, givingFunds = [] } = props
+  const [asFundId, setAsFundId] = useState<string | undefined>(() => defaultFundId(givingFunds))
+  const asFund = givingFunds.find((g) => g.fund.id === asFundId)
+  const maxDonation = asFund ? asFund.balance : props.maxDonation
   const [amount, setAmount] = useState<number | undefined>(100)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
@@ -32,7 +40,12 @@ export function OrgDonateBox(props: {
 
   let errorMessage: string | null = null
   if (amount && amount > maxDonation) {
-    errorMessage = `Your balance covers up to $${Math.max(0, Math.floor(maxDonation)).toLocaleString()}.`
+    const available = usd(Math.max(0, Math.floor(maxDonation * 100) / 100))
+    errorMessage = asFund?.allowance
+      ? `You have ${available} of ${asFund.fund.full_name} money left to give.`
+      : asFund
+        ? `${asFund.fund.full_name} has ${available} to give.`
+        : `Your balance covers up to ${available}.`
   } else if (amount) {
     errorMessage = donationLimitError(amount, fundingLeft)
   }
@@ -49,8 +62,8 @@ export function OrgDonateBox(props: {
     setFailed(null)
     // The older money routes answer a refusal with a network error rather than a status.
     const body = isOffer
-      ? { projectId: project.id, valuation: 0, amount, type: 'donate' }
-      : { fromId: profile.id, toId: project.creator, amount, projectId: project.id }
+      ? { projectId: project.id, valuation: 0, amount, type: 'donate', asFundId }
+      : { fromId: asFundId ?? profile.id, toId: project.creator, amount, projectId: project.id }
     const response = await fetch(isOffer ? '/api/place-bid' : '/api/transfer-money', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -67,13 +80,15 @@ export function OrgDonateBox(props: {
     router.refresh()
   }
 
+  const source = asFund ? asFund.fund.full_name : 'your Manifund balance'
+
   return (
     <div className="rounded-lg bg-white p-5 shadow">
       <div className="font-medium text-gray-900">Donate to {orgName}</div>
       <p className="mt-1 text-[13px] leading-normal text-gray-500">
         {isOffer
-          ? 'An offer from your Manifund balance, charged only if the fundraiser reaches its minimum.'
-          : 'From your Manifund balance.'}
+          ? `An offer from ${source}, charged only if the fundraiser reaches its minimum.`
+          : `From ${source}.`}
         {fundingLeft > 0 && ` ${usd(fundingLeft)} left to reach the funding goal.`}
       </p>
       {fundingLeft <= 0 ? (
@@ -82,6 +97,22 @@ export function OrgDonateBox(props: {
         </p>
       ) : profile ? (
         <>
+          {givingFunds.length > 0 && (
+            <div className="mt-3.5 space-y-2">
+              <GiveAsPicker
+                givingFunds={givingFunds}
+                asFundId={asFundId}
+                onChange={(id) => {
+                  setAsFundId(id)
+                  setSent(false)
+                  setFailed(null)
+                }}
+              />
+              {asFund?.allowance && (
+                <AllowanceNote name={asFund.fund.full_name} allowance={asFund.allowance} />
+              )}
+            </div>
+          )}
           <div className="mt-3.5 grid grid-cols-4 gap-1.5">
             {PRESETS.map((preset) => (
               <button

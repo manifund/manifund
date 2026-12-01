@@ -7,6 +7,7 @@ import { getCommentsByTarget } from '@/db/comment'
 import { getProfileById, getUser } from '@/db/profile'
 import { getTxnAndProjectsByUser } from '@/db/txn'
 import { getBidsByUser } from '@/db/bid'
+import { getDonateBoxFunds } from '@/db/fund-allowance'
 import { calculateCharityBalance, getAmountRaised } from '@/utils/math'
 import { fundingLeft } from '@/utils/donation-limits'
 import { addHttpToUrl, formatMoney } from '@/utils/formatting'
@@ -52,10 +53,12 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
     getCommentsByTarget(supabase, { org_id: org.id }),
     getUser(supabase),
   ])
-  const [profile, txns, bids] = await Promise.all([
+  const [profile, txns, bids, givingFunds] = await Promise.all([
     user ? getProfileById(supabase, user.id) : undefined,
     user ? getTxnAndProjectsByUser(supabase, user.id) : [],
     user ? getBidsByUser(supabase, user.id) : [],
+    // F2, F14: funds the viewer can give as
+    user ? getDonateBoxFunds(supabase, user.id) : [],
   ])
   const userCharityBalance = profile
     ? calculateCharityBalance(txns, bids, profile.id, profile.accreditation_status)
@@ -314,6 +317,7 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
                 project={openProject}
                 profile={profile ?? undefined}
                 maxDonation={userCharityBalance}
+                givingFunds={givingFunds}
                 fundingLeft={fundingLeft(
                   openProject.funding_goal,
                   getAmountRaised(openProject, openProject.bids, openProject.txns)

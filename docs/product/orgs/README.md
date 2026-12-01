@@ -27,10 +27,11 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
 - **O1** Everyone can read every org page; a slug with no org is a 404.
 - **O16** A hidden org (`orgs.hidden`) is in neither the directory nor reachable at its address, which is a 404
   like a slug with no org. Its row, links and reviews are kept.
-- **O2** Donating to an org is donating to its project that is open for funding (a proposal or an active
-  project): an offer for a proposal, a donation for an active one, from the donor's balance. With several open
-  projects, the oldest is offered. With none, the page links to the org's own donation page if it has one, and
-  otherwise offers nothing.
+- **O2** Donating to an org is donating to its project that is open for funding (a proposal or an active project): an
+  offer for a proposal, a donation for an active one, from the donor's balance, or from a fund they can give as (a
+  fund's admin, or a Community Choice participant: F2, F14 in `docs/product/funds/README.md`). With several open
+  projects, the oldest is offered. With none, the page links to the org's own donation page if it has one, and otherwise
+  offers nothing.
 - **O3** A section shows only when there's something in it: funding needs grants in Trace, proposals need a linked
   project, team needs people in Trace. Hidden and draft projects are never listed.
 - **O4** Funding totals are a plain sum of the grants Trace has for the org (as on the org's Trace page), all time.

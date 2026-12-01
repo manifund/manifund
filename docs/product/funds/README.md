@@ -20,9 +20,9 @@ over later.
 
 - **F1** A fund's page is at `/funds/<username>` (Sunlight Fund is `@sunlight`, at `/funds/sunlight`). `/<username>`
   redirects there; a username that isn't a fund's shows that profile as usual.
-- **F2** Only a fund's admins give from it: from any project's donate box, by choosing "Give as <fund>". It's an
-  offer on a proposal or a donation on an active project, with the same limits as anyone's, checked against the
-  fund's balance. Site admins aren't fund admins unless listed.
+- **F2** Only a fund's admins give from it: from any project's donate box, or an org page's (O2), by choosing "Give as
+  <fund>". It's an offer on a proposal or a donation on an active project, with the same limits as anyone's, checked
+  against the fund's balance. Site admins aren't fund admins unless listed.
 - **F3** Donations to a fund (from a balance, by card or by wire) are grantable charity balance, never withdrawable.
 - **F4** The page's figures: **raised** is every dollar given to the fund; **recommended** is every dollar it has given
   out (project donations and profile donations) plus its pending offers; **available to grant** is its balance less its pending offers,
@@ -64,13 +64,14 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   the 250-word threshold and the role list. The 2024 page's Participants tab reads `profile_roles_2024`, a copy of
   `profile_roles` frozen before 2026's claims.
 - **F14** An allowance holder (someone with an unrevoked row in `fund_allowances`) can give as the fund from any
-  project's donate box, which starts on the fund while they have money left and shows what's left and the deadline.
-  They can give only to a project (a proposal's offer or an active project's donation, with the usual limits), only
-  while the round is open, and only up to what's left: their unrevoked allowances, less the fund's donations and
-  pending offers they directed. A declined or withdrawn offer stops counting, so they can give it again while the
-  round is open; after it, the money stays with the fund. Transfers to a profile are refused. They can withdraw
-  their own pending offers, not other people's. Fund admins keep F2 and F8, with no limit. All of it is checked on
-  the server (`place-bid`, `transfer-money`, `withdraw-fund-bid`, via `getFundGiver` in `db/fund-allowance.ts`).
+  project's donate box, or an org page's (which gives to the org's project, O2), which starts on the fund while they
+  have money left and shows what's left and the deadline. They can give only to a project (a proposal's offer or an
+  active project's donation, with the usual limits), only while the round is open, and only up to what's left: their
+  unrevoked allowances, less the fund's donations and pending offers they directed. A declined or withdrawn offer stops
+  counting, so they can give it again while the round is open; after it, the money stays with the fund. Transfers to a
+  profile are refused. They can withdraw their own pending offers, not other people's. Fund admins keep F2 and F8, with
+  no limit. All of it is checked on the server (`place-bid`, `transfer-money`, `withdraw-fund-bid`, via `getFundGiver`
+  in `db/fund-allowance.ts`).
 - **F15** Allowances are inserted only through `claim_fund_allowance`, which checks the cap and inserts under a lock,
   so simultaneous claims can't overshoot it. One allowance per person per reason (`roles`, `reviewer`).
 - **F16** A fund's offer or donation records who directed it (`actor_id`, on bids and txns; an offer's carries over to
