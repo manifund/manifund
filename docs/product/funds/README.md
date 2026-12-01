@@ -116,7 +116,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   tagged "own project" when the giver created the project.
 - **F34** **Participants**: everyone with an unrevoked `roles` allowance, in the order they claimed, with their roles
   from the allowance's `details.roles`, plus Reviewer when they hold a reviewer allowance too.
-- **F35** **About** is Austin's launch copy, with the role list drawn from `CC_ROLES` and `CC_REVIEWER`. **Pool**
+- **F35** **About** is Austin's launch copy (the deadline in it from `CC_END`), with the role list drawn from `CC_ROLES` and `CC_REVIEWER`. **Pool**
   lists who gave to the fund (F5's Donations).
 - **F36** The page loads each kind of data once: the fund's txns and bids, its allowances with their holders, and the
   projects given to; it doesn't query per project or per person.

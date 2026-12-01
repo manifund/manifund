@@ -390,6 +390,17 @@ function RoundAbout() {
       </div>
 
       <p className={prose}>
+        <strong>
+          However! You have to give away this money by {formatGivingDay(CC_END, 'short')}.
+        </strong>{' '}
+        You can gift this to any existing Manifund project, or to any 501c3 charity listed{' '}
+        <Link href="/orgs" className={link}>
+          here
+        </Link>{' '}
+        (or ask us to add new ones).
+      </p>
+
+      <p className={prose}>
         But the best place to give your money might be to a project that doesn’t exist yet. Nudge
         somebody you know to get off their butt and submit a new Manifund proposal, for that project
         you both think would be awesome.
