@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Button } from '@/components/button'
+import { Button, buttonClass } from '@/components/button'
 import { AmountInput } from '@/components/input'
 import { SignInButton } from '@/components/sign-in-button'
 import { AllowanceNote, defaultFundId, GiveAsPicker } from '@/components/donate-box'
@@ -15,12 +15,65 @@ import { CC_PRESETS } from '@/utils/community-choice'
 
 const PRESETS = [50, 100, 500, 1000]
 
+// An org with no fundraiser of its own on Manifund: its own donation page, and below it, where we take pledges
+// for it (canPledge), a pledge on Manifund (O17) that opens the pledge form.
+export function OrgSiteDonateCard(
+  props: Omit<Parameters<typeof OrgDonateBox>[0], 'pledgeOrgSlug'> & {
+    orgSlug: string
+    donationUrl: string
+    pledges: boolean
+  }
+) {
+  const { orgSlug, donationUrl, pledges, ...box } = props
+  const [open, setOpen] = useState(false)
+  const site = donationUrl
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/.*$/, '')
+  return (
+    <div className="rounded-lg bg-white p-5 shadow">
+      <div className="font-medium text-gray-900">Donate to {box.orgName}</div>
+      <p className="mt-1 text-[13px] leading-normal text-gray-500">
+        {box.orgName} takes donations on its own site.
+      </p>
+      <a href={donationUrl} className={`${buttonClass('lg', 'orange')} mt-3.5 w-full`}>
+        Donate on their site ↗
+      </a>
+      <p className="mt-2 truncate text-xs text-gray-400">{site}</p>
+      {pledges && (
+        <div className="mt-4 border-t border-gray-100 pt-4">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={clsx(buttonClass('lg', 'light-orange'), 'w-full')}
+          >
+            Pledge funds on Manifund to {box.orgName}
+          </button>
+          <p className="mt-2 text-[13px] leading-normal text-gray-500">
+            {`${box.orgName} hasn't created a Manifund profile, but if we're able we'll pass along pledged funds to them.`}
+          </p>
+          {open && (
+            <div className="mt-3.5">
+              <OrgDonateBox {...box} pledgeOrgSlug={orgSlug} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Donating to an org is donating to its project on Manifund: an offer while the project is a proposal, a
 // donation once it's active (the same two requests as the project page's donate box). Someone who can give as a
 // fund (an admin, F2, or a Community Choice participant, F14) can give it from the fund instead.
+//
+// Pledging (O17–O19) is the same offer, to the org's placeholder project: `pledgeOrgSlug` set, and `project` unset
+// until the first pledge creates it. The pledge form sits inside the pledge card, so it has no card of its own.
 export function OrgDonateBox(props: {
   orgName: string
-  project: Project
+  project?: Project
+  pledgeOrgSlug?: string
   profile?: Profile
   maxDonation: number
   // What's left of the project's funding goal (fundingLeft); the server applies the same cap.
@@ -28,7 +81,8 @@ export function OrgDonateBox(props: {
   // Funds the viewer can give as (getDonateBoxFunds).
   givingFunds?: GivingFund[]
 }) {
-  const { orgName, project, profile, fundingLeft, givingFunds = [] } = props
+  const { orgName, project, pledgeOrgSlug, profile, fundingLeft, givingFunds = [] } = props
+  const isPledge = !!pledgeOrgSlug
   const [asFundId, setAsFundId] = useState<string | undefined>(() => defaultFundId(givingFunds))
   const asFund = givingFunds.find((g) => g.fund.id === asFundId)
   const maxDonation = asFund ? asFund.balance : props.maxDonation
@@ -37,7 +91,7 @@ export function OrgDonateBox(props: {
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const router = useRouter()
-  const isOffer = project.stage === 'proposal'
+  const isOffer = isPledge || project?.stage === 'proposal'
 
   let errorMessage: string | null = null
   if (amount && amount > maxDonation) {
@@ -61,10 +115,23 @@ export function OrgDonateBox(props: {
     if (!profile || !amount) return
     setIsSubmitting(true)
     setFailed(null)
+    // The first pledge to an org creates its placeholder project.
+    let projectId = project?.id
+    if (!projectId && pledgeOrgSlug) {
+      const created = await fetch(`/api/orgs/${pledgeOrgSlug}/placeholder`, { method: 'POST' })
+        .then(async (r) => (await r.json()) as { projectId?: string; error?: string })
+        .catch(() => ({ projectId: undefined, error: undefined }))
+      projectId = created.projectId
+      if (!projectId) {
+        setIsSubmitting(false)
+        setFailed(created.error ?? "That didn't go through. Nothing was charged; try again.")
+        return
+      }
+    }
     // The older money routes answer a refusal with a network error rather than a status.
     const body = isOffer
-      ? { projectId: project.id, valuation: 0, amount, type: 'donate', asFundId }
-      : { fromId: asFundId ?? profile.id, toId: project.creator, amount, projectId: project.id }
+      ? { projectId, valuation: 0, amount, type: 'donate', asFundId }
+      : { fromId: asFundId ?? profile.id, toId: project?.creator, amount, projectId }
     const response = await fetch(isOffer ? '/api/place-bid' : '/api/transfer-money', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -84,14 +151,18 @@ export function OrgDonateBox(props: {
   const source = asFund ? asFund.fund.full_name : 'your Manifund balance'
 
   return (
-    <div className="rounded-lg bg-white p-5 shadow">
-      <div className="font-medium text-gray-900">Donate to {orgName}</div>
-      <p className="mt-1 text-[13px] leading-normal text-gray-500">
-        {isOffer
-          ? `An offer from ${source}, charged only if the fundraiser reaches its minimum.`
-          : `From ${source}.`}
-        {fundingLeft > 0 && ` ${usd(fundingLeft)} left to reach the funding goal.`}
-      </p>
+    <div className={clsx(!isPledge && 'rounded-lg bg-white p-5 shadow')}>
+      {!isPledge && (
+        <>
+          <div className="font-medium text-gray-900">Donate to {orgName}</div>
+          <p className="mt-1 text-[13px] leading-normal text-gray-500">
+            {isOffer
+              ? `An offer from ${source}, charged only if the fundraiser reaches its minimum.`
+              : `From ${source}.`}
+            {fundingLeft > 0 && ` ${usd(fundingLeft)} left to reach the funding goal.`}
+          </p>
+        </>
+      )}
       {fundingLeft <= 0 ? (
         <p className="mt-3.5 text-sm italic text-gray-500">
           Fully funded and not currently accepting donations.
@@ -146,26 +217,35 @@ export function OrgDonateBox(props: {
             disabled={!amount || errorMessage !== null}
             loading={isSubmitting}
           >
-            {amount ? `${isOffer ? 'Offer' : 'Donate'} $${amount.toLocaleString()}` : 'Donate'}
+            {amount
+              ? `${isPledge ? 'Pledge' : isOffer ? 'Offer' : 'Donate'} $${amount.toLocaleString()}`
+              : isPledge
+                ? 'Pledge'
+                : 'Donate'}
           </Button>
           {errorMessage && <p className="mt-2.5 text-[13px] text-rose-600">{errorMessage}</p>}
           {failed && <p className="mt-2.5 text-[13px] text-rose-600">{failed}</p>}
           {sent && (
             <p className="mt-2.5 text-[13px] text-emerald-600">
-              {isOffer ? 'Offer placed.' : 'Sent.'} Thank you!
+              {isPledge ? 'Pledged.' : isOffer ? 'Offer placed.' : 'Sent.'} Thank you!
             </p>
           )}
         </>
       ) : (
-        <SignInButton buttonText="Sign in to donate" className="mt-4 w-full" />
+        <SignInButton
+          buttonText={isPledge ? 'Sign in to pledge' : 'Sign in to donate'}
+          className="mt-4 w-full"
+        />
       )}
-      <p className="mt-3 text-xs leading-normal text-gray-400">
-        Goes to{' '}
-        <Link href={`/projects/${project.slug}`} className="text-orange-600 hover:underline">
-          {project.title}
-        </Link>
-        , {orgName}&apos;s fundraiser on Manifund.
-      </p>
+      {project && (
+        <p className="mt-3 text-xs leading-normal text-gray-400">
+          {isPledge ? 'Held on ' : 'Goes to '}
+          <Link href={`/projects/${project.slug}`} className="text-orange-600 hover:underline">
+            {isPledge ? 'its pledge page' : project.title}
+          </Link>
+          {isPledge ? ` until ${orgName} claims it.` : `, ${orgName}'s fundraiser on Manifund.`}
+        </p>
+      )}
     </div>
   )
 }

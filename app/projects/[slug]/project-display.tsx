@@ -1,5 +1,6 @@
 'use client'
 import { AiTrophy } from '@/components/ai-trophy'
+import { CLAIM_EMAIL, isPlaceholder } from '@/utils/org-pledge'
 import { BidAndProfile, BidAndProject } from '@/db/bid'
 import { Profile } from '@/db/profile'
 import { FullProject, Project } from '@/db/project'
@@ -132,7 +133,17 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
           recipientIs501c3={props.recipientIs501c3}
         />
       )}
-      {showExpandedTimeline ? (
+      {isPlaceholder(project) ? (
+        // O19: a page Manifund made for pledges to an org that hasn't claimed it.
+        <div className="mb-5 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-gray-700">
+          Manifund set up this page for pledges to {project.title}, which hasn&apos;t claimed it.
+          Work at {project.title}?{' '}
+          <a href={`mailto:${CLAIM_EMAIL}`} className="text-orange-600 hover:underline">
+            Email us
+          </a>{' '}
+          to claim it.
+        </div>
+      ) : showExpandedTimeline ? (
         <ProjectTimeline
           projectSlug={project.slug}
           stage={project.stage}
