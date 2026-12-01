@@ -49,7 +49,7 @@ over later.
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
-- **F13** `/finances` lists funds in the user balances table and counts them in its total: money a fund holds is owed
+- **F43** `/finances` lists funds in the user balances table and counts them in its total: money a fund holds is owed
   to grantees like a user's balance, though funds have no login and so aren't users. ACX Grants is left out; its
   balance is negative (F4).
 
