@@ -12,21 +12,10 @@ type User = {
   balance: number
 }
 
-const formatUSD = (n: number) =>
-  n.toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })
-
-export default function UsersGrid({ users, funds }: { users: User[]; funds: User[] }) {
+export default function UsersGrid({ users }: { users: User[] }) {
   // Manifund-Bank has a large negative balance for accounting; ignore it
   const bankBalance = users.find((user) => user.username === 'Manifund-Bank')?.balance ?? 0
   const usersTotal = users.reduce((acc, user) => acc + user.balance, 0) - bankBalance
-  // Only money a fund holds is owed; a negative balance (ACX Grants paid grants with
-  // money that never came through Manifund) is an accounting artifact, like Manifund-Bank
-  const fundsTotal = funds.reduce((acc, fund) => acc + Math.max(fund.balance, 0), 0)
 
   const columns = useMemo(
     () => [
@@ -69,24 +58,15 @@ export default function UsersGrid({ users, funds }: { users: User[]; funds: User
     <div className="p-4">
       <h1 className="mb-4 text-2xl font-bold">Manifund balance sheet</h1>
       <BalanceSheet />
-      <h1 className="my-4 text-2xl font-bold">Fund balances</h1>
-      <p className="mb-2 text-sm text-gray-500">
-        Money held by funds for grants. Funds have no login, so these aren&apos;t in user balances
-        below; count them as a separate liability.
-      </p>
-      <div className="text-right text-sm text-gray-500">
-        Total (excluding negative balances): {formatUSD(fundsTotal)}
-      </div>
-      <DataSheetGrid
-        value={funds}
-        columns={columns}
-        rowHeight={30}
-        height={30 * (funds.length + 1) + 2}
-        lockRows
-      />
       <h1 className="my-4 text-2xl font-bold">User balances</h1>
       <div className="text-right text-sm text-gray-500">
-        Total (excluding "Manifund Bank" account): {formatUSD(usersTotal)}
+        Total (users and funds, excluding Manifund Bank and ACX Grants):{' '}
+        {usersTotal.toLocaleString('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        })}
       </div>
       <DataSheetGrid value={users} columns={columns} rowHeight={30} height={800} lockRows />
     </div>
@@ -94,30 +74,29 @@ export default function UsersGrid({ users, funds }: { users: User[]; funds: User
 }
 
 export function BalanceSheet() {
-  const lastUpdated = '2026-11-01'
+  const lastUpdated = '2026-12-01'
   const $ = {
     // Stripe Opal + Payments balance (total, incl. pending)
-    stripe: 146_981,
+    stripe: 146_552,
     // Mercury Manifund Grants account
-    mercury: 2_572_660,
-    coinbase: 2_085_444,
-    // Current users
-    users: -3_967_588,
+    mercury: 2_533_144,
+    coinbase: 2_091_340,
+    // Current users and funds (Sunlight $76,010, General Regranting $2,650), as in the table below
+    users: -3_986_634,
     // Regranting pot owed + amount assigned to regrantors
     regranting: -2_250_000 + 2_175_000,
     // Withdrawals debited on the platform but not yet sent from Mercury
-    // Nov 2026: Jacob Steinhardt $40,250 and Mateusz Bagiński $5,550 awaiting Mercury recipient details;
-    // Ali Ahmad Rahemtulla $12,000 and Md Azizul Hakim $1,630 debited Oct 30, wired Nov 2
-    pending: -40_250 - 5_550 - 12_000 - 1_630,
+    // Dec 2026: David Yu $15,050 (debited Nov 12) and Justin Shenk $4,290 (debited Nov 23)
+    pending: -15_050 - 4_290,
     // Received but not tracked on the platform: $900k held for AISTOF
     held_deposit: -900_000,
-    // Just Write (Nov 2026) $1,000 commitment deposits taken on Stripe through Nov 1, not on the platform
-    just_write: -18_000,
+    // Just Write (Nov 2026) $1,000 commitment deposits taken on Stripe through Dec 1, not on the platform
+    just_write: -69_000,
     // Donations for Manifold for Charity
     // 500k initial - donated - David MCF - AmmonLam
     charity: 500000 - 315832 - 186747,
-    // Mox: Mercury + Stripe pending
-    mox: 216_168 + 31_470,
+    // Mox: Mercury + Stripe
+    mox: 68_177,
 
     mox_fund: 142_300,
     // Committed by Lightcone Commons to Mox, not yet received
@@ -165,7 +144,7 @@ export function BalanceSheet() {
     {},
     { name: '(not included in net calculations)' },
     { name: 'ACX Grants balance', balance: 385 },
-    { name: 'Frame Fellowship', balance: 502_180 },
+    { name: 'Frame Fellowship', balance: 365_545 },
   ]
   // Using a grid to display the finances
   return (
