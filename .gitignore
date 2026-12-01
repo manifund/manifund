@@ -51,3 +51,6 @@ tools/proposal-eval/results/
 
 # autograntor working files
 /grant_eval/
+
+# Community Choice email: addresses already sent to (scripts/email-community-choice.ts)
+scripts/.email-community-choice.sent.log
