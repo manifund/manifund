@@ -7,7 +7,7 @@ export const metadata = {
   description: 'A digest of funders in the AI safety space.',
 }
 
-const LAST_UPDATED = 'November 15, 2026'
+const LAST_UPDATED = 'December 1, 2026'
 
 const LINK = 'text-orange-600 underline decoration-orange-500 decoration-dotted underline-offset-2'
 
@@ -137,11 +137,11 @@ const AT_A_GLANCE: Row[] = [
     href: 'https://bluedot.org/',
     donated2025: { v: '$0', n: 19 },
     grants2025: { v: '0', n: 19 },
-    expected2026: { v: '$13M', n: 20 },
+    expected2026: { v: '$14M', n: 20 },
     fte: '3',
     generalApps: true,
     openRfps: false,
-    donations: false,
+    donations: true,
   },
   {
     name: 'GTR AI Safety Fund',
@@ -263,7 +263,7 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Longview\'s hiring materials said "In 2026, we aim to move $200 million — making us the second largest funder in that field." That page has since been taken down; an archived copy survives. Re-checked across their sitemaps on November 15, 2026: no live Longview page states a 2026 target. Their now-delisted COO posting said only that they expect 2026 to be "substantially bigger" than 2025.',
+    text: 'Longview\'s hiring materials said "In 2026, we aim to move $200 million — making us the second largest funder in that field." That page has since been taken down; an archived copy survives. Re-checked across their sitemaps on December 1, 2026: no live Longview page states a 2026 target. Their now-delisted COO posting said only that they expect 2026 to be "substantially bigger" than 2025.',
     node: (
       <>
         Longview&apos;s{' '}
@@ -272,7 +272,7 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
         </A>{' '}
         said &ldquo;In 2026, we aim to move $200 million — making us the second largest funder in
         that field.&rdquo; That page has since been taken down; an archived copy survives.
-        Re-checked across their sitemaps on November 15, 2026: no live Longview page states a 2026
+        Re-checked across their sitemaps on December 1, 2026: no live Longview page states a 2026
         target. Their now-delisted COO posting said only that they expect 2026 to be
         &ldquo;substantially bigger&rdquo; than 2025.
       </>
@@ -349,7 +349,7 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Lightcone Commons\' own site: "Round one is complete: $45.1M granted." Their round one report puts it at $45.1M across 147 projects, from 23 funders on 17 evaluators\' recommendations. No total has been published for the second round, which closes in December 2026.',
+    text: 'Lightcone Commons\' own site: "Round one is complete: $45.1M granted." Their round one report puts it at $45.1M across 147 projects, from 23 funders on 17 evaluators\' recommendations. No total has been published for the second round, whose funders confirm their grants on December 14, 2026, so the 2026 figure is a floor.',
     node: (
       <>
         <A href="https://www.lightconecommons.com/">Lightcone Commons&apos; own site</A>:
@@ -358,8 +358,8 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
           round one report
         </A>{' '}
         puts it at $45.1M across 147 projects, from 23 funders on 17 evaluators&apos;
-        recommendations. No total has been published for the second round, which closes in December
-        2026.
+        recommendations. No total has been published for the second round, whose funders confirm
+        their grants on December 14, 2026, so the 2026 figure is a floor.
       </>
     ),
   },
@@ -417,10 +417,10 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Estimate: totals for their 2026 AI safety RFPs were not published, and as of November 15, 2026 none of the three had announced awardees. The 21 inference-time-compute awards appear to have landed in early 2026 but carry no published total, so the 2026 figure stays an estimate. The live page for the 2026 Science of Trustworthy AI RFP has since been taken down (it now 404s); an archived copy survives.',
+    text: 'Estimate: totals for their 2026 AI safety RFPs were not published, and as of December 1, 2026 none of the three had announced awardees. The 21 inference-time-compute awards appear to have landed in early 2026 but carry no published total, so the 2026 figure stays an estimate. The live page for the 2026 Science of Trustworthy AI RFP has since been taken down (it now 404s); an archived copy survives.',
     node: (
       <>
-        Estimate: totals for their 2026 AI safety RFPs were not published, and as of November 15,
+        Estimate: totals for their 2026 AI safety RFPs were not published, and as of December 1,
         2026 none of the three had announced awardees. The 21 inference-time-compute awards appear
         to have landed in early 2026 but carry no published total, so the 2026 figure stays an
         estimate. The live page for the{' '}
@@ -444,19 +444,17 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Their four grant pages reported 1,273 rapid grants ($4,035,294), 83 career transition grants ($5,252,665), 19 seed grants ($1,500,500) and 9 media grants ($452,500) when checked on November 15, 2026 — the pages publish running totals with no as-of date — for $11,240,959 across 1,384 grants, of which $11.23M is 2026 giving, extrapolated here to a full year. The totals are revised downwards as well as up: career transition grants stood at 95 grants and $5,651,415 two weeks earlier. Note also that the browsable rapid-grant list is incomplete: it held 923 entries totalling $2.32M against the 1,273-grant headline.',
+    text: 'Their grants hub reported 1,453 rapid grants ($4,978,585), 90 career transition grants ($5,777,997), 20 seed grants ($1,700,500) and 11 media grants ($802,500) when checked on December 1, 2026 — the pages publish running totals with no as-of date — for $13,259,582 across 1,574 grants, of which $13.25M is 2026 giving, extrapolated here to a full year. The totals are revised downwards as well as up: the career transition count fell from 95 to 90 over the same month that its dollar total rose. Note also that the browsable rapid-grant list is incomplete: it held 950 entries totalling $2.41M against the 1,453-grant headline.',
     node: (
       <>
-        Their four grant pages reported{' '}
-        <A href="https://bluedot.org/grants/rapid">1,273 rapid grants</A> ($4,035,294),{' '}
-        <A href="https://bluedot.org/grants/career-transition">83 career transition grants</A>{' '}
-        ($5,252,665), <A href="https://bluedot.org/grants/seed">19 seed grants</A> ($1,500,500) and{' '}
-        <A href="https://bluedot.org/grants/media">9 media grants</A> ($452,500) when checked on
-        November 15, 2026 — the pages publish running totals with no as-of date — for $11,240,959
-        across 1,384 grants, of which $11.23M is 2026 giving, extrapolated here to a full year. The
-        totals are revised downwards as well as up: career transition grants stood at 95 grants and
-        $5,651,415 two weeks earlier. Note also that the browsable rapid-grant list is incomplete:
-        it held 923 entries totalling $2.32M against the 1,273-grant headline.
+        Their <A href="https://bluedot.org/grants">grants hub</A> reported 1,453 rapid grants
+        ($4,978,585), 90 career transition grants ($5,777,997), 20 seed grants ($1,700,500) and 11
+        media grants ($802,500) when checked on December 1, 2026 — the pages publish running totals
+        with no as-of date — for $13,259,582 across 1,574 grants, of which $13.25M is 2026 giving,
+        extrapolated here to a full year. The totals are revised downwards as well as up: the career
+        transition count fell from 95 to 90 over the same month that its dollar total rose. Note
+        also that the browsable rapid-grant list is incomplete: it held 950 entries totalling $2.41M
+        against the 1,453-grant headline.
       </>
     ),
   },
@@ -490,10 +488,10 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Around $7.09M donated between January 1 and November 15, 2026, per the data behind manifund.org/about, extrapolated to a full year.',
+    text: 'Around $7.30M donated between January 1 and December 1, 2026, per the data behind manifund.org/about, extrapolated to a full year.',
     node: (
       <>
-        Around $7.09M donated between January 1 and November 15, 2026, per the data behind{' '}
+        Around $7.30M donated between January 1 and December 1, 2026, per the data behind{' '}
         <A href="https://manifund.org/about">manifund.org/about</A>, extrapolated to a full year.
       </>
     ),
@@ -742,25 +740,6 @@ export default function AisFunderBulletinPage() {
                   Recent updates:
                   <ul>
                     <li>
-                      In a post on{' '}
-                      <A href="https://coefficientgiving.org/research/how-we-approach-impact-investments-in-for-profits/">
-                        October 22, 2026
-                      </A>{' '}
-                      they said that by default they keep no stake in the for-profit AI and
-                      biosecurity companies they invest in: the equity is donated to the Against
-                      Malaria Foundation instead, so that their AI policy funding stays independent
-                      of any financial interest in companies that policy would affect. They expect
-                      several such investments over the coming years, and grants remain their main
-                      vehicle. AMF&apos;s own{' '}
-                      <A href="https://www.againstmalaria.com/NewsItem.aspx?newsitem=Coefficient-Giving-supports-AMF-with-significant-gift">
-                        page
-                      </A>{' '}
-                      on the arrangement describes an August 2026 grant as Coefficient&apos;s
-                      largest ever to AMF and says Coefficient expects these investments to total
-                      hundreds of millions of dollars before the end of 2027, though the value is
-                      uncertain because it is equity.
-                    </li>
-                    <li>
                       In a November 12, 2026{' '}
                       <A href="https://coefficientgiving.org/research/there-are-tons-of-amazing-ways-to-spend-money-to-improve-the-world/">
                         post
@@ -839,10 +818,10 @@ export default function AisFunderBulletinPage() {
                       </A>
                     </li>
                     <li>
-                      Apply for a job: as of November 15, 2026 their{' '}
+                      Apply for a job: as of December 1, 2026 their{' '}
                       <A href="https://coefficientgiving.org/about-us/careers/">careers page</A>{' '}
-                      says &ldquo;There are no open roles at this time.&rdquo; You can still submit
-                      a general{' '}
+                      lists one open role, a Senior Associate on the People team, and nothing in AI
+                      safety. You can still submit a general{' '}
                       <A href="https://jobs.ashbyhq.com/coefficientgiving/2cc48fa8-97aa-47d8-b367-bf3b66cdba3f">
                         expression of interest
                       </A>
@@ -898,8 +877,8 @@ export default function AisFunderBulletinPage() {
                       that they said in June 2026 they were working to finalize
                     </li>
                     <li>
-                      staff: 4 publicly named in AI resilience — Wojciech Zaremba, Divya Siddarth,
-                      Dan Wattendorf as Head of Bio-Resilience, and Lennart Heim, who their{' '}
+                      staff: 3 publicly named in AI resilience — Wojciech Zaremba, Dan Wattendorf as
+                      Head of Bioresilience, and Lennart Heim, who their{' '}
                       <A href="https://openaifoundation.org/careers/program-officer-ai-resources-562009e7-2f9b-4ac0-93b2-9979c195ad0a">
                         job postings
                       </A>{' '}
@@ -907,7 +886,7 @@ export default function AisFunderBulletinPage() {
                       August 2026 that the team is &ldquo;still small&rdquo;
                     </li>
                     <li>
-                      as of November 15, 2026 the Foundation still hasn&apos;t published a list of
+                      as of December 1, 2026 the Foundation still hasn&apos;t published a list of
                       the AI resilience grants it described as being finalized in June. The one
                       grant from that program that is public was announced by the grantee: $17.2m to{' '}
                       <A href="https://securebio.substack.com/p/building-a-three-day-early-warning">
@@ -921,12 +900,12 @@ export default function AisFunderBulletinPage() {
                   Get involved:
                   <ul>
                     <li>
-                      Apply for a job: they&apos;re hiring for 14 roles, all in San Francisco,
+                      Apply for a job: they&apos;re hiring for 13 roles, all in San Francisco,
                       listed <A href="https://openaifoundation.org/careers#open-roles">here</A>, and
                       the page also takes a general expression of interest. The most
-                      AI-safety-relevant are the three AI Resilience roles: a Director of Bio
-                      Partnerships, a Program Officer for AI Model Safety, and a Program Officer for
-                      AI Resources.
+                      AI-safety-relevant are the four AI Resilience roles: a Director of Bio
+                      Partnerships, a Program Director for AI Verification, a Program Officer for AI
+                      Model Safety, and a Program Officer for AI Resources.
                     </li>
                     <li>
                       Apply for funding: the Foundation has no application route for AI safety work,
@@ -979,10 +958,10 @@ export default function AisFunderBulletinPage() {
                       December 2024 to September 2025.
                     </li>
                     <li>
-                      staff: 36 listed as of November 15, 2026, with 10 of them in the AI program
-                      and 8 of those with AI in the title (a ninth, an AI Donor Advisor, sits in the
-                      advisory team); around half the org working on AIS gets 18. Katie Hearsum,
-                      previously COO, is now listed as President.
+                      staff: 36 listed as of December 1, 2026, with 10 of them in the AI program and
+                      8 of those with AI in the title (a ninth, an Advisor to the AI Program, sits
+                      in the advisory team); around half the org working on AIS gets 18. Katie
+                      Hearsum, previously COO, is now listed as President.
                     </li>
                   </ul>
                 </li>
@@ -1042,9 +1021,9 @@ export default function AisFunderBulletinPage() {
                     <li>donating: up to $100m this year</li>
                     <li>grant sizes: $100k to $15m</li>
                     <li>
-                      staff: 16 listed on their{' '}
-                      <A href="https://macroscopic.org/about">about page</A> as of November 15,
-                      2026. AI governance is the only named AI program and has one grants director,
+                      staff: 17 listed on their{' '}
+                      <A href="https://macroscopic.org/about">about page</A> as of December 1, 2026.
+                      AI governance is the only named AI program and has one grants director,
                       alongside two grants associates; three roles are pure operations.
                     </li>
                   </ul>
@@ -1116,9 +1095,9 @@ export default function AisFunderBulletinPage() {
                       their own site publishes no totals
                     </li>
                     <li>
-                      staff: 13 listed on their{' '}
-                      <A href="https://astralisfoundation.org/our-people">team page</A>, plus 6
-                      board members across the UK and Swedish entities
+                      staff: 14 listed on their{' '}
+                      <A href="https://astralisfoundation.org/our-people">team page</A>, one of them
+                      a fellow, plus 6 board members across the UK and Swedish entities
                     </li>
                   </ul>
                 </li>
@@ -1163,8 +1142,8 @@ export default function AisFunderBulletinPage() {
                   <ul>
                     <li>
                       Founded in 2019 and funded by Jaan Tallinn, who was joined by Dustin Moskovitz
-                      as a second Funder in the 2026 Main Round &mdash; the first SFF round run for
-                      more than one Funder.
+                      as a second Funder in the 2026 Main Round &mdash; SFF&apos;s first round with
+                      more than one Funder since 2023.
                     </li>
                   </ul>
                 </li>
@@ -1177,9 +1156,9 @@ export default function AisFunderBulletinPage() {
                       reducing AI x-risk. Jaan Tallinn&apos;s priorities include efforts to restrict
                       AI—datacenter certifications, speed limits, liability laws, labeling
                       requirements, veto committees, and off-switches—as well as constructive
-                      efforts to set examples for the positive use of AI—AI assistance for human
-                      intelligence, AI healthcare tech, positive moralities, safety specs for AI,
-                      and hardware-level AI controls.
+                      efforts to set examples for the positive use of AI—collective intelligence, AI
+                      healthtech, protective moralities, guaranteed-safe AI, and hardware-level
+                      controls.
                     </li>
                   </ul>
                 </li>
@@ -1194,10 +1173,10 @@ export default function AisFunderBulletinPage() {
                       115 grants. These figures get revised after a round is announced
                     </li>
                     <li>
-                      staff: 10 people listed at Survival and Flourishing Corp, plus a 2-person
-                      board (Andrew Critch and Eric Rogstad). Recommendations are done by part-time
-                      recommenders &mdash; twelve of them across three tracks in 2026, two
-                      anonymous.
+                      staff: 10 people listed at Survival and Flourishing Corp &mdash; one of them
+                      an advisor &mdash; plus a 2-person board (Andrew Critch and Eric Rogstad).
+                      Recommendations are done by part-time recommenders &mdash; twelve of them
+                      across three tracks in 2026, two anonymous.
                     </li>
                   </ul>
                 </li>
@@ -1250,9 +1229,10 @@ export default function AisFunderBulletinPage() {
                     <li>
                       They added three themed rounds for 2026 with $2-4m each — climate change
                       (closed June 10), animal welfare (closed June 24), and human self-enhancement
-                      and empowerment (closed July 8). Their application page says recommendations
-                      will be announced by the end of November 2026, with funding disbursed before
-                      the end of March 2027; nothing has been published yet.
+                      and empowerment (closed July 8). Their application page said recommendations
+                      would be announced by the end of November 2026, with funding disbursed before
+                      the end of March 2027; as of December 1, 2026 nothing has been published and
+                      that window has passed.
                     </li>
                     <li>
                       Their programs list now includes an{' '}
@@ -1379,11 +1359,11 @@ export default function AisFunderBulletinPage() {
                     </li>
                     <li>
                       staff: recommendations done by part-time evaluators, seventeen of them in the
-                      first round. Eleven publish their funding orders on the{' '}
+                      first round. Ten publish their funding orders on the{' '}
                       <A href="https://www.lightconecommons.com/profiles">site</A> — Zvi Mowshowitz,
                       Eliezer Yudkowsky, Nate Soares, Elizabeth Van Nostrand, Oliver Habryka, Scott
-                      Siskind, Robert Mushkatblat, Richard Ngo, Nathan Young, Lowe Lundin (who also
-                      heads the Transformative AI Fund, below) and Stuart Buck
+                      Siskind, Robert Mushkatblat, Richard Ngo, Lowe Lundin (who also heads the
+                      Transformative AI Fund, below) and Stuart Buck
                     </li>
                   </ul>
                 </li>
@@ -1398,9 +1378,9 @@ export default function AisFunderBulletinPage() {
                       that 17 evaluators made recommendations, 23 funders granted $45.1m and 147
                       projects were funded, with $41.2m of it routed through evaluators. There is no
                       full public grantee list, because most funders chose not to publish their
-                      grants; the eleven evaluators who did share their funding orders are on the
-                      site. Habryka also asks people not to say &ldquo;Lightcone Commons funded
-                      us&rdquo;, since the staff decide no grants.
+                      grants; the ten evaluators who did share their funding orders are on the site.
+                      Habryka also asks people not to say &ldquo;Lightcone Commons funded us&rdquo;,
+                      since the staff decide no grants.
                     </li>
                     <li>
                       The second round is underway: applications closed on November 15, 2026,
@@ -1409,8 +1389,9 @@ export default function AisFunderBulletinPage() {
                       until December 7. Later applications roll into the third round, whose
                       applications close on January 1, 2027. Ought is also{' '}
                       <A href="https://epistemic.fund/">sponsoring an Epistemics Fund</A> on the
-                      platform, organized by Nathan Young, planning grants of $500k-$5m to its
-                      evaluators&apos; top recommendations.
+                      platform, organized by Nathan Young, planning to make $500k-$5m in grants in
+                      total to its evaluators&apos; top recommendations; its own applications closed
+                      on November 27 and decisions follow the December 14 round.
                     </li>
                     <li>
                       The{' '}
@@ -1420,13 +1401,15 @@ export default function AisFunderBulletinPage() {
                       , a Lightcone Infrastructure program managed by Max Harms that will award at
                       least $200k in grants and prizes for corrigibility research in 2026, now runs
                       its rounds on Lightcone Commons; applicants apply there and mention
-                      corrigibility. Its own site has posted no results since its October 31, 2026
-                      deadline, its update log ending September 30, 2026. Its first round awarded
-                      $132k to eight of more than 100 applicants. Separately it has paid out
-                      retroactive prizes for existing work: $27k in July 2026 and a further $48k
-                      announced on September 30, 2026, for $75k so far, with more than $60k more
-                      hoped for in December 2026. So the fund has already passed its &ldquo;at least
-                      $200k&rdquo; floor for 2026.
+                      corrigibility. Its{' '}
+                      <A href="https://www.lesswrong.com/posts/jPWACbF4cRhfK5mwE/corrigibility-research-fund-grantees-round-2">
+                        second round
+                      </A>{' '}
+                      awarded $70k to seven of about 120 applicants on November 30, 2026, after
+                      $132k to eight of more than 100 in the first; the next deadline is January 31,
+                      2027. Separately it has paid out retroactive prizes for existing work, $75k so
+                      far, with another round planned for December 2026. So the fund has passed its
+                      &ldquo;at least $200k&rdquo; floor for 2026.
                     </li>
                     <li>
                       In August 2026 the Long-Term Future Fund announced it was closing, and that it
@@ -1488,15 +1471,15 @@ export default function AisFunderBulletinPage() {
                     <li>grants made: &gt; 150 since September 2023</li>
                     <li>
                       their <A href="https://manifund.org/JueYan">Manifund account</A>, which is
-                      only one of their channels, shows $1.75m across 17 grants in 2025 and $2.77m
-                      across 28 grants in 2026 through November 15; their most recent grant there
-                      was on October 4, 2026
+                      only one of their channels, shows $1.75m across 17 grants in 2025 and $2.83m
+                      across 29 grants in 2026 through December 1; their most recent grant there was
+                      on November 17, 2026
                     </li>
                     <li>
                       Manifund&apos;s <A href="https://trace.manifund.org/orgs/aistof">Trace</A>{' '}
                       database estimates their overall giving at $15.0m in 2025 and $25.0m in 2026,
                       most of it as a lump estimate rather than itemised grants ($47m all-time
-                      across 49 records, of which it itemises 9%)
+                      across 51 records, of which it itemises 9%)
                     </li>
                     <li>
                       they are one of the named backers of the UK AI Security Institute&apos;s{' '}
@@ -1514,7 +1497,7 @@ export default function AisFunderBulletinPage() {
                     <li>
                       Apply for funding: there&apos;s no open application, but consider posting a
                       proposal on <A href="https://manifund.org/">Manifund</A>. A site has appeared
-                      at aistof.org but as of November 15, 2026 it serves only a &ldquo;Coming
+                      at aistof.org but as of December 1, 2026 it serves only a &ldquo;Coming
                       Soon&rdquo; placeholder
                     </li>
                     <li>
@@ -1569,9 +1552,9 @@ export default function AisFunderBulletinPage() {
                     </li>
                     <li>
                       their AI safety work now runs under the &ldquo;Science of Trustworthy
-                      AI&rdquo; name, and the old AI Safety Science URL redirects there. That
-                      program also lists an advisory board: Percy Liang, Yonadav Shavit, Ajeya
-                      Cotra, JueYan Zhang (who runs AISTOF, above), and Mark Greaves.
+                      AI&rdquo; name; the old AI Safety Science URL is a dead 404 rather than a
+                      redirect. That program also lists an advisory board: Percy Liang, Yonadav
+                      Shavit, Ajeya Cotra, JueYan Zhang (who runs AISTOF, above), and Mark Greaves.
                     </li>
                   </ul>
                 </li>
@@ -1582,10 +1565,9 @@ export default function AisFunderBulletinPage() {
                       All three of their 2026 AI safety RFPs have now closed: the science of
                       trustworthy AI (May 17), interpretability (May 26), and multi-agent safety
                       (August 9). Decisions on the first two were due in summer 2026 and the third
-                      in autumn 2026; as of November 15, 2026 no awardees from any of the three have
-                      been announced, so both summer windows have slipped and the autumn one has
-                      weeks left. The year filter on their awardees directory still stops at 2025,
-                      and their{' '}
+                      in autumn 2026; as of December 1, 2026 no awardees from any of the three have
+                      been announced, so all three decision windows have now passed. The year filter
+                      on their awardees directory still stops at 2025, and their{' '}
                       <A href="https://www.schmidtsciences.org/opportunities/">
                         opportunities page
                       </A>{' '}
@@ -1631,16 +1613,16 @@ export default function AisFunderBulletinPage() {
                     <li>
                       Apply for a job: their{' '}
                       <A href="https://jobs.lever.co/schmidt-entities">job board</A> carries five
-                      AI-adjacent roles — an associate and a senior program scientist in AI and
-                      Advanced Computing, a GPU-compute solutions architect, an AI communications
-                      manager, and an AI Institute{' '}
+                      AI-adjacent roles — an associate and a science associate in AI and Advanced
+                      Computing, a GPU-compute solutions architect, an AI communications manager,
+                      and an AI Institute{' '}
                       <A href="https://jobs.lever.co/schmidt-entities/6bef9879-f540-475e-ad26-5254fa4e1ad7">
                         fellow in residence
                       </A>
                       : up to three fellows for 2027 at $160k, with &ldquo;trustworthy AI and
                       alignment&rdquo; and &ldquo;AI interpretability&rdquo; among the priority
-                      domains and applications reviewed on a rolling basis, priority to those in by
-                      December 15, 2026.
+                      domains. Review of fellowship applications commences December 15, 2026, with
+                      priority to those submitted by then.
                     </li>
                   </ul>
                 </li>
@@ -1657,7 +1639,12 @@ export default function AisFunderBulletinPage() {
                   <ul>
                     <li>
                       Founded in 2022 as an AI safety training organization. They started making
-                      grants at scale in 2026.
+                      grants at scale in 2026, and in September 2026 took over Coefficient
+                      Giving&apos;s{' '}
+                      <A href="https://coefficientgiving.org/funds/global-catastrophic-risks-opportunities/career-development-and-transition-funding/">
+                        career development and transition funding
+                      </A>{' '}
+                      program, with a grant to support it.
                     </li>
                   </ul>
                 </li>
@@ -1674,44 +1661,21 @@ export default function AisFunderBulletinPage() {
                   By the numbers:
                   <ul>
                     <li>
-                      donated: $11.24m across 1,384 grants when checked on November 15, 2026, almost
-                      all of it in 2026 — only 28 grants and $12,872 predate it
+                      donated: $13.26m across 1,574 grants when checked on December 1, 2026, almost
+                      all of it in 2026 — only 28 grants and $12,872 predate it. Their about page
+                      rounds it to &ldquo;$13.3M&rdquo;
                     </li>
                     <li>
-                      staff: 21 listed on their <A href="https://bluedot.org/about">about page</A>,
+                      staff: 20 listed on their <A href="https://bluedot.org/about">about page</A>,
                       which now carries the team list after the separate team page started 404ing,
                       including a five-person &ldquo;Grants &amp; Special Projects&rdquo; team with
-                      leads for rapid and career transition grants, plus two &ldquo;Talent
-                      Investors&rdquo;. In an October 29, 2026 post their CEO said they had grown
-                      from 6 to 20 people in six months and would grow to around 50 over the next
-                      year
+                      leads for rapid and career transition grants, plus a two-person Talent
+                      Investing team. In an October 29, 2026 post their CEO said they had grown from
+                      6 to 20 people in six months and would grow to around 50 over the next year
                     </li>
                     <li>
                       funders: Coefficient Giving made them a $25.6m three-year general support
-                      grant in 2025; their CEO said in September 2026 that they have raised $71m in
-                      total
-                    </li>
-                  </ul>
-                </li>
-                <li>
-                  Recent updates:
-                  <ul>
-                    <li>
-                      In September 2026 Coefficient Giving{' '}
-                      <A href="https://coefficientgiving.org/funds/global-catastrophic-risks-opportunities/career-development-and-transition-funding/">
-                        handed over its career development and transition funding program
-                      </A>{' '}
-                      to BlueDot, with a grant to support it; Coefficient now directs those
-                      applicants to BlueDot&apos;s grant programs.
-                    </li>
-                    <li>
-                      In an October 29, 2026{' '}
-                      <A href="https://blog.bluedot.org/p/principles">post</A> their CEO said they
-                      had grown from 6 to 20 people in six months and plan to reach around 50 over
-                      the next year. Their about page says they moved their headquarters to San
-                      Francisco in 2026, and a September 12, 2026{' '}
-                      <A href="https://blog.bluedot.org/p/owners">post</A> said they are building a
-                      downtown San Francisco campus for more than 200 people.
+                      grant in 2025; their about page puts the total raised at $71m
                     </li>
                   </ul>
                 </li>
@@ -1773,6 +1737,13 @@ export default function AisFunderBulletinPage() {
                           investments. No amounts or deadlines have been published.
                         </li>
                       </ul>
+                    </li>
+                    <li>
+                      Donate: they now take public donations to the{' '}
+                      <A href="https://bluedot.org/donate">BlueDot Talent Fund</A>, &ldquo;the pool
+                      behind every grant we make&rdquo;, where they say they aim to make over $100m
+                      of grants in 2027. Up to 10% of a gift may cover running the grants program,
+                      and donors have no say over individual grants.
                     </li>
                   </ul>
                 </li>
@@ -1837,10 +1808,9 @@ export default function AisFunderBulletinPage() {
                       says they are &ldquo;not accepting any new submissions at this time,&rdquo;
                       with no reopening date given, so candidates come through their own research
                       and through referrals. Nominations go to{' '}
-                      <A href="mailto:grants@gtr-foundation.org">grants@gtr-foundation.org</A>.
-                      Their stated process, when open, is a 1–3 page proposal plus CV reviewed on a
-                      rolling basis, with initial feedback — a decision or an invitation to a call —
-                      targeted within 21 days.
+                      <A href="mailto:grants@gtr-foundation.org">grants@gtr-foundation.org</A>, and
+                      are currently the only live route in. They still say they aim to give initial
+                      feedback — a decision or an invitation to a call — within 21 days.
                     </li>
                     <li>
                       Donate: there is no donation page, but they explicitly invite co-funders. In
@@ -1882,10 +1852,10 @@ export default function AisFunderBulletinPage() {
                   By the numbers:
                   <ul>
                     <li>
-                      in 2026 so far (through November 15):
+                      in 2026 so far (through December 1):
                       <ul>
-                        <li>$7.09m donated</li>
-                        <li>~171 projects funded</li>
+                        <li>$7.30m donated</li>
+                        <li>~184 projects funded</li>
                       </ul>
                     </li>
                     <li>grant sizes between $0-$500k</li>
@@ -1908,8 +1878,16 @@ export default function AisFunderBulletinPage() {
                       on September 29, 2026 — $500k, grants primarily $25k-$150k, rolling with no
                       deadline, decisions on a one-week timescale, and $140k given away across 5
                       grants as of that post. It is still open: its{' '}
-                      <A href="https://manifund.org/causes/falcon-fund">cause page</A> showed 11
-                      proposals and $221k contributed on November 15, 2026.
+                      <A href="https://manifund.org/causes/falcon-fund">cause page</A> showed 14
+                      proposals and $221k contributed on December 1, 2026, with new proposals still
+                      arriving in late November.
+                    </li>
+                    <li>
+                      In November 2026 they launched the{' '}
+                      <A href="https://manifund.org/funds/sunlight">Sunlight Fund</A> for fast,
+                      early-stage AI safety grants of $1k-$50k, decided within a week. It had raised
+                      $165k and made 11 grants as of December 1, 2026; you apply by posting a public
+                      proposal on Manifund.
                     </li>
                     <li>
                       Donate: you can donate to projects yourself, or donate to regrantors{' '}
@@ -1974,8 +1952,8 @@ export default function AisFunderBulletinPage() {
                       policy, not just LTFF&apos;s historical pattern
                     </li>
                     <li>
-                      staff: 1 full-time (Lowe Lundin); advisors Caleb Parikh and Catherine Low are
-                      part-time
+                      staff: 1 full-time (Lowe Lundin), with a second full-time grantmaker joining
+                      in December 2026; advisors Caleb Parikh and Catherine Low are part-time
                     </li>
                     <li>
                       stated response time: 6-8 weeks, though the application form currently warns
@@ -1987,21 +1965,24 @@ export default function AisFunderBulletinPage() {
                   Recent updates:
                   <ul>
                     <li>
+                      In a November 25, 2026{' '}
+                      <A href="https://forum.effectivealtruism.org/posts/rw9JdPpkxtFGzjqhK/transformative-ai-fund-strategy-and-funding-needs-november">
+                        post
+                      </A>{' '}
+                      Lowe Lundin said the fund is aiming to raise $15m, enough for a year of grants
+                      at current demand, and has taken more than 1,400 applications since launching
+                      on August 11, of which it expects about 5% to clear the bar. Decisions are
+                      made on a rolling basis rather than in rounds.
+                    </li>
+                    <li>
                       No narrative payout report has been posted since the one covering May 2023 to
                       March 2024, though the{' '}
                       <A href="https://funds.effectivealtruism.org/grants">grants database</A> is
-                      updated through 2026 Q2. TAIF says it will publish its first quarterly report
-                      before the end of 2026. As of November 15, 2026 no TAIF grants appear in that
-                      database and the fund page lists no payout reports, so three months after
-                      launch none of its grantmaking is public yet. In fairness, the database still
-                      holds no 2026 Q3 round for any EA Fund, and TAIF&apos;s first grants would
-                      fall in that quarter.
-                    </li>
-                    <li>
-                      The LTFF is spending down around $3.7m: roughly $2.8m to existing applicants,
-                      mostly through the first{' '}
-                      <A href="https://www.lightconecommons.com/">Lightcone Commons</A> round, which
-                      completed in November 2026, and around $0.9m as a seed grant to TAIF.
+                      updated through 2026 Q2. TAIF says it will publish quarterly reports, but as
+                      of December 1, 2026 no TAIF grants appear in that database and the fund page
+                      lists no payout reports, so nearly four months after launch none of its
+                      grantmaking is public yet. In fairness, the database still holds no 2026 Q3
+                      round for any EA Fund.
                     </li>
                   </ul>
                 </li>
@@ -2021,14 +2002,15 @@ export default function AisFunderBulletinPage() {
                       <A href="https://www.givingwhatwecan.org/charities/transformative-ai-fund">
                         here
                       </A>
-                      ; TAIF is actively fundraising beyond its ~$1m seed grant
+                      ; it is fundraising toward $15m, well beyond its ~$1m seed grant
                     </li>
                     <li>
-                      Apply for a job: the Associate Program Officer search has closed. CEA&apos;s{' '}
+                      Apply for a job: the Associate Program Officer search closed and the hire
+                      starts in December 2026; another grantmaker round is likely if their
+                      fundraising goes to plan. CEA&apos;s{' '}
                       <A href="https://jobs.ashbyhq.com/centreforeffectivealtruism">job board</A>{' '}
-                      has no TAIF-specific role open; its one grantmaking opening as of November 15,
-                      2026 is Head of the EA Infrastructure Fund. The Grants Associate and Head of
-                      Grantmaking Operations postings have since been delisted.
+                      has no TAIF-specific role open; its one grantmaking opening as of December 1,
+                      2026 is Head of the EA Infrastructure Fund.
                     </li>
                   </ul>
                 </li>
@@ -2064,7 +2046,7 @@ export default function AisFunderBulletinPage() {
               <A href="https://www.halcyonfutures.org/">Halcyon Futures</A>: &ldquo;a grant-maker,
               incubator and investment firm&rdquo; backing founders in AI safety, cybersecurity and
               biosecurity. Their site was rebuilt in November 2026 and now publishes no grant sizes,
-              totals or application route — only a portfolio of 24 organizations and an email
+              totals or application route — only an unlabelled portfolio logo wall and an email
               address. They also appear as a cofunder of the UK AI Security Institute&apos;s
               Alignment Project.
             </li>
@@ -2092,8 +2074,8 @@ export default function AisFunderBulletinPage() {
               Management &amp; Alignment and $1.95m to IASEAI, with $1m to HITRECORD and the
               remaining five ranging from $129k to $550k. Their{' '}
               <A href="https://futureoflife.org/grant-program/phd-fellowships/">PhD fellowship</A>{' '}
-              is now paused — they aren&apos;t accepting applications in fall 2026 while they
-              reassess the program. Their one open program is the{' '}
+              is paused while they reassess the program, with no reopening timeline given. Their one
+              open program is the{' '}
               <A href="https://futureoflife.org/project/digital-media-accelerator/">
                 Digital Media Accelerator
               </A>
@@ -2111,8 +2093,8 @@ export default function AisFunderBulletinPage() {
               </A>
               : It was established in October 2023 as a &ldquo;$10 million+&rdquo; initiative. Most
               of this was distributed in 2024 and 2025 — their most recent grantees were announced
-              in December 2025, and there have been no 2026 grantees or news — and they now appear
-              to be winding down, saying their remaining funds &ldquo;will be used to support
+              in December 2025, and there have been no 2026 grantees or fund news — and they now
+              appear to be winding down, saying their remaining funds &ldquo;will be used to support
               narrowly-scoped research projects that target urgent bottlenecks.&rdquo; The fund was
               initially administered by the Meridian Institute, and the Forum has managed it
               directly since Meridian announced in June 2025 that it was closing.
@@ -2156,18 +2138,21 @@ export default function AisFunderBulletinPage() {
               Forge): A joint DARPA/NSF program, working with CAISSI at NIST, funding university-led
               research on interpretability, control and adversarial robustness. Its{' '}
               <A href="https://aiforge.govsignals.ai/">Cycle 2</A> abstract deadline of November 6,
-              2026 has passed; invited pitches are due in December, and awards are about $1.5m over
-              one year. Open to US universities.
+              2026 has passed; invited pitches and full proposals are due December 8, 2026, and
+              awards are capped at about $1.5m over one year, excluding separately allocated
+              compute. Open to US universities that registered interest in advance, with principal
+              investigators who are US citizens or permanent residents.
             </li>
             <li>
               <A href="https://alignmentproject.aisi.gov.uk/">UK AI Security Institute</A>: Their
               Alignment Project is an international pooled fund — cofunded by Schmidt Sciences,
               AISTOF, Halcyon Futures, Anthropic, OpenAI, Microsoft, AWS, ARIA and others — which
               awarded over £27m to more than 60 projects in its first round, in grants of £50k to
-              £1m. Applications are closed, and they say they are unlikely to run a similar program
-              in 2026, though AISI expects to run further academic grant programs. Their{' '}
-              <A href="https://www.aisi.gov.uk/grants">two other grant programs</A>, the Challenge
-              Fund (up to £200k per project) and Systemic Safety Grants, are also closed.
+              £1m. Applications are closed, and they said they were unlikely to run a similar
+              program in 2026 — and did not — though AISI expects to run further academic grant
+              programs. Their <A href="https://www.aisi.gov.uk/grants">two other grant programs</A>,
+              the Challenge Fund (up to £200k per project) and Systemic Safety Grants, are also
+              closed.
             </li>
             <li>
               <A href="https://www.aria.org.uk/funding-opportunities">ARIA</A>: The UK&apos;s
@@ -2188,7 +2173,7 @@ export default function AisFunderBulletinPage() {
               <A href="https://www.iliad.ac/funding">ILIAD</A>: They fund &ldquo;ambitious research
               organizations and projects that can raise the scientific standard of foundational AI
               alignment,&rdquo; including individual researchers outside conventional academic
-              pathways. As of November 15, 2026 their funding page lists only a rolling{' '}
+              pathways. As of December 1, 2026 their funding page lists only a rolling{' '}
               <A href="https://www.iliad.ac/opportunity/open-call-fund-your-bet">
                 open call for research projects
               </A>{' '}
@@ -2225,7 +2210,7 @@ export default function AisFunderBulletinPage() {
         <p className="mt-3 text-sm text-gray-600 [&_a]:text-orange-600">
           Manifund also launched <A href="https://trace.manifund.org">Trace</A> in August 2026, a
           database tracking $3.5b of AI safety funding across 5,000+ grants and 800+ funders as of
-          November 15, 2026, with dated grants going back to 2007.
+          December 1, 2026, with dated grants going back to 2007.
         </p>
       </div>
     </div>
