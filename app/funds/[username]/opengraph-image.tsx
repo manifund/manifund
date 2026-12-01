@@ -27,7 +27,12 @@ export default async function Image(props: { params: Promise<{ username: string 
     readFile(join(process.cwd(), 'public/SolidWhiteManifox.png')),
   ])
   const [cover, ...avatars] = await Promise.all([
-    imageDataUrl(extras.cover ?? fund.avatar_url),
+    extras.cover?.startsWith('/')
+      ? readFile(join(process.cwd(), 'public', extras.cover)).then(
+          (bytes) => `data:image/jpeg;base64,${bytes.toString('base64')}`,
+          () => undefined
+        )
+      : imageDataUrl(extras.cover ?? fund.avatar_url),
     ...admins.map((admin) => imageDataUrl(admin.avatar_url)),
   ])
   return new ImageResponse(
