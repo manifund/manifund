@@ -139,11 +139,14 @@ export const BANK_CATEGORIES = [
   'ops',
   'other_expenses',
   ...REVENUE_CATEGORIES,
+  // cash held for someone and owed back (e.g. Just Write commitment deposits): a liability, not income
+  'refundable_deposit',
   'other',
 ]
 
 // Categories that should never be matched against platform txns
 export const NEVER_PLATFORM_MATCH = new Set([
+  'refundable_deposit',
   'internal_transfer',
   'stripe_payout',
   'loan_repayment',

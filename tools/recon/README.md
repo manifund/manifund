@@ -52,6 +52,8 @@ Some money movements change a balance-sheet line without changing NAV. Each has
 a tag so it stays out of revenue, donations, and the unexplained diff:
 
 - `loan_repayment` (bank category) — a loan receivable turning back into cash.
+- `refundable_deposit` (bank category) — cash held for someone and owed back, like
+  Just Write commitment deposits. Kept out of money in; its processing fee still counts.
 - `regrantor_pot` (off-platform match category on a platform deposit) — a
   balance credited out of the regrantor pot liability.
 - **Uncredited** (the "uncredited $" box on a match) — part of a bank inflow

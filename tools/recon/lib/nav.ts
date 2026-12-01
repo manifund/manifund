@@ -82,6 +82,7 @@ export function computeNav(
     const cat = t.category ?? m?.category
     if (cat === 'stripe_payout') continue // counterpart is the (counted) Stripe balance; charges already counted
     if (cat === 'loan_repayment') continue // asset swap: a loan receivable on the sheet turned back into cash
+    if (cat === 'refundable_deposit') continue // cash in, matching liability up: NAV-neutral
     if (cat === 'internal_transfer') {
       if (netsOut(t)) {
         transferResidual += t.amount // paired counted<->counted legs must sum to ~0

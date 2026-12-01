@@ -68,6 +68,7 @@ const NC_CATEGORIES = [
   'investor_pass_through',
   'ops',
   'loan_repayment',
+  'refundable_deposit',
   'other',
 ]
 const OFFPLAT = ['paypal', 'usdc', 'regrantor_pot', 'payroll', 'other']
@@ -652,6 +653,7 @@ function renderOverview() {
     if (cat === 'stripe_payout') continue // counterpart is our own Stripe balance
     if (cat === 'loan_repayment') continue // asset swap (loan receivable -> cash), not income
     if (t.fee) add('out', 'Payment processing fees', org, -t.fee)
+    if (cat === 'refundable_deposit') continue // a liability (owed back), not money in; its fee is still a cost
     if (cat === 'internal_transfer') {
       const partnerId =
         m && m.kind === 'internal_transfer' && m.bankTxnIds.find((id) => id !== t.id)
