@@ -12,10 +12,21 @@ type User = {
   balance: number
 }
 
-export default function UsersGrid({ users }: { users: User[] }) {
+const formatUSD = (n: number) =>
+  n.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })
+
+export default function UsersGrid({ users, funds }: { users: User[]; funds: User[] }) {
   // Manifund-Bank has a large negative balance for accounting; ignore it
   const bankBalance = users.find((user) => user.username === 'Manifund-Bank')?.balance ?? 0
   const usersTotal = users.reduce((acc, user) => acc + user.balance, 0) - bankBalance
+  // Only money a fund holds is owed; a negative balance (ACX Grants paid grants with
+  // money that never came through Manifund) is an accounting artifact, like Manifund-Bank
+  const fundsTotal = funds.reduce((acc, fund) => acc + Math.max(fund.balance, 0), 0)
 
   const columns = useMemo(
     () => [
@@ -58,15 +69,24 @@ export default function UsersGrid({ users }: { users: User[] }) {
     <div className="p-4">
       <h1 className="mb-4 text-2xl font-bold">Manifund balance sheet</h1>
       <BalanceSheet />
+      <h1 className="my-4 text-2xl font-bold">Fund balances</h1>
+      <p className="mb-2 text-sm text-gray-500">
+        Money held by funds for grants. Funds have no login, so these aren&apos;t in user balances
+        below; count them as a separate liability.
+      </p>
+      <div className="text-right text-sm text-gray-500">
+        Total (excluding negative balances): {formatUSD(fundsTotal)}
+      </div>
+      <DataSheetGrid
+        value={funds}
+        columns={columns}
+        rowHeight={30}
+        height={30 * (funds.length + 1) + 2}
+        lockRows
+      />
       <h1 className="my-4 text-2xl font-bold">User balances</h1>
       <div className="text-right text-sm text-gray-500">
-        Total (excluding "Manifund Bank" account):{' '}
-        {usersTotal.toLocaleString('en-US', {
-          style: 'currency',
-          currency: 'USD',
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0,
-        })}
+        Total (excluding "Manifund Bank" account): {formatUSD(usersTotal)}
       </div>
       <DataSheetGrid value={users} columns={columns} rowHeight={30} height={800} lockRows />
     </div>

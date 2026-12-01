@@ -54,5 +54,18 @@ export default async function FinancesPage() {
         balance: Math.round(user.balance),
       })) ?? []
 
-  return <UsersGrid users={userAndProfiles} />
+  // Funds are profiles with no login, so they aren't in `users`; their balances are
+  // money held for grants and belong on the balance sheet as a liability.
+  const funds =
+    profiles
+      ?.filter((profile) => profile.type === 'fund')
+      .map((profile) => ({
+        id: profile.id,
+        username: profile.username,
+        full_name: profile.full_name,
+        balance: Math.round(balances.get(profile.id) ?? 0),
+      }))
+      .sort((a, b) => b.balance - a.balance) ?? []
+
+  return <UsersGrid users={userAndProfiles} funds={funds} />
 }

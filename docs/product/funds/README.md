@@ -49,6 +49,9 @@ over later.
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
+- **F13** `/finances` lists every fund's balance under its own heading, with a total of the positive ones: money a
+  fund holds is owed to grantees, but funds have no login, so the user balances total leaves them out. A negative
+  balance (ACX Grants, see F4) isn't counted.
 
 ### Community Choice 2026: giving
 
