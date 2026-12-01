@@ -19,6 +19,7 @@ import {
   type OrgSort,
 } from '@/utils/org-directory'
 import { OrgCard } from './org-card'
+import { TraceSuggestions } from './trace-suggestions'
 
 const DEFAULT_SORT: OrgSort = 'Most funded'
 const ADD_ORG = `mailto:hi@manifund.org?subject=${encodeURIComponent('An org for manifund.org/orgs')}`
@@ -235,12 +236,15 @@ export function OrgsDirectory(props: { orgs: DirectoryOrg[] }) {
             ))}
           </div>
           {shown.length === 0 && (
-            <div className="py-12 text-center text-[15px] text-gray-500">
-              No orgs match those filters.{' '}
-              <button type="button" onClick={clear} className="text-orange-600 hover:underline">
-                Clear filters
-              </button>
-            </div>
+            <>
+              <div className="pt-12 text-center text-[15px] text-gray-500">
+                No orgs match those filters.{' '}
+                <button type="button" onClick={clear} className="text-orange-600 hover:underline">
+                  Clear filters
+                </button>
+              </div>
+              <TraceSuggestions q={filters.q} />
+            </>
           )}
           <div className="mt-4 flex justify-center gap-1.5 text-sm text-gray-500">
             Missing someone?

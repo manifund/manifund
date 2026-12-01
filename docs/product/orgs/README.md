@@ -95,6 +95,11 @@ locally in `temp/design_handoff_orgs/`, not in the repo.
 - **O14** An org's cause, focus and legal type are set by hand (`scripts/orgs-seed.ts`); legal fields only where a
   public record confirms them. Its donation link is its own donation page, or the every.org page its site links
   to.
+- **O21** When a search lists no org, the page suggests up to six orgs from Trace whose name contains the search text
+  (organizations and funds, not individuals; none that already has an org page, hidden or not), most funded first,
+  with their website and tracked funding. Trace has no cause, focus or legal type, so only the search text is
+  matched. Each has "Request to add": signed in, it emails the team who asked and links to the org on Trace;
+  signed out, it asks you to sign in. Code: `lib/org-requests.ts`.
 
 ## Decisions
 
