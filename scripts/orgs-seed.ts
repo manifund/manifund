@@ -566,8 +566,7 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     founded_year: 2020,
     trace_slug: 'encode',
   },
-  // Probably Nightingale Collective: the only AI-safety Nightingale we found, but nothing ties its site to the
-  // Lightcone Commons grant in Trace.
+  // Nightingale Collective (confirmed by the team, 2026-12-01).
   {
     slug: 'nightingale',
     cause: 'AI safety',
