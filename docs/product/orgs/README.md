@@ -65,14 +65,17 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   who fund Community Choice.
 - **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
   by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
-  about text and city from the org page. It stays open for pledges for a year, then closes like any proposal (P7).
-  Code: `lib/org-pledge.ts`.
-- **O19** A placeholder's project page says Manifund set it up for pledges to the org, that pledges are charged only
-  if it's claimed and approved, and how to claim it, in place of the funding requirements. Nothing is charged while
-  it's unclaimed: a proposal activates only once approved with a signed agreement.
+  about text and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
+  closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or handled by
+  hand. Code: `lib/org-pledge.ts`.
+- **O19** A placeholder's project page says Manifund set it up for pledges to the org and how to claim it, in place of
+  the funding requirements. Pages and forms promise nothing about when or how pledged funds reach the org: the team
+  handles that by hand. Nothing is charged while it's unclaimed: a proposal activates only once approved with a
+  signed agreement, and nobody can sign for the unclaimed profile.
 - **O20** Someone from the org claims the placeholder by email; an admin moves it to their profile
   (`bun scripts/claim-org-placeholder.ts`). From then it's their fundraiser (O2), with its pledges, and goes through
-  the usual agreement, approval and activation.
+  the usual agreement, approval and activation. Or the team moves it to an account of its own and passes the funds
+  on itself.
 
 ### The directory (`/orgs`)
 

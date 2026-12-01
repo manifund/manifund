@@ -49,7 +49,7 @@ function placeholderDescription(org: Org) {
     type: 'paragraph',
     content: [
       text(
-        `Manifund set up this page so people can pledge funds to ${org.name}, which hasn't created a Manifund profile. If we're able, we'll pass pledged funds along to them. Pledges are offers: nothing is charged unless the page is claimed and the grant approved. More about ${org.name} on `
+        `Manifund set up this page so people can pledge funds to ${org.name}, which hasn't created a Manifund profile. If we're able, we'll pass pledged funds along to them. More about ${org.name} on `
       ),
       text('its org page', `${getURL()}/orgs/${org.slug}`),
       text(`. Work at ${org.name}? Email `),

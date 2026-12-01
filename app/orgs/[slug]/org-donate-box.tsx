@@ -152,12 +152,7 @@ export function OrgDonateBox(props: {
 
   return (
     <div className={clsx(!isPledge && 'rounded-lg bg-white p-5 shadow')}>
-      {isPledge ? (
-        <p className="text-[13px] leading-normal text-gray-500">
-          An offer from {source}, charged only if {orgName} claims its page and the grant is
-          approved.
-        </p>
-      ) : (
+      {!isPledge && (
         <>
           <div className="font-medium text-gray-900">Donate to {orgName}</div>
           <p className="mt-1 text-[13px] leading-normal text-gray-500">
