@@ -143,7 +143,6 @@ export function BalanceSheet() {
     },
     {},
     { name: '(not included in net calculations)' },
-    { name: 'ACX Grants balance', balance: 385 },
     { name: 'Frame Fellowship', balance: 365_545 },
   ]
   // Using a grid to display the finances
