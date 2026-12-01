@@ -2,7 +2,7 @@ Subject: Gift $50-$500 this week through Community Choice
 
 Hey [friend],
 
-Happy Giving Tuesday! Manifund is running Community Choice, a small grant round where the decisions are made by members of the community.
+Happy Giving Tuesday! Manifund is running [Community Choice](https://manifund.org/funds/community-choice), a small grant round where the decisions are made by members of the community.
 
 You’re eligible to give away $50, and as much as $500 (while supplies last). You unlock a bigger budget for each of these:
 
