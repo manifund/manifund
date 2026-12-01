@@ -60,7 +60,7 @@ export default function UsersGrid({ users }: { users: User[] }) {
       <BalanceSheet />
       <h1 className="my-4 text-2xl font-bold">User balances</h1>
       <div className="text-right text-sm text-gray-500">
-        Total (excluding "Manifund Bank" account):{' '}
+        Total (users and funds, excluding Manifund Bank and ACX Grants):{' '}
         {usersTotal.toLocaleString('en-US', {
           style: 'currency',
           currency: 'USD',
@@ -74,30 +74,29 @@ export default function UsersGrid({ users }: { users: User[] }) {
 }
 
 export function BalanceSheet() {
-  const lastUpdated = '2026-11-01'
+  const lastUpdated = '2026-12-01'
   const $ = {
     // Stripe Opal + Payments balance (total, incl. pending)
-    stripe: 146_981,
+    stripe: 146_552,
     // Mercury Manifund Grants account
-    mercury: 2_572_660,
-    coinbase: 2_085_444,
-    // Current users
-    users: -3_967_588,
+    mercury: 2_533_144,
+    coinbase: 2_091_340,
+    // Current users and funds (Sunlight $76,010, General Regranting $2,650), as in the table below
+    users: -3_986_634,
     // Regranting pot owed + amount assigned to regrantors
     regranting: -2_250_000 + 2_175_000,
     // Withdrawals debited on the platform but not yet sent from Mercury
-    // Nov 2026: Jacob Steinhardt $40,250 and Mateusz Bagiński $5,550 awaiting Mercury recipient details;
-    // Ali Ahmad Rahemtulla $12,000 and Md Azizul Hakim $1,630 debited Oct 30, wired Nov 2
-    pending: -40_250 - 5_550 - 12_000 - 1_630,
+    // Dec 2026: David Yu $15,050 (debited Nov 12) and Justin Shenk $4,290 (debited Nov 23)
+    pending: -15_050 - 4_290,
     // Received but not tracked on the platform: $900k held for AISTOF
     held_deposit: -900_000,
-    // Just Write (Nov 2026) $1,000 commitment deposits taken on Stripe through Nov 1, not on the platform
-    just_write: -18_000,
+    // Just Write (Nov 2026) $1,000 commitment deposits taken on Stripe through Dec 1, not on the platform
+    just_write: -69_000,
     // Donations for Manifold for Charity
     // 500k initial - donated - David MCF - AmmonLam
     charity: 500000 - 315832 - 186747,
-    // Mox: Mercury + Stripe pending
-    mox: 216_168 + 31_470,
+    // Mox: Mercury + Stripe
+    mox: 62_637 + 5_540,
 
     mox_fund: 142_300,
     // Committed by Lightcone Commons to Mox, not yet received
@@ -144,8 +143,7 @@ export function BalanceSheet() {
     },
     {},
     { name: '(not included in net calculations)' },
-    { name: 'ACX Grants balance', balance: 385 },
-    { name: 'Frame Fellowship', balance: 502_180 },
+    { name: 'Frame Fellowship', balance: 365_545 },
   ]
   // Using a grid to display the finances
   return (
