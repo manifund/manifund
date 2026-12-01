@@ -12,6 +12,7 @@ import { rulesFor, targetOf } from './targets'
 import { hold, moderate, release } from './moderation'
 import { assertNotHeld } from '@/lib/account-holds'
 import { markUpdateSeen } from '@/lib/update-accountability'
+import { creditReviewIfEligible } from '@/lib/community-choice-review'
 import { COMMENT_MODERATION_ENABLED } from '@/utils/constants'
 import { denied, USER_TYPES, type CommentRow, type PostInput, type Result } from './types'
 
@@ -112,6 +113,8 @@ export async function post(
     deferOrRun(() => checkThenNotify(comment, author))
   } else {
     await notify(rules, ctx, comment, parent)
+    // Community Choice Reviewer bonus (F40); a held comment earns it once approved.
+    deferOrRun(() => creditReviewIfEligible(comment.id))
   }
   return { ok: true, comment }
 }
@@ -143,6 +146,7 @@ export async function checkThenNotify(
     ? ((await getComment(comment.replying_to)) ?? undefined)
     : undefined
   await notify(rules, ctx, comment, parent)
+  await creditReviewIfEligible(comment.id)
 }
 
 async function moderateSafely(...args: Parameters<typeof moderate>) {
@@ -258,7 +262,11 @@ export async function edit(
       if (!ctx) return
       const verdict = await moderateSafely(comment, actor.profile, rules.label(ctx).title)
       if (verdict) await hold(comment, verdict, rules.label(ctx).href)
+      // An edit that brings a review up to length earns the Reviewer bonus (F40), once it passes the check.
+      else await creditReviewIfEligible(comment.id)
     })
+  } else if (byAuthor) {
+    deferOrRun(() => creditReviewIfEligible(comment.id))
   }
   return { ok: true, comment }
 }
@@ -371,6 +379,8 @@ export async function resolveReports(
         ? ((await getComment(released.replying_to)) ?? undefined)
         : undefined
       if (ctx) await notify(rules, ctx, released, parent)
+      // An approved review can earn the Reviewer bonus it waited for (F40).
+      await creditReviewIfEligible(commentId)
       log.info('comment.approved', { comment_id: commentId })
     }
   }
