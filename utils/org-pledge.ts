@@ -28,6 +28,11 @@ export const takesDonations = (project: FullProject) =>
 export const NO_PLEDGES: Record<string, string> = {
   // Community Choice, which participants can pledge from, is funded by AI company employees.
   metr: "METR doesn't accept donations from AI company employees.",
+  // Pledges pool money from anyone on Manifund, so we can't vouch for who it came from.
+  'secure-ai-project':
+    'Secure AI Project only accepts donations from US citizens and permanent residents.',
+  'foundation-for-secure-ai':
+    'Foundation for Secure AI only accepts donations from US citizens and permanent residents.',
 }
 
 // O17: only orgs that take donations on their own site (so they take general donations at all), and not one

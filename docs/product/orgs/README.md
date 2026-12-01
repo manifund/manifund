@@ -62,7 +62,8 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   offer on the org's placeholder project (O18), with the usual offer checks. Only orgs with a donation page of
   their own take pledges (without one, they may not take general donations), and not those we've turned pledges
   off for (`NO_PLEDGES` in `utils/org-pledge.ts`): METR, which doesn't accept donations from AI company employees,
-  who fund Community Choice.
+  who fund Community Choice; Secure AI Project and Foundation for Secure AI, which only accept donations from US
+  citizens and permanent residents.
 - **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
   by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
   about text and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
