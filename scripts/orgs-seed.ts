@@ -532,6 +532,142 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     },
     sources: ['https://secureaiproject.org/about/', 'https://secureaiproject.org/donate/'],
   },
+  // Added 2026-12-01. Legal fields checked that day against ProPublica, the Charity Commission, or the org's own
+  // site; left out where that didn't settle it: Encode has Encode AI Corporation and a 501(c)(3), Encode Research
+  // Foundation (EIN 333199430), with no donate page saying which takes gifts; ACS Research isn't its own entity
+  // (it sits in Charles University and is supported by Epistea); Nightingale's own site doesn't state one.
+  // Cities are where the org says it's based, not a registered mailing address.
+  {
+    slug: 'anima-labs',
+    cause: 'AI safety',
+    focus: ['Research'],
+    legal_structure: '501c3',
+    legal_name: 'Anima Labs Inc',
+    ein: '392253103',
+    country: 'US',
+    name: 'Anima Labs',
+    website: 'https://animalabs.ai',
+    summary:
+      'Studies the minds of AI systems and how humans and AIs can cooperate and live well together.',
+    city: 'San Francisco, CA',
+    founded_year: 2025,
+    trace_slug: 'anima-labs',
+    sources: ['https://animalabs.ai/about/story/'],
+  },
+  {
+    slug: 'encode',
+    cause: 'AI safety',
+    focus: ['Policy & advocacy', 'Field-building'],
+    name: 'Encode',
+    website: 'https://encodeai.org',
+    summary:
+      'Mobilizes young people to push US lawmakers toward AI policy that serves the public, including California’s SB 1047 and SB 53.',
+    city: 'Washington, DC',
+    founded_year: 2020,
+    trace_slug: 'encode',
+  },
+  // Probably Nightingale Collective: the only AI-safety Nightingale we found, but nothing ties its site to the
+  // Lightcone Commons grant in Trace.
+  {
+    slug: 'nightingale',
+    cause: 'AI safety',
+    focus: ['Research', 'Policy & advocacy'],
+    name: 'Nightingale',
+    website: 'https://nightingalecollective.org',
+    summary:
+      'Tracks and reports on incidents involving rogue AI agents, and builds the capacity to respond to AI emergencies.',
+    trace_slug: 'nightingale',
+  },
+  {
+    slug: 'sparrow',
+    cause: 'AI safety',
+    focus: ['Infrastructure', 'Field-building'],
+    legal_structure: 'fiscally_sponsored',
+    legal_name: 'Atlas Computing Institute',
+    ein: '934030320',
+    country: 'US',
+    name: 'Sparrow',
+    website: 'https://sparrowdc.org',
+    summary:
+      'Building a venue and community in Washington, DC, like Berkeley’s Lighthaven, for people working on AI and AI policy.',
+    city: 'Washington, DC',
+    donation_url: 'https://www.zeffy.com/donation-form/donate-to-sparrow-infrastructure',
+    trace_slug: 'sparrow-infrastructure',
+  },
+  // 80,000 Hours spun out of Effective Ventures in 2025 into two UK charities; the Foundation is the one that
+  // takes donations. No US entity.
+  {
+    slug: '80k',
+    cause: 'AI safety',
+    focus: ['Field-building', 'Research'],
+    legal_structure: 'non_us',
+    legal_name: '80,000 Hours Foundation',
+    country: 'GB',
+    name: '80,000 Hours',
+    website: 'https://80000hours.org',
+    summary:
+      'Researches and advises on careers that do the most good, with a focus on reducing risks from advanced AI.',
+    city: 'London',
+    founded_year: 2011,
+    donation_url: 'https://80000hours.org/support-us/donate/',
+    trace_slug: '80-000-hours',
+  },
+  {
+    slug: 'acs-research',
+    cause: 'AI safety',
+    focus: ['Research'],
+    name: 'ACS Research',
+    website: 'https://acsresearch.org',
+    summary:
+      'Researches how to keep systems of interacting humans and advanced AIs safe and aligned with human values.',
+    city: 'Prague',
+    founded_year: 2022,
+    trace_slug: 'alignment-of-complex-systems-research-group',
+  },
+  {
+    slug: 'sentinel',
+    cause: 'AI safety',
+    focus: ['Research'],
+    legal_structure: '501c3',
+    legal_name: 'Sentinel Research',
+    ein: '331519495',
+    country: 'US',
+    name: 'Sentinel',
+    website: 'https://sentinel-team.org',
+    summary:
+      'Forecasts global catastrophes and publishes a weekly briefing on risks from AI, geopolitics, bio and cyber.',
+    trace_slug: 'sentinel',
+  },
+  {
+    slug: 'evitable',
+    cause: 'AI safety',
+    focus: ['Policy & advocacy'],
+    legal_structure: 'fiscally_sponsored',
+    legal_name: 'Anti Entropy',
+    ein: '880967420',
+    country: 'US',
+    name: 'Evitable',
+    website: 'https://evitable.com',
+    summary:
+      'Campaigns publicly to expose the risks of AI and stop the race to build ever more powerful systems.',
+    donation_url: 'https://www.every.org/evitable',
+    trace_slug: 'evitable',
+  },
+  {
+    slug: 'humans-in-control',
+    cause: 'AI safety',
+    focus: ['Policy & advocacy', 'Field-building'],
+    legal_structure: '501c3',
+    legal_name: 'Humans In Control Incorporated',
+    ein: '932600745',
+    country: 'US',
+    name: 'Humans in Control',
+    website: 'https://humansincontrol.org',
+    summary:
+      'Organizes grassroots campaigns and student chapters to push for safety rules on frontier AI.',
+    donation_url: 'https://humansincontrol.org/donate/',
+    trace_slug: 'humans-in-control',
+  },
 ]
 
 // Each org's own projects on Manifund, by project slug: what the org itself raised or is raising for. Projects
@@ -539,6 +675,10 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
 // The org page lists these, and offers donating to the oldest one still open.
 export const ORG_PROJECTS: Record<string, string[]> = {
   '1day-sooner': ['create-a-special'],
+  '80k': ['80000-hours'],
+  evitable: ['evitable-a-new-public-facing-ai-risk-nonprofit-a1ll15pvkcb'],
+  'humans-in-control': ['student-organizing-program-for-humans-in-control'],
+  sentinel: ['fund-sentinel-for-q4-2024'],
   aifp: ['ai-forecasting-and-policy-research-by-the-ai-2027-team'],
   cais: ['ai-safety--society'],
   epoch: [
