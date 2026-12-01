@@ -16,14 +16,14 @@ import { LEGAL_STRUCTURES } from '@/utils/org-directory'
 import { RichContent } from '@/components/editor'
 import { ProjectCard } from '@/components/project-card'
 import { Tag } from '@/components/tags'
-import { buttonClass } from '@/components/button'
 import { OrgLogo } from '../org-logo'
 import { SectionNav, type Section } from '@/components/section-nav'
 import { Funding } from './funding'
 import { Reviews } from './reviews'
 import { manifundUsername } from './manifund-reviews'
 import { STAR_RATINGS, averageRating } from '../rating'
-import { OrgDonateBox } from './org-donate-box'
+import { OrgDonateBox, OrgPledgeCard } from './org-donate-box'
+import { isPlaceholder, PLACEHOLDER_FUNDING_GOAL } from '@/utils/org-pledge'
 
 const TRACE_URL = 'https://trace.manifund.org'
 const CONTACT = 'mailto:hi@manifund.org'
@@ -75,10 +75,12 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
   // Reviews don't store a rating yet (../rating.ts), so there is none to average.
   const rating = averageRating([])
 
-  // Donations go to the org's project that's open for funding: the oldest one, when there are several.
-  const openProject = [...projects]
+  // Donations go to the org's project that's open for funding: the oldest one, when there are several. Its
+  // placeholder for pledges (O18) only when it has none of its own.
+  const open = [...projects]
     .reverse()
-    .find((project) => project.stage === 'proposal' || project.stage === 'active')
+    .filter((project) => project.stage === 'proposal' || project.stage === 'active')
+  const openProject = open.find((project) => !isPlaceholder(project)) ?? open[0]
 
   // "gave $500" beside reviewers who donated to any of the org's projects.
   const given: Record<string, number> = {}
@@ -310,7 +312,7 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
         </main>
 
         <aside className="contents xl:sticky xl:top-16 xl:order-2 xl:flex xl:w-80 xl:flex-none xl:flex-col xl:gap-4">
-          {openProject ? (
+          {openProject && !isPlaceholder(openProject) ? (
             <div className="order-1">
               <OrgDonateBox
                 orgName={org.name}
@@ -325,21 +327,26 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
               />
             </div>
           ) : (
-            org.donation_url && (
-              <div className="order-1 rounded-lg bg-white p-5 shadow">
-                <div className="font-medium text-gray-900">Donate to {org.name}</div>
-                <p className="mt-1 text-[13px] leading-normal text-gray-500">
-                  {org.name} takes donations on its own site.
-                </p>
-                <a
-                  href={org.donation_url}
-                  className={`${buttonClass('lg', 'orange')} mt-3.5 w-full`}
-                >
-                  Donate on their site ↗
-                </a>
-                <p className="mt-3 truncate text-xs text-gray-400">{hostname(org.donation_url)}</p>
-              </div>
-            )
+            // O17: no fundraiser of its own, so its own site, then a pledge to its placeholder (O18).
+            <div className="order-1">
+              <OrgPledgeCard
+                orgName={org.name}
+                orgSlug={org.slug}
+                donationUrl={org.donation_url}
+                project={openProject}
+                profile={profile ?? undefined}
+                maxDonation={userCharityBalance}
+                givingFunds={givingFunds}
+                fundingLeft={
+                  openProject
+                    ? fundingLeft(
+                        openProject.funding_goal,
+                        getAmountRaised(openProject, openProject.bids, openProject.txns)
+                      )
+                    : PLACEHOLDER_FUNDING_GOAL
+                }
+              />
+            </div>
           )}
           <OrgFacts org={org} legalLong={legal?.long} />
         </aside>

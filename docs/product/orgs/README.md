@@ -30,8 +30,8 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
 - **O2** Donating to an org is donating to its project that is open for funding (a proposal or an active project): an
   offer for a proposal, a donation for an active one, from the donor's balance, or from a fund they can give as (a
   fund's admin, or a Community Choice participant: F2, F14 in `docs/product/funds/README.md`). With several open
-  projects, the oldest is offered. With none, the page links to the org's own donation page if it has one, and otherwise
-  offers nothing.
+  projects, the oldest is offered. With none of its own, the page links to the org's own donation page if it has one,
+  and offers a pledge (O17).
 - **O3** A section shows only when there's something in it: funding needs grants in Trace, proposals need a linked
   project, team needs people in Trace. Hidden and draft projects are never listed.
 - **O4** Funding totals are a plain sum of the grants Trace has for the org (as on the org's Trace page), all time.
@@ -52,6 +52,23 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   text. Several comments by one person are one review.
 - **O8** Reviewers who donated to any of the org's projects are tagged with what they gave.
 - **O9** (retired) The list is not filtered by who wrote the review.
+
+### Pledges to orgs without a fundraiser
+
+- **O17** An org with no open project of its own shows, below the link to its own donation page (or alone, when it has
+  none), "Pledge funds on Manifund to <org>", saying the org hasn't created a Manifund profile and that if we're
+  able we'll pass pledged funds along. It opens the same form as O2, from the donor's balance or a fund they can
+  give as. A pledge is an offer on the org's placeholder project (O18), with the usual offer checks.
+- **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
+  by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
+  about text and city from the org page. It stays open for pledges for a year, then closes like any proposal (P7).
+  Code: `lib/org-pledge.ts`.
+- **O19** A placeholder's project page says Manifund set it up for pledges to the org, that pledges are charged only
+  if it's claimed and approved, and how to claim it, in place of the funding requirements. Nothing is charged while
+  it's unclaimed: a proposal activates only once approved with a signed agreement.
+- **O20** Someone from the org claims the placeholder by email; an admin moves it to their profile
+  (`bun scripts/claim-org-placeholder.ts`). From then it's their fundraiser (O2), with its pledges, and goes through
+  the usual agreement, approval and activation.
 
 ### The directory (`/orgs`)
 
@@ -85,6 +102,7 @@ locally in `temp/design_handoff_orgs/`, not in the repo.
 | 2026-10-07 | Austin     | No stars until ratings are stored: the placeholder five stars are gone, and the star display stays in the code behind a flag (O6)                       | Old reviews shouldn't look rated; ratings for new reviews may come in a later PR      |
 | 2026-10-07 | Austin     | The reviews list has no filter chips (all, donors, staff, peers) (O9)                                                                                   |                                                                                       |
 | 2026-10-07 | Austin     | "Suggest an edit" and "Claim this page" email the team                                                                                                  | Claiming is a later feature                                                           |
+| 2026-12-01 | Caroline   | Orgs without a fundraiser take pledges: offers on a placeholder proposal owned by an unclaimed profile, $500 min, $1M goal (O17–O20)                    | Donors can give to orgs not on Manifund yet; a reason for them to claim               |
 
 ## Open questions
 
