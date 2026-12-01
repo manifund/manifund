@@ -1,6 +1,6 @@
 import { Database } from '@/db/database.types'
 import { SupabaseClient } from '@supabase/supabase-js'
-import { MiniProfile, Profile } from './profile'
+import { attachActors, MiniProfile, Profile } from './profile'
 import { Project, ProjectSummary } from './project'
 
 export type Bid = Database['public']['Tables']['bids']['Row']
@@ -45,14 +45,13 @@ export async function getPendingBidsByUser(supabase: SupabaseClient, userId: str
 export async function getBidsByProject(supabase: SupabaseClient, project: string) {
   const { data, error } = await supabase
     .from('bids')
-    .select(
-      '*, profiles!bids_bidder_fkey(*), actor:profiles!bids_actor_id_fkey(id, username, full_name, avatar_url, type)'
-    )
+    .select('*, profiles!bids_bidder_fkey(*)')
     .eq('project', project)
   if (error) {
     throw error
   }
-  return data.filter((bid) => bid.status === 'pending') as BidAndProfile[]
+  const pending = data.filter((bid) => bid.status === 'pending')
+  return (await attachActors(supabase, pending)) as BidAndProfile[]
 }
 
 export async function getBidsForResolution(supabase: SupabaseClient, projectId: string) {

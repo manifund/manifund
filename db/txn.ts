@@ -1,6 +1,6 @@
 import { Database } from '@/db/database.types'
 import { SupabaseClient } from '@supabase/supabase-js'
-import { MiniProfile, Profile } from './profile'
+import { attachActors, MiniProfile, Profile } from './profile'
 import { ProjectSummary } from './project'
 
 export type Txn = Database['public']['Tables']['txns']['Row']
@@ -68,14 +68,12 @@ export async function getIncomingTxnsByUserWithDonor(supabase: SupabaseClient, u
 export async function getTxnsByProject(supabase: SupabaseClient, project: string) {
   const { data, error } = await supabase
     .from('txns')
-    .select(
-      '*, profiles!txns_from_id_fkey(*), actor:profiles!txns_actor_id_fkey(id, username, full_name, avatar_url, type)'
-    )
+    .select('*, profiles!txns_from_id_fkey(*)')
     .eq('project', project)
   if (error) {
     throw error
   }
-  return data as TxnAndProfiles[]
+  return (await attachActors(supabase, data)) as TxnAndProfiles[]
 }
 
 export async function getAllProjectTxns(supabase: SupabaseClient) {

@@ -173,7 +173,10 @@ export async function getProfileRoles(supabase: SupabaseClient, id: string) {
 // The 2024 EA Community Choice participants, from the copy frozen before 2026's claims (F13), so that round's page
 // doesn't change as people claim again.
 export async function getProfilesWithRoles(supabase: SupabaseClient): Promise<ProfileWithRoles[]> {
-  const { data } = await supabase.from('profile_roles_2024').select(`*, profiles (*)`).throwOnError()
+  const { data } = await supabase
+    .from('profile_roles_2024')
+    .select(`*, profiles (*)`)
+    .throwOnError()
 
   return (data ?? []).map(
     (item) =>
@@ -182,4 +185,24 @@ export async function getProfilesWithRoles(supabase: SupabaseClient): Promise<Pr
         roles: { ...item, profiles: undefined },
       }) as ProfileWithRoles
   )
+}
+
+// Adds `actor` (who directed a fund's gift, F16) to bids or txns. actor_id has no foreign key, so that
+// `profiles(*)` embeds on bids and txns stay unambiguous; the profiles are fetched in one query here.
+export async function attachActors<T extends { actor_id: string | null }>(
+  supabase: SupabaseClient,
+  rows: T[]
+): Promise<(T & { actor: MiniProfile | null })[]> {
+  const ids = [...new Set(rows.flatMap((row) => (row.actor_id ? [row.actor_id] : [])))]
+  if (ids.length === 0) return rows.map((row) => ({ ...row, actor: null }))
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, username, full_name, avatar_url, type')
+    .in('id', ids)
+    .throwOnError()
+  const byId = new Map((data ?? []).map((p) => [p.id, p as MiniProfile]))
+  return rows.map((row) => ({
+    ...row,
+    actor: row.actor_id ? (byId.get(row.actor_id) ?? null) : null,
+  }))
 }

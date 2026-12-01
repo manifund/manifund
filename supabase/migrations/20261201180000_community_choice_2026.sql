@@ -27,6 +27,7 @@ create policy "Enable read access for all users" on public.fund_allowances
 -- Written only by the server (service role).
 
 -- 2
+-- (applied with foreign keys to profiles; dropped in 20261201183000_drop_actor_id_fkeys.sql)
 alter table public.bids add column actor_id uuid references public.profiles (id);
 alter table public.txns add column actor_id uuid references public.profiles (id);
 create index bids_actor_id_idx on public.bids (actor_id) where actor_id is not null;
