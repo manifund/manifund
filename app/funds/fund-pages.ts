@@ -31,7 +31,7 @@ export const FUND_PAGES: Record<string, FundPageExtras> = {
   [CC_FUND_USERNAME]: {
     // Rehosted from Midjourney, like Sunlight's
     cover:
-      'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/image-uploads/funds/community-choice-cover.jpg',
+      'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/image-uploads/funds/community-choice-cover-2.jpg',
     mission: "This Giving Season, we're inviting the community to help direct $100k to charities",
     facts: [
       // Short value: the preview card (F12) has room for two narrow facts
