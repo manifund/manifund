@@ -85,6 +85,31 @@ over later.
   browse proposals, `/orgs` and the round's page. The Reviewer bonus isn't claimed here: the page describes it and
   says it's credited for a review written during the round.
 
+### The Community Choice round page
+
+- **F30** `/funds/community-choice` is the fund page (F5) of `@community-choice`, with the round's sections in place of
+  About, Grants and Applications (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
+  `app/funds/[username]/community-choice.tsx`). Its mission and facts (ends, $50–$500 per person, funded by) are in
+  `fund-pages.ts`, built from `utils/community-choice.ts`; with no cover image yet, the cover is the gradient. Under the
+  cover a bar says to give by the last day (Dec 8, anywhere on Earth) with the time left. While the round is open it
+  offers "Claim your $50–$500" (to `/edit-profile/roles`); someone signed in who has claimed sees what they have left
+  of their allowance instead (F14); once the cap is claimed, someone who hasn't sees "The round is full", with the
+  waitlist link when there is one. After the end it says "Giving closed on December 8."
+- **F31** In place of F4's figures: **claimed** (unrevoked allowances, reviewer bonuses included) of the cap, **given**
+  (the fund's donations and pending offers that carry an `actor_id`), **left in pool** (the fund's balance less its
+  pending offers, as F4's available to grant) and the number of **participants** (F34). The donate box gives to the
+  pool, as on any fund.
+- **F32** **Projects**: every project the round gave to (F31's gifts), ranked by dollars, each card topped by "$X from
+  N people" (distinct givers).
+- **F33** **Recent gifts**: the 20 newest gifts, "<person> gave $X to <project>" ("offered" for a pending offer),
+  tagged "own project" when the giver created the project.
+- **F34** **Participants**: everyone with an unrevoked `roles` allowance, in the order they claimed, with their roles
+  from the allowance's `details.roles`, plus Reviewer when they hold a reviewer allowance too.
+- **F35** **About** is Austin's launch copy, with the role list drawn from `CC_ROLES` and `CC_REVIEWER`. **Pool**
+  lists who gave to the fund (F5's Donations).
+- **F36** The page loads each kind of data once: the fund's txns and bids, its allowances with their holders, and the
+  projects given to; it doesn't query per project or per person.
+
 ## Decisions
 
 | Date       | Decided by | Decision                                                                                                                                         | Why                                                       |
