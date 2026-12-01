@@ -4,6 +4,7 @@ import { addDays, format } from 'date-fns'
 import type { Org } from '@/db/org'
 import { TOTAL_SHARES } from '@/db/project'
 import { invalidateProjectsCache } from '@/db/project-cached'
+import { addHttpToUrl } from '@/utils/formatting'
 import { giveCreatorShares } from '@/utils/upsert-project'
 import {
   PLACEHOLDER_FUNDING_GOAL,
@@ -35,14 +36,29 @@ async function getUnclaimedProfileId(admin: SupabaseClient) {
   return data.id as string
 }
 
-// The org's own "about" from its org page, or its summary. The notice above the description (O19) says what the
-// page is.
+// The org's own "about" from its org page, or its summary, then a link to its website. The notice above the
+// description (O19) says what the page is.
 function placeholderDescription(org: Org) {
   const about = (org.about as { content?: unknown[] } | null)?.content ?? []
   const summary = org.summary
     ? [{ type: 'paragraph', content: [{ type: 'text', text: org.summary }] }]
     : []
-  return { type: 'doc', content: about.length > 0 ? about : summary }
+  const website = org.website
+    ? [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Website: ' },
+            {
+              type: 'text',
+              text: org.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
+              marks: [{ type: 'link', attrs: { href: addHttpToUrl(org.website) } }],
+            },
+          ],
+        },
+      ]
+    : []
+  return { type: 'doc', content: [...(about.length > 0 ? about : summary), ...website] }
 }
 
 // O18: the org's open placeholder project, created on the first pledge. One per org: its slug is fixed, so a
