@@ -105,6 +105,7 @@ export default async function ClaimPage() {
         <ClaimForm profileRoles={profileRoles} accountCreatedAt={profile?.created_at ?? ''} />
       )}
       <ReviewerBonus credited={reviewerAllowance?.amount} />
+      <Deadline />
     </Shell>
   )
 }
@@ -132,11 +133,16 @@ function Intro() {
         {formatMoneyPrecise(CC_MAX_ALLOWANCE)} (while supplies last). You unlock a bigger budget for
         each of these:
       </p>
-      <p className="text-base text-gray-600">
-        Give it to any Manifund proposal or active project by the end of {lastDay()}, anywhere on
-        Earth. What you haven&apos;t given by then stays with the fund. <RoundLink />
-      </p>
     </div>
+  )
+}
+
+function Deadline() {
+  return (
+    <p className="max-w-[60ch] text-pretty text-base leading-normal text-gray-600">
+      Give it to any Manifund proposal or active project by the end of {lastDay()}, anywhere on
+      Earth. What you haven&apos;t given by then stays with the fund. <RoundLink />
+    </p>
   )
 }
 
