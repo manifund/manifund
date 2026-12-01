@@ -5,5 +5,11 @@
   "semi": false,
   "trailingComma": "es5",
   "singleQuote": true,
-  "ignorePatterns": [".next/**", "out/**", "public/**/*.json", "public/**/*.html"]
+  "ignorePatterns": [
+    ".next/**",
+    "out/**",
+    "public/**/*.json",
+    "public/**/*.html",
+    "scripts/email-community-choice.md"
+  ]
 }
