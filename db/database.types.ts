@@ -64,6 +64,7 @@ export type Database = {
       }
       bids: {
         Row: {
+          actor_id: string | null
           amount: number
           bidder: string
           created_at: string
@@ -74,6 +75,7 @@ export type Database = {
           valuation: number
         }
         Insert: {
+          actor_id?: string | null
           amount: number
           bidder: string
           created_at?: string
@@ -84,6 +86,7 @@ export type Database = {
           valuation: number
         }
         Update: {
+          actor_id?: string | null
           amount?: number
           bidder?: string
           created_at?: string
@@ -541,6 +544,39 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      fund_allowances: {
+        Row: {
+          amount: number
+          created_at: string
+          details: Json
+          fund_id: string
+          id: string
+          reason: string
+          revoked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          details?: Json
+          fund_id: string
+          id?: string
+          reason: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          details?: Json
+          fund_id?: string
+          id?: string
+          reason?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       fund_admins: {
         Row: {
@@ -1203,6 +1239,39 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      profile_roles_2024: {
+        Row: {
+          donor: boolean
+          id: string
+          insider: boolean
+          organizer: string | null
+          scholar: string | null
+          senior: string | null
+          volunteer: string | null
+          worker: string | null
+        }
+        Insert: {
+          donor?: boolean
+          id: string
+          insider?: boolean
+          organizer?: string | null
+          scholar?: string | null
+          senior?: string | null
+          volunteer?: string | null
+          worker?: string | null
+        }
+        Update: {
+          donor?: boolean
+          id?: string
+          insider?: boolean
+          organizer?: string | null
+          scholar?: string | null
+          senior?: string | null
+          volunteer?: string | null
+          worker?: string | null
+        }
+        Relationships: []
       }
       profile_trust: {
         Row: {
@@ -1897,6 +1966,7 @@ export type Database = {
       }
       txns: {
         Row: {
+          actor_id: string | null
           amount: number
           bundle: string | null
           created_at: string
@@ -1908,6 +1978,7 @@ export type Database = {
           type: Database['public']['Enums']['txn_type'] | null
         }
         Insert: {
+          actor_id?: string | null
           amount: number
           bundle?: string | null
           created_at?: string
@@ -1919,6 +1990,7 @@ export type Database = {
           type?: Database['public']['Enums']['txn_type'] | null
         }
         Update: {
+          actor_id?: string | null
           amount?: number
           bundle?: string | null
           created_at?: string
@@ -2088,6 +2160,17 @@ export type Database = {
       }
     }
     Functions: {
+      claim_fund_allowance: {
+        Args: {
+          p_amount: number
+          p_cap: number
+          p_details: Json
+          p_fund_id: string
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: Database['public']['Tables']['fund_allowances']['Row']
+      }
       _transfer_project:
         | {
             Args: {

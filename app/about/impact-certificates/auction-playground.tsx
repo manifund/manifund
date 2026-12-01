@@ -187,6 +187,7 @@ export function AuctionPlayground() {
             setPlayBids([
               ...playBids,
               {
+                actor_id: null,
                 amount: 0,
                 bidder: 'user',
                 created_at: new Date().toString(),

@@ -170,8 +170,10 @@ export async function getProfileRoles(supabase: SupabaseClient, id: string) {
   return data as ProfileRoles | undefined
 }
 
+// The 2024 EA Community Choice participants, from the copy frozen before 2026's claims (F13), so that round's page
+// doesn't change as people claim again.
 export async function getProfilesWithRoles(supabase: SupabaseClient): Promise<ProfileWithRoles[]> {
-  const { data } = await supabase.from('profile_roles').select(`*, profiles (*)`).throwOnError()
+  const { data } = await supabase.from('profile_roles_2024').select(`*, profiles (*)`).throwOnError()
 
   return (data ?? []).map(
     (item) =>
