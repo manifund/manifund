@@ -38,8 +38,9 @@ passwords and bans are `../accounts/` (S), the public API and MCP's user tools a
 - **Pages:** `/<username>` (`app/[usernameSlug]/`), `/edit-profile`, `/people`, `/people/id/<id>` (the stable link
   mentions use), `/leaderboards`, `/charity` and `/charity/<username>`. Reading helpers in `db/profile.ts`
   (`isAdmin`, the admin email list, also lives there).
-- **Community Choice roles** (`profile_roles`, `/edit-profile/roles`, `/api/submit-role`): the 2024 programme that
-  gave people money to donate per role they held. Paused; its rules are G18 and G19. The roles show on the
+- **Community Choice roles** (`profile_roles`, `/edit-profile/roles`): the programme that gives people money to
+  donate per role they hold. The 2026 round's claiming rules are in docs/product/funds (F20 onward); G18 covers the
+  table. The roles show on the
   Community Choice cause's donors tab.
 
 ## Rules

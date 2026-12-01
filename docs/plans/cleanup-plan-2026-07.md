@@ -18,7 +18,7 @@ they land.
       backfills or past-event email blasts with no callers.
       _Caveat: these are POST endpoints an admin could still invoke via curl —
       confirm none are part of a manual runbook before deleting._
-- [ ] **`pages/api/submit-role.ts`:** hard-returns "Funds paused" at line 113,
+- [x] **`pages/api/submit-role.ts`:** (deleted 2026-12-01 for Community Choice 2026) hard-returns "Funds paused" at line 113,
       making its remaining ~100 lines dead. Delete the dead body or the route.
 - [ ] **Homepage A/B experiment (~207 lines):** `app/maxi/`, `app/mini/`,
       `app/minimaxi/` — nothing links to them.

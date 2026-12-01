@@ -270,16 +270,6 @@ describe('G17 the fixed $10k offer: admins only, projects in its program only', 
   )
 })
 
-describe('G19 claiming Community Choice roles is paused', () => {
-  standard('every request is refused with "Funds paused"; no roles, no money', async () => {
-    const r = await other.post('/api/submit-role', { donor: true, scholar: 'test' })
-    expect(r.status).toBe(400)
-    expect(r.body.error).toBe('Funds paused')
-    expect(await sql`select 1 from profile_roles where id = ${other.id}`).toHaveLength(0)
-    expect(await sql`select 1 from txns where to_id = ${other.id}`).toHaveLength(0)
-  })
-})
-
 // Open question (docs/ai-reference/regrants/README.md, "The fixed-offer button can place two offers"): not tested
 // here, since the button places offers from a real account.
 test.todo('G17 the fixed-offer button places at most one offer per project', () => {})
