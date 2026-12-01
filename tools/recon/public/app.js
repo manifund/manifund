@@ -70,7 +70,7 @@ const NC_CATEGORIES = [
   'loan_repayment',
   'other',
 ]
-const OFFPLAT = ['paypal', 'usdc', 'regrantor_pot', 'other']
+const OFFPLAT = ['paypal', 'usdc', 'regrantor_pot', 'payroll', 'other']
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -265,7 +265,9 @@ function renderMatching() {
   const inWin = makeInWin([ws, we])
 
   let bank = S.bankTxns.filter((t) => !t.matchId && !mb.has(t.id) && inWin(t.date, t.at))
+  // off-sheet accounts don't affect NAV, so hide them unless that source is picked explicitly
   if (filters.bankSource) bank = bank.filter((t) => t.source === filters.bankSource)
+  else bank = bank.filter((t) => COUNTED.includes(t.source))
   // categorized rows are considered accounted for and hidden by default — except unpaired
   // internal transfers, which usually still need matching (e.g. pass-throughs to Frame/Surplus)
   if (!filters.bankCat) bank = bank.filter((t) => !t.category || t.category === 'internal_transfer')
@@ -667,7 +669,9 @@ function renderOverview() {
       if (REVENUE_LABELS[cat]) add('in', REVENUE_LABELS[cat], org, t.amount)
       else add('diff', 'Unexplained diff', org, t.amount) // credited or pass-through — should cancel against liability changes
     } else if (t.amount < 0) {
-      if (cat === 'direct_grant') add('out', 'Direct grants (no platform txn)', org, t.amount)
+      // negative revenue (e.g. a downward Coinbase yield true-up) reduces revenue, not the diff
+      if (REVENUE_LABELS[cat]) add('in', REVENUE_LABELS[cat], org, t.amount)
+      else if (cat === 'direct_grant') add('out', 'Direct grants (no platform txn)', org, t.amount)
       else if (cat === 'wire_fee') add('out', 'Payment processing fees', org, t.amount)
       else if (CAT_LABELS[cat]) add('out', CAT_LABELS[cat], org, t.amount)
       else add('diff', 'Unexplained diff', org, t.amount) // withdrawals paid / uncategorized — should cancel too
@@ -701,6 +705,11 @@ function renderOverview() {
     if (!inWin(p.created_at.slice(0, 10), p.created_at)) continue
     // credited from the regrantor pot: liability swap, not a NAV change
     if (mPlatMatch.get(p.id)?.category === 'regrantor_pot') continue
+    // salary paid as platform credit: a payroll expense, not an unexplained balance change
+    if (p.type === 'deposit' && mPlatMatch.get(p.id)?.category === 'payroll') {
+      add('out', CAT_LABELS.payroll, 'manifund', -p.amount)
+      continue
+    }
     if (p.type === 'deposit') deposits += p.amount
     else {
       withdrawals += p.amount
