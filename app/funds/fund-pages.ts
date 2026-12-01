@@ -29,8 +29,9 @@ export const FUND_PAGES: Record<string, FundPageExtras> = {
   },
   // Community Choice 2026 (F30)
   [CC_FUND_USERNAME]: {
-    // Served from public/ (a site path: the preview card reads it from disk)
-    cover: '/images/community-choice-cover.jpg',
+    // Rehosted from Midjourney, like Sunlight's
+    cover:
+      'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/image-uploads/funds/community-choice-cover.jpg',
     mission: "This Giving Season, we're inviting the community to help direct $100k to charities",
     facts: [
       // Short value: the preview card (F12) has room for two narrow facts

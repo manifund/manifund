@@ -100,7 +100,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 - **F30** `/funds/community-choice` is the fund page (F5) of `@community-choice`, with the round's sections (About
   first, then Projects, Recent gifts, Participants, Pool) in place of About, Grants and Applications
   (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
-  `app/funds/[username]/community-choice.tsx`). Its cover (`public/images/community-choice-cover.jpg`), mission and facts are in
+  `app/funds/[username]/community-choice.tsx`). Its cover (rehosted in Supabase storage), mission and facts are in
   `fund-pages.ts`; it hides "Run by" on the cover, the `/funds` card and the preview card (`hideAdmins`), though its
   admins still give from it (F2). Under the cover a bar says to give by the last day (Dec 8) with the time left.
   While the round is open it offers "Claim your $50–$500" (to `/edit-profile/roles`); someone signed in who has
