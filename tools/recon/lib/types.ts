@@ -98,7 +98,8 @@ export const NO_COUNTERPART_CATEGORIES = [
 ]
 
 // regrantor_pot: balance credited out of the regrantor pot liability, not new money (liability swap)
-export const OFFPLATFORM_CATEGORIES = ['paypal', 'usdc', 'regrantor_pot', 'other']
+// payroll: salary paid as platform credit — NAV still falls (liability up), shown as payroll on the overview
+export const OFFPLATFORM_CATEGORIES = ['paypal', 'usdc', 'regrantor_pot', 'payroll', 'other']
 
 // revenue sub-buckets; each rolls up into total revenue on the overview
 export const REVENUE_CATEGORIES = [

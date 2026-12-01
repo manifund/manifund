@@ -59,6 +59,10 @@ a tag so it stays out of revenue, donations, and the unexplained diff:
   When the account is created and credited, unmatch and rematch with the new
   platform deposit.
 
+`payroll` (off-platform match category on a platform deposit) is not NAV-neutral:
+salary paid as platform credit raises user balances with no cash moving. The
+Overview shows it as Payroll instead of folding it into the unexplained diff.
+
 ## Gotchas
 
 - **Mercury reissues transaction ids** when a wire goes from pending to settled,
