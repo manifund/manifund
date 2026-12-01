@@ -4,10 +4,8 @@ import { addDays, format } from 'date-fns'
 import type { Org } from '@/db/org'
 import { TOTAL_SHARES } from '@/db/project'
 import { invalidateProjectsCache } from '@/db/project-cached'
-import { getURL } from '@/utils/constants'
 import { giveCreatorShares } from '@/utils/upsert-project'
 import {
-  CLAIM_EMAIL,
   PLACEHOLDER_FUNDING_GOAL,
   PLACEHOLDER_MIN_FUNDING,
   PLACEHOLDER_OPEN_DAYS,
@@ -37,29 +35,14 @@ async function getUnclaimedProfileId(admin: SupabaseClient) {
   return data.id as string
 }
 
-const text = (value: string, href?: string) => ({
-  type: 'text',
-  text: value,
-  ...(href ? { marks: [{ type: 'link', attrs: { href } }] } : {}),
-})
-
-// What the placeholder says about itself, then the org's own "about" from its org page.
+// The org's own "about" from its org page, or its summary. The notice above the description (O19) says what the
+// page is.
 function placeholderDescription(org: Org) {
-  const intro = {
-    type: 'paragraph',
-    content: [
-      text(
-        `Manifund set up this page so people can pledge funds to ${org.name}, which hasn't created a Manifund profile. If we're able, we'll pass pledged funds along to them. More about ${org.name} on `
-      ),
-      text('its org page', `${getURL()}/orgs/${org.slug}`),
-      text(`. Work at ${org.name}? Email `),
-      text(CLAIM_EMAIL, `mailto:${CLAIM_EMAIL}`),
-      text(' to claim this page.'),
-    ],
-  }
   const about = (org.about as { content?: unknown[] } | null)?.content ?? []
-  const summary = org.summary ? [{ type: 'paragraph', content: [text(org.summary)] }] : []
-  return { type: 'doc', content: [intro, ...(about.length > 0 ? about : summary)] }
+  const summary = org.summary
+    ? [{ type: 'paragraph', content: [{ type: 'text', text: org.summary }] }]
+    : []
+  return { type: 'doc', content: about.length > 0 ? about : summary }
 }
 
 // O18: the org's open placeholder project, created on the first pledge. One per org: its slug is fixed, so a
