@@ -31,7 +31,7 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   offer for a proposal, a donation for an active one, from the donor's balance, or from a fund they can give as (a
   fund's admin, or a Community Choice participant: F2, F14 in `docs/product/funds/README.md`). With several open
   projects, the oldest is offered. With none of its own, the page links to the org's own donation page if it has one,
-  and offers a pledge (O17).
+  and below it offers a pledge (O17); otherwise it offers nothing.
 - **O3** A section shows only when there's something in it: funding needs grants in Trace, proposals need a linked
   project, team needs people in Trace. Hidden and draft projects are never listed.
 - **O4** Funding totals are a plain sum of the grants Trace has for the org (as on the org's Trace page), all time.
@@ -55,10 +55,13 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
 
 ### Pledges to orgs without a fundraiser
 
-- **O17** An org with no open project of its own shows, below the link to its own donation page (or alone, when it has
-  none), "Pledge funds on Manifund to <org>", saying the org hasn't created a Manifund profile and that if we're
-  able we'll pass pledged funds along. It opens the same form as O2, from the donor's balance or a fund they can
-  give as. A pledge is an offer on the org's placeholder project (O18), with the usual offer checks.
+- **O17** An org with no open project of its own shows, below the link to its own donation page, "Pledge funds on
+  Manifund to <org>", saying the org hasn't created a Manifund profile and that if we're able we'll pass pledged
+  funds along. It opens the same form as O2, from the donor's balance or a fund they can give as. A pledge is an
+  offer on the org's placeholder project (O18), with the usual offer checks. Only orgs with a donation page of
+  their own take pledges (without one, they may not take general donations), and not those we've turned pledges
+  off for (`NO_PLEDGES` in `utils/org-pledge.ts`): METR, which doesn't accept donations from AI company employees,
+  who fund Community Choice.
 - **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
   by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
   about text and city from the org page. It stays open for pledges for a year, then closes like any proposal (P7).

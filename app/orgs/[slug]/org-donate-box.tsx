@@ -15,64 +15,59 @@ import { CC_PRESETS } from '@/utils/community-choice'
 
 const PRESETS = [50, 100, 500, 1000]
 
-// Donating to an org is donating to its project on Manifund: an offer while the project is a proposal, a
-// donation once it's active (the same two requests as the project page's donate box). Someone who can give as a
-// fund (an admin, F2, or a Community Choice participant, F14) can give it from the fund instead.
-// An org with no fundraiser of its own on Manifund: its own donation page, if it has one, and below it a pledge
-// on Manifund (O17), which opens the pledge form.
-export function OrgPledgeCard(
+// An org with no fundraiser of its own on Manifund: its own donation page, and below it, where we take pledges
+// for it (canPledge), a pledge on Manifund (O17) that opens the pledge form.
+export function OrgSiteDonateCard(
   props: Omit<Parameters<typeof OrgDonateBox>[0], 'pledgeOrgSlug'> & {
     orgSlug: string
-    donationUrl: string | null
+    donationUrl: string
+    pledges: boolean
   }
 ) {
-  const { orgSlug, donationUrl, ...box } = props
+  const { orgSlug, donationUrl, pledges, ...box } = props
   const [open, setOpen] = useState(false)
   const site = donationUrl
-    ?.replace(/^https?:\/\//, '')
+    .replace(/^https?:\/\//, '')
     .replace(/^www\./, '')
     .replace(/\/.*$/, '')
   return (
     <div className="rounded-lg bg-white p-5 shadow">
       <div className="font-medium text-gray-900">Donate to {box.orgName}</div>
-      {donationUrl && (
-        <>
-          <p className="mt-1 text-[13px] leading-normal text-gray-500">
-            {box.orgName} takes donations on its own site.
+      <p className="mt-1 text-[13px] leading-normal text-gray-500">
+        {box.orgName} takes donations on its own site.
+      </p>
+      <a href={donationUrl} className={`${buttonClass('lg', 'orange')} mt-3.5 w-full`}>
+        Donate on their site ↗
+      </a>
+      <p className="mt-2 truncate text-xs text-gray-400">{site}</p>
+      {pledges && (
+        <div className="mt-4 border-t border-gray-100 pt-4">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={clsx(buttonClass('lg', 'light-orange'), 'w-full')}
+          >
+            Pledge funds on Manifund to {box.orgName}
+          </button>
+          <p className="mt-2 text-[13px] leading-normal text-gray-500">
+            {box.orgName} hasn&apos;t created a Manifund profile, but if we&apos;re able we&apos;ll
+            pass along pledged funds to them.
           </p>
-          <a href={donationUrl} className={`${buttonClass('lg', 'orange')} mt-3.5 w-full`}>
-            Donate on their site ↗
-          </a>
-          <p className="mt-2 truncate text-xs text-gray-400">{site}</p>
-        </>
-      )}
-      <div className={clsx(donationUrl && 'mt-4 border-t border-gray-100 pt-4')}>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className={clsx(
-            buttonClass('lg', donationUrl ? 'light-orange' : 'orange'),
-            'w-full',
-            !donationUrl && 'mt-3.5'
+          {open && (
+            <div className="mt-3.5">
+              <OrgDonateBox {...box} pledgeOrgSlug={orgSlug} />
+            </div>
           )}
-        >
-          Pledge funds on Manifund to {box.orgName}
-        </button>
-        <p className="mt-2 text-[13px] leading-normal text-gray-500">
-          {box.orgName} hasn&apos;t created a Manifund profile, but if we&apos;re able we&apos;ll
-          pass along pledged funds to them.
-        </p>
-        {open && (
-          <div className="mt-3.5">
-            <OrgDonateBox {...box} pledgeOrgSlug={orgSlug} />
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
 
+// Donating to an org is donating to its project on Manifund: an offer while the project is a proposal, a
+// donation once it's active (the same two requests as the project page's donate box). Someone who can give as a
+// fund (an admin, F2, or a Community Choice participant, F14) can give it from the fund instead.
 //
 // Pledging (O17–O19) is the same offer, to the org's placeholder project: `pledgeOrgSlug` set, and `project` unset
 // until the first pledge creates it. The pledge form sits inside the pledge card, so it has no card of its own.

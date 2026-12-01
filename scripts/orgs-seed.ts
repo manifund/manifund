@@ -58,6 +58,7 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     summary:
       'Researches the trajectory of AI: compute, training data, benchmarks and economic impact.',
     founded_year: 2022,
+    donation_url: 'https://epoch.ai/about/donate',
     trace_slug: 'epoch-ai',
   },
   {
@@ -88,6 +89,7 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     summary: 'Research, field-building and advocacy to reduce societal-scale risks from AI.',
     city: 'San Francisco, CA',
     founded_year: 2022,
+    donation_url: 'https://safe.ai/donate',
     trace_slug: 'center-for-ai-safety',
   },
   {
@@ -265,11 +267,12 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     slug: 'bluedot',
     cause: 'AI safety',
     focus: ['Field-building'],
-    name: 'BlueDot',
+    name: 'BlueDot Impact',
     website: 'https://bluedot.org',
     summary:
       'Runs courses on AI safety, AI governance and biosecurity, and helps graduates into work on them.',
     founded_year: 2022,
+    donation_url: 'https://bluedot.org/donate',
     trace_slug: 'bluedot-impact',
   },
   {

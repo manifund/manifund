@@ -4,7 +4,7 @@ import { createAdminClient } from '@/db/supabase-admin'
 import { getOrgBySlug, getOrgProjects } from '@/db/org'
 import { isHeld, HELD_MESSAGE } from '@/lib/account-holds'
 import { getOrCreatePlaceholderProject } from '@/lib/org-pledge'
-import { isPlaceholder } from '@/utils/org-pledge'
+import { canPledge, isPlaceholder, NO_PLEDGES } from '@/utils/org-pledge'
 
 export const runtime = 'nodejs'
 
@@ -18,6 +18,12 @@ export async function POST(_request: Request, props: { params: Promise<{ slug: s
   const admin = createAdminClient()
   const org = await getOrgBySlug(admin, slug)
   if (!org) return NextResponse.json({ error: 'no such org' }, { status: 404 })
+  if (!canPledge(org)) {
+    return NextResponse.json(
+      { error: NO_PLEDGES[org.slug] ?? `${org.name} isn't taking pledges on Manifund.` },
+      { status: 403 }
+    )
+  }
   // O17: only for an org with no fundraiser of its own open; donations go there instead (O2).
   const projects = await getOrgProjects(admin, org.id)
   const ownOpen = projects.find(

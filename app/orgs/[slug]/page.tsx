@@ -22,8 +22,8 @@ import { Funding } from './funding'
 import { Reviews } from './reviews'
 import { manifundUsername } from './manifund-reviews'
 import { STAR_RATINGS, averageRating } from '../rating'
-import { OrgDonateBox, OrgPledgeCard } from './org-donate-box'
-import { isPlaceholder, PLACEHOLDER_FUNDING_GOAL } from '@/utils/org-pledge'
+import { OrgDonateBox, OrgSiteDonateCard } from './org-donate-box'
+import { canPledge, isPlaceholder, PLACEHOLDER_FUNDING_GOAL } from '@/utils/org-pledge'
 
 const TRACE_URL = 'https://trace.manifund.org'
 const CONTACT = 'mailto:hi@manifund.org'
@@ -328,25 +328,28 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
             </div>
           ) : (
             // O17: no fundraiser of its own, so its own site, then a pledge to its placeholder (O18).
-            <div className="order-1">
-              <OrgPledgeCard
-                orgName={org.name}
-                orgSlug={org.slug}
-                donationUrl={org.donation_url}
-                project={openProject}
-                profile={profile ?? undefined}
-                maxDonation={userCharityBalance}
-                givingFunds={givingFunds}
-                fundingLeft={
-                  openProject
-                    ? fundingLeft(
-                        openProject.funding_goal,
-                        getAmountRaised(openProject, openProject.bids, openProject.txns)
-                      )
-                    : PLACEHOLDER_FUNDING_GOAL
-                }
-              />
-            </div>
+            org.donation_url && (
+              <div className="order-1">
+                <OrgSiteDonateCard
+                  orgName={org.name}
+                  orgSlug={org.slug}
+                  donationUrl={org.donation_url}
+                  pledges={canPledge(org)}
+                  project={openProject}
+                  profile={profile ?? undefined}
+                  maxDonation={userCharityBalance}
+                  givingFunds={givingFunds}
+                  fundingLeft={
+                    openProject
+                      ? fundingLeft(
+                          openProject.funding_goal,
+                          getAmountRaised(openProject, openProject.bids, openProject.txns)
+                        )
+                      : PLACEHOLDER_FUNDING_GOAL
+                  }
+                />
+              </div>
+            )
           )}
           <OrgFacts org={org} legalLong={legal?.long} />
         </aside>
