@@ -17,8 +17,9 @@ Until then: the overview is in `../intent.md` ("People"); comments on profiles a
 
 - **U7** `/<username>` is one column, narrower than the org and fund pages for reading: a header (avatar, name,
   @username, regrantor tag, karma, bio, website, and how much they've given), a sticky section bar, and the sections
-  About, Projects, Comments (C30), Donations (pending offers first, then gifts; old certificate trades and
-  investments under them) and Transactions (their USD txns, with names instead of ids). About holds their own
+  About, Projects, Comments (C30), Donations (pending offers first, then gifts, including the fund gifts they directed (F16), marked "via <fund>";
+  an All / Personal toggle, All by default, narrows it to their own balance; old certificate trades and investments
+  under them) and Transactions (their USD txns, with names instead of ids). About holds their own
   words, their balance (public: total, split into charity, cash and pending, with the owner's deposit and withdraw
   actions), the donate box on a regrantor's profile (E15), and what they follow (F9). Each list shows 25 and a "Show
   more" that loads the next 25. A section with nothing in it is left out for visitors; the owner sees it with a

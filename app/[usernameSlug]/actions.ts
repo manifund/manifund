@@ -44,10 +44,10 @@ export async function loadMoreComments(profileId: string, offset: number) {
   return getCommentsPage(createPublicSupabaseClient(), profileId, offset)
 }
 
-export async function loadMoreDonations(profileId: string, offset: number) {
+export async function loadMoreDonations(profileId: string, offset: number, personal = false) {
   const own = await viewerIsOwner(profileId)
   const ledger = await getLedger(profileId, await accreditation(profileId), own)
-  return slice(ledger.donations, offset)
+  return slice(personal ? ledger.personalDonations : ledger.donations, offset)
 }
 
 export async function loadMoreTxns(profileId: string, offset: number) {

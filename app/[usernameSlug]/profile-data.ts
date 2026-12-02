@@ -82,6 +82,7 @@ export type DonationRow = {
   href: string
   amount: number
   date: string | null // null: an offer still pending
+  via: { name: string; username: string } | null // a fund's gift they directed (F16); null: their own money
 }
 
 export type TxnRow = {
@@ -106,7 +107,8 @@ export type Ledger = {
   charityBalance: number
   pending: number
   gave: { total: number; projects: number; people: number; since: string | null }
-  donations: DonationRow[]
+  donations: DonationRow[] // their own gifts and the fund gifts they directed
+  personalDonations: DonationRow[] // from their own balance only
   txns: TxnRow[]
   // Old impact-certificate trading, shown under Donations when someone has any
   proposalBids: BidAndProject[]
@@ -128,7 +130,7 @@ async function buildLedger(
   profileId: string,
   accredited: boolean
 ): Promise<Ledger> {
-  const [txns, bids] = await Promise.all([
+  const [txns, bids, fundTxns, fundBids] = await Promise.all([
     readAll<LedgerTxn>((from, to) =>
       supabase
         .from('txns')
@@ -151,6 +153,36 @@ async function buildLedger(
         .range(from, to)
         .throwOnError()
     ),
+    // Gifts they directed out of a fund (F16): its donations and pending offers that name them as actor
+    readAll<LedgerTxn>((from, to) =>
+      supabase
+        .from('txns')
+        .select(
+          '*, projects(id, title, slug, stage, type, creator), from_profile:profiles!txns_from_id_fkey(username, full_name, type), to_profile:profiles!txns_to_id_fkey(username, full_name, type)'
+        )
+        .eq('actor_id', profileId)
+        .neq('from_id', profileId)
+        .in('type', ['profile donation', 'project donation'])
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to)
+        .throwOnError()
+    ),
+    readAll<BidAndProject & { fund: Party }>((from, to) =>
+      supabase
+        .from('bids')
+        .select(
+          '*, projects(id, title, slug, stage, type, creator), fund:profiles!bids_bidder_fkey(username, full_name, type)'
+        )
+        .eq('actor_id', profileId)
+        .neq('bidder', profileId)
+        .eq('status', 'pending')
+        .eq('type', 'donate')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to)
+        .throwOnError()
+    ),
   ])
   const txnsForMath = txns.map((txn) => ({ ...txn, projects: txn.projects ?? undefined }))
 
@@ -168,35 +200,56 @@ async function buildLedger(
       txn.to_id !== profileId
   )
   const pendingOffers = bids.filter((bid) => bid.status === 'pending' && bid.type === 'donate')
-  const donations: DonationRow[] = [
-    ...pendingOffers.map((bid) => ({
-      id: bid.id,
-      kind: 'project' as const,
-      name: bid.projects.title,
-      href: `/projects/${bid.projects.slug}#bids`,
-      amount: bid.amount,
-      date: null,
-    })),
-    ...given.map((txn): DonationRow => {
-      if (txn.projects)
-        return {
-          id: txn.id,
-          kind: 'project',
-          name: txn.projects.title,
-          href: `/projects/${txn.projects.slug}`,
-          amount: txn.amount,
-          date: txn.created_at,
-        }
-      const to = txn.to_profile
+  const offerRow = (bid: BidAndProject, via: DonationRow['via']): DonationRow => ({
+    id: bid.id,
+    kind: 'project',
+    name: bid.projects.title,
+    href: `/projects/${bid.projects.slug}#bids`,
+    amount: bid.amount,
+    date: null,
+    via,
+  })
+  const giftRow = (txn: LedgerTxn, via: DonationRow['via']): DonationRow => {
+    if (txn.projects)
       return {
         id: txn.id,
-        kind: to?.type === 'fund' ? 'fund' : to?.type === 'org' ? 'charity' : 'person',
-        name: to?.full_name || to?.username || 'Someone',
-        href: to ? partyHref(to.username, to.type) : '#',
+        kind: 'project',
+        name: txn.projects.title,
+        href: `/projects/${txn.projects.slug}`,
         amount: txn.amount,
         date: txn.created_at,
+        via,
       }
-    }),
+    const to = txn.to_profile
+    return {
+      id: txn.id,
+      kind: to?.type === 'fund' ? 'fund' : to?.type === 'org' ? 'charity' : 'person',
+      name: to?.full_name || to?.username || 'Someone',
+      href: to ? partyHref(to.username, to.type) : '#',
+      amount: txn.amount,
+      date: txn.created_at,
+      via,
+    }
+  }
+  const viaFund = (fund: Party) =>
+    fund ? { name: fund.full_name || fund.username, username: fund.username } : null
+  const newestFirst = (a: DonationRow, b: DonationRow) => (b.date ?? '').localeCompare(a.date ?? '')
+  const personalDonations: DonationRow[] = [
+    ...pendingOffers.map((bid) => offerRow(bid, null)),
+    ...given.map((txn) => giftRow(txn, null)),
+  ]
+  // Pending offers first, then gifts, newest first, theirs and the fund's mixed together
+  const donations: DonationRow[] = [
+    ...[
+      ...pendingOffers.map((bid) => ({ at: bid.created_at, row: offerRow(bid, null) })),
+      ...fundBids.map((bid) => ({ at: bid.created_at, row: offerRow(bid, viaFund(bid.fund)) })),
+    ]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .map(({ row }) => row),
+    ...[
+      ...given.map((txn) => giftRow(txn, null)),
+      ...fundTxns.map((txn) => giftRow(txn, viaFund(txn.from_profile))),
+    ].sort(newestFirst),
   ]
 
   const txnRows: TxnRow[] = txns
@@ -239,6 +292,7 @@ async function buildLedger(
       since: given.length > 0 ? given[given.length - 1].created_at : null,
     },
     donations,
+    personalDonations,
     txns: txnRows,
     proposalBids: bids.filter(
       (bid) =>
@@ -272,7 +326,7 @@ function compileInvestments(txns: LedgerTxn[], userId: string) {
 const ledgerCached = unstable_cache(
   (profileId: string, accredited: boolean) =>
     buildLedger(createPublicSupabaseClient(), profileId, accredited),
-  ['profile-ledger-v1'],
+  ['profile-ledger-v2'],
   { revalidate: CACHE_SECONDS }
 )
 

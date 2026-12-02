@@ -292,7 +292,7 @@ export async function CommentsSection({ profile, isOwn }: Props) {
 
 export async function DonationsSection({ profile, isOwn }: Props) {
   const ledger = await getLedger(profile.id, profile.accreditation_status, isOwn)
-  const { donations, proposalBids, activeBids, investments } = ledger
+  const { donations, personalDonations, proposalBids, activeBids, investments } = ledger
   const hasLegacy = proposalBids.length + activeBids.length + investments.length > 0
   if (donations.length === 0 && !hasLegacy && !isOwn) return null
   return (
@@ -301,8 +301,8 @@ export async function DonationsSection({ profile, isOwn }: Props) {
       {donations.length > 0 ? (
         <DonationList
           profileId={profile.id}
-          first={firstPage(donations)}
-          total={donations.length}
+          all={{ first: firstPage(donations), total: donations.length }}
+          personal={{ first: firstPage(personalDonations), total: personalDonations.length }}
         />
       ) : (
         !hasLegacy && (

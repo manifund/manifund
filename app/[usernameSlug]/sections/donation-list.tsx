@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
+import { useState } from 'react'
 import clsx from 'clsx'
+import { ShortTime } from '@/components/gift-row'
 import { RelativeTime } from '@/components/relative-time'
 import { formatMoneyPrecise } from '@/utils/formatting'
 import { loadMoreDonations, loadMoreTxns } from '../actions'
@@ -14,14 +16,75 @@ const KIND_LABEL: Record<DonationRow['kind'], string> = {
   charity: 'Charity',
 }
 
+type Scope = 'all' | 'personal'
+
+// Their donations, with the fund gifts they directed (F16) mixed in. "Personal" narrows it to their own money;
+// the toggle only appears when they have directed any.
 export function DonationList(props: {
   profileId: string
+  all: { first: Page<DonationRow>; total: number }
+  personal: { first: Page<DonationRow>; total: number }
+}) {
+  const { profileId, all, personal } = props
+  const [scope, setScope] = useState<Scope>('all')
+  const hasFundGifts = all.total > personal.total
+  const list = scope === 'all' ? all : personal
+  return (
+    <>
+      {hasFundGifts && <ScopeToggle scope={scope} onChange={setScope} />}
+      {list.total > 0 ? (
+        <PagedDonations key={scope} profileId={profileId} scope={scope} {...list} />
+      ) : (
+        <p className="text-[15px] text-gray-500">
+          No donations from a personal balance yet.
+        </p>
+      )}
+    </>
+  )
+}
+
+function ScopeToggle(props: { scope: Scope; onChange: (scope: Scope) => void }) {
+  const { scope, onChange } = props
+  const options: { value: Scope; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'personal', label: 'Personal' },
+  ]
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Which donations"
+      className="-mt-1 inline-flex self-start rounded-lg bg-gray-100 p-0.5"
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={scope === option.value}
+          onClick={() => onChange(option.value)}
+          className={clsx(
+            'rounded-md px-3 py-1 text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
+            scope === option.value
+              ? 'bg-white text-gray-900 shadow-sm'
+              : 'text-gray-500 hover:text-gray-800'
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function PagedDonations(props: {
+  profileId: string
+  scope: Scope
   first: Page<DonationRow>
   total: number
 }) {
-  const { profileId, first, total } = props
+  const { profileId, scope, first, total } = props
   const { items, hasMore, more, pending, error } = usePaged(first, (offset) =>
-    loadMoreDonations(profileId, offset)
+    loadMoreDonations(profileId, offset, scope === 'personal')
   )
   return (
     <>
@@ -32,26 +95,26 @@ export function DonationList(props: {
               href={row.href}
               className="group flex items-center gap-3 px-5 py-3 focus:outline-none focus-visible:bg-orange-50"
             >
-              <span className="min-w-0 flex-1 truncate text-[15px] font-normal text-gray-900 group-hover:underline">
-                {row.name}
-              </span>
-              {row.kind !== 'project' && (
-                <span className="hidden flex-none text-[13px] text-gray-500 sm:inline">
-                  {KIND_LABEL[row.kind]}
-                </span>
-              )}
-              {row.date ? (
-                <span className="hidden flex-none whitespace-nowrap text-right text-[13px] text-gray-500 sm:inline">
-                  <RelativeTime date={row.date} />
-                </span>
-              ) : (
-                <span className="flex-none rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
-                  Offer pending
-                </span>
-              )}
-              <span className="w-20 flex-none text-right text-[15px] font-normal tabular-nums text-gray-900">
-                {formatMoneyPrecise(row.amount)}
-              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] text-gray-900 group-hover:underline">
+                  {row.name}
+                </div>
+                <Subtitle row={row} />
+              </div>
+              <div className="flex-none text-right">
+                <div className="text-[15px] tabular-nums text-gray-900">
+                  {formatMoneyPrecise(row.amount)}
+                </div>
+                {row.date ? (
+                  <div className="text-xs tabular-nums text-gray-500">
+                    <ShortTime date={row.date} />
+                  </div>
+                ) : (
+                  <div className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-px text-xs text-amber-900">
+                    Offer pending
+                  </div>
+                )}
+              </div>
             </Link>
           </li>
         ))}
@@ -66,6 +129,24 @@ export function DonationList(props: {
         />
       )}
     </>
+  )
+}
+
+// "Regrantor", "via Community Choice", or both; nothing for a project from their own balance
+function Subtitle(props: { row: DonationRow }) {
+  const { row } = props
+  const kind = row.kind !== 'project' ? KIND_LABEL[row.kind] : null
+  if (!kind && !row.via) return null
+  return (
+    <div className="truncate text-xs text-gray-500">
+      {kind}
+      {kind && row.via && ', '}
+      {row.via && (
+        <>
+          via <span className="text-gray-700">{row.via.name}</span>
+        </>
+      )}
+    </div>
   )
 }
 
