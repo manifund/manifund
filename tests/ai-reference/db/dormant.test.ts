@@ -85,7 +85,7 @@ describe('X12 evaluations and trust rows: anyone reads them, only their author w
       await evaluation(tx, p.alice.id, project.id)
       await trust(tx, p.alice.id, p.bob.id)
       // Saving the form deletes the evaluations of projects put back in "unsorted" by project id alone
-      // (pages/api/save-evals.ts); only the author's own rows may go.
+      // (app/api/save-evals/route.ts); only the author's own rows may go.
       for (const who of ['bob', 'anon'] as const) {
         if (who === 'anon') await actAsAnon(tx)
         else await actAs(tx, p.bob.id)

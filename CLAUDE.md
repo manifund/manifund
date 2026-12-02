@@ -31,7 +31,7 @@ bun run gen-types    # Regenerate Supabase TypeScript types
 ```
 app/              # Next.js App Router pages and API routes
   api/v0/         # Versioned API routes (App Router)
-pages/api/        # Legacy API routes (Pages Router) - 49 serverless functions
+pages/api/        # Legacy API routes (Pages Router, Node): webhooks and Stripe checkout. New routes go in app/api/
 components/       # Reusable React components
 db/               # Database layer: Supabase clients, queries, generated types
   database.types.ts  # Auto-generated from Supabase (do not edit manually)

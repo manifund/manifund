@@ -1,8 +1,8 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { getFullProjectBySlug } from '@/db/project'
 import { createServerSupabaseClient } from '@/db/supabase-server'
 import { ImageResponse } from 'next/og'
-
-export const runtime = 'edge'
 
 // Image metadata
 export const alt = 'Project OpenGraph Image'
@@ -22,9 +22,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     return new Response('Not found', { status: 404 })
   }
 
-  const readexProFont = await fetch(
-    new URL('../../../public/ReadexPro-Regular.ttf', import.meta.url)
-  ).then((res) => res.arrayBuffer())
+  const readexProFont = await readFile(join(process.cwd(), 'public/ReadexPro-Regular.ttf'))
 
   return new ImageResponse(
     // ImageResponse JSX element

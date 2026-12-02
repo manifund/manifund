@@ -8,9 +8,6 @@ import { TEMPLATE_IDS } from '@/utils/email'
 import { notify, templateEmail } from '@/lib/notifications/notify'
 import uuid from 'react-uuid'
 
-export const runtime = 'edge'
-export const preferredRegion = ['sfo1']
-
 type Bid = Database['public']['Tables']['bids']['Row']
 
 export async function resolveAuction(project: Project) {

@@ -42,7 +42,7 @@ Draft for the team to confirm (from `docs/product/intent.md`, the about pages an
   `POST /api/issue-grant-verdict` → `execute_grant_verdict_v2` (service role only), then the admin's note (a comment),
   the verdict email, and an activation check.
 - **A fixed-offer button**: an admin-only button on projects in one microgrants program (the `leo-microgrants`
-  cause) places a $10k offer from that program's funder account (`pages/api/leo-grant-offer.ts`).
+  cause) places a $10k offer from that program's funder account (`app/api/leo-grant-offer/route.ts`).
 - **Community Choice roles** (`profile_roles`): roles people claimed in EA Community Choice (2024), each worth $100
   to donate. Claiming is paused.
 

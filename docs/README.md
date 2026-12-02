@@ -54,7 +54,7 @@ One Next.js app on Vercel, one Supabase project. More detail on what each part i
 
 | Part                                  | What it does                                                                                                                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Next.js 16** (`app/`, `pages/api/`) | Pages are server components that read the database while rendering. API routes do the writes: newer ones in `app/api/` (Node runtime), older ones in `pages/api/` (mostly Edge)     |
+| **Next.js 16** (`app/`, `pages/api/`) | Pages are server components that read the database while rendering. API routes do the writes, in `app/api/` (Node runtime; the edge runtime is deprecated and unused), plus a few webhooks in `pages/api/` |
 | **Supabase**                          | Postgres (the data and its rules), Auth (email and Google sign-in), Storage (avatars, images)                                                                                       |
 | **SQL functions**                     | Money moves that must be all-or-nothing: activating a project (offers become donations), grants, rejections                                                                         |
 | **The ledger**                        | `txns` (every movement of money) and `bids` (offers not yet money). Balances are computed from them, never stored                                                                   |

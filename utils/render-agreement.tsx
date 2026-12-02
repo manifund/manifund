@@ -1,4 +1,3 @@
-import { renderToStaticMarkup } from 'react-dom/server'
 import { GrantAgreement as IndividualGrantAgreement } from '@/app/projects/[slug]/agreement/grant-agreement'
 import { OrgGrantAgreement } from '@/app/projects/[slug]/agreement/org-grant-agreement'
 import { type GrantAgreement, type OrgAgreementValues } from '@/db/grant_agreement'
@@ -14,15 +13,19 @@ import { escapeHtml } from '@/utils/email'
 // the archived artifact and the emailed copy can't disagree with what was on
 // screen.
 //
+// react-dom/server is imported lazily: Next refuses a static import of it in the
+// App Router graph, and only route handlers (sign-grant-agreement*) call this.
+//
 // The output carries Tailwind class names that won't resolve in an email
 // client, so it renders as plain semantic HTML there. That's acceptable for a
 // records copy, and far better than a duplicate that silently diverges.
 
-export function renderOrgAgreementHtml(props: {
+export async function renderOrgAgreementHtml(props: {
   project: ProjectAndProfile
   values: OrgAgreementValues
   excludeLobbyingClause: boolean
 }) {
+  const { renderToStaticMarkup } = await import('react-dom/server')
   return renderToStaticMarkup(
     <OrgGrantAgreement
       project={props.project}
@@ -32,10 +35,11 @@ export function renderOrgAgreementHtml(props: {
   )
 }
 
-export function renderIndividualAgreementHtml(props: {
+export async function renderIndividualAgreementHtml(props: {
   project: ProjectAndProfile
   agreement?: GrantAgreement
 }) {
+  const { renderToStaticMarkup } = await import('react-dom/server')
   return renderToStaticMarkup(
     <IndividualGrantAgreement project={props.project} agreement={props.agreement} />
   )

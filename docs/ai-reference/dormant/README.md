@@ -54,7 +54,7 @@ programs with certificate settings (`../causes/README.md`, R9, R11).
   certificates in an auction program.
 - **Pages**: `app/projects/[slug]/trade.tsx`, `bids.tsx`, `shareholders.tsx`, `valuation-chart.tsx`,
   `app/about/impact-certificates/`, `app/evals-form/`, `app/[usernameSlug]/evals/`.
-- **Routes** (Edge): `pages/api/trade-with-amm.ts`, `trade-with-limit.ts`, `save-evals.ts`.
+- **Routes**: `app/api/trade-with-amm/route.ts`, `app/api/trade-with-limit/route.ts`, `app/api/save-evals/route.ts`.
 - **Tables** only these features use: `project_evals`, `profile_trust`; the projects columns `amm_shares`,
   `founder_shares`, `auction_close` (also the grant's decision date); causes' `cert_params`.
 

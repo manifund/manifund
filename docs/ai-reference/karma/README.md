@@ -34,7 +34,7 @@ From `/about/karma` and the preview page:
   against whatever database the environment points to.
 - **Between recomputes**: a vote moves the numbers at once (`adjust_karma`, migration
   `20261008010000_adjust_karma.sql`), and a new project gets its starting karma when it's created
-  (`pages/api/create-project.ts`). The next recompute rewrites every row, so any drift from these shortcuts is
+  (`app/api/create-project/route.ts`). The next recompute rewrites every row, so any drift from these shortcuts is
   corrected within the hour.
 - **Ranking**: `projectHotScore` (`utils/karma.ts`) for the homepage, used by the server's cached top 20
   (`db/project-hot.ts`, `getHotProjectsCached`) and by the full list's "hot" sort in the browser
