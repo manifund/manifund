@@ -7,7 +7,7 @@
     "dev:dev": "cross-env NEXT_PUBLIC_SUPABASE_ENV=dev next dev",
     "dev:local": "cross-env NODE_ENV=development next dev",
     "supabase:local": "[ -f .supabase/project.json ] && echo '⚠️  Error: Project is linked to remote. Run \"bunx supabase unlink\" first!' && exit 1 || dotenv -e .env.development.local -- bunx supabase start --debug",
-    "build": "next build",
+    "build": "next build && tsc --noEmit --incremental --tsBuildInfoFile .next/cache/tsc.tsbuildinfo",
     "start": "next start",
     "gen-types": "bunx supabase gen types typescript --project-id fkousziwzbnkdkldjper --schema public > db/database.types.ts",
     "gen-dev:dev": "bunx supabase gen types typescript --project-id oucjhqqretizqonyfyqu --schema public > db/database.types.ts",

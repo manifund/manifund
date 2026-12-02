@@ -8,6 +8,11 @@ const posthogProjectId = process.env.POSTHOG_PROJECT_ID
 
 const nextConfig = {
   reactStrictMode: false,
+  // Keep Turbopack's compile cache in .next/cache, which Vercel restores between builds (~25s -> ~4s compile)
+  experimental: { turbopackFileSystemCacheForBuild: true },
+  // The `build` script type-checks with incremental tsc instead, which reuses .next/cache/tsc.tsbuildinfo
+  // (next build's own check redoes the whole project, ~23s); a type error still fails the build
+  typescript: { ignoreBuildErrors: true },
   // A package-lock.json in a parent directory otherwise makes Turbopack pick the wrong root
   turbopack: { root: __dirname },
   // PostHog API paths end in '/'; the trailing-slash redirect is re-implemented in proxy.ts
