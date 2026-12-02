@@ -36,7 +36,7 @@ export function truncateToWords(text: string, maxWords: number): string {
   return text.split(/\s+/).filter(Boolean).slice(0, maxWords).join(' ')
 }
 
-async function scorePangram(fullText: string): Promise<PangramScore> {
+export async function scorePangram(fullText: string): Promise<PangramScore> {
   const apiKey = process.env.PANGRAM_API_KEY
   if (!apiKey) throw new Error('Missing PANGRAM_API_KEY')
 

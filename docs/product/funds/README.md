@@ -141,8 +141,11 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   counts). It's checked after the comment is saved and after its author edits it (an edit can bring a review up to
   length); a comment held for review earns it only once an admin approves it. The bonus counts toward the cap, first
   come first served; once the cap is reached it is skipped silently (logged). A failure never stops the comment from
-  saving. The allowance records the comment and its project or org. Code: `lib/community-choice-review.ts`, called
-  from `lib/comments`.
+  saving. Before crediting, the review is sent to Pangram (its first 280 words): if Pangram reads half or more of it as
+  AI-written or AI-assisted (`CC_REVIEW_MAX_AI_FRACTION`), there's no bonus (logged), and the Reviewer description
+  says reviews must be in the person's own words. If Pangram can't score it, there's no bonus either (logged as an
+  error); an edit by the author checks it again. The allowance records the comment, its project or org, and the
+  Pangram score. Code: `lib/community-choice-review.ts`, called from `lib/comments`.
 - **F41** `/admin/community-choice` lists every allowance in the fund, newest first: the person, reason, amount, the
   roles claimed or a link to the review, when it was created and when revoked; and totals: claimed against the cap,
   revoked, and what participants have given and offered as the fund.
@@ -163,6 +166,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 | 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                           | A fund page is shared to raise money                       |
 | 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                | Each Sunlight grant so far has its comment within an hour  |
 | 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)          | Money stays in one place; unspent allowances simply expire |
+| 2026-12-02 | Caroline   | Reviewer bonus only for reviews Pangram reads as under half AI-written or AI-assisted; fails closed (F40)                                        | 13 of the first 17 bonuses went to AI-written reviews      |
 | 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                           |                                                            |
 | 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged           |                                                            |
 | 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on         |
