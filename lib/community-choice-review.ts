@@ -3,10 +3,12 @@ import type { JSONContent } from '@tiptap/core'
 import { createAdminClient } from '@/db/supabase-admin'
 import { claimAllowance, getAllowances, getCommunityChoiceFund } from '@/db/fund-allowance'
 import { log } from '@/lib/log'
+import { scorePangram } from '@/app/utils/project-scores'
 import {
   CC_REVIEWER_AMOUNT,
   CC_REVIEW_MIN_WORDS,
   countWords,
+  isAiWrittenReview,
   isRoundOpen,
 } from '@/utils/community-choice'
 import { toPlaintext } from '@/utils/tiptap-parsing'
@@ -14,7 +16,8 @@ import { toPlaintext } from '@/utils/tiptap-parsing'
 // Community Choice Reviewer bonus (F40): a participant's first review of CC_REVIEW_MIN_WORDS+ words, posted as a
 // top-level plain comment on a project or an org page while the round is open, earns CC_REVIEWER_AMOUNT more to give.
 // Runs after a comment is saved or edited by its author (lib/comments); never throws, so the comment always stands.
-// Reads the comment fresh, so a held or removed comment doesn't count.
+// Reads the comment fresh, so a held or removed comment doesn't count. A review Pangram reads as AI-written earns
+// nothing; nor does one Pangram can't score (it fails closed), though an edit by the author checks it again.
 export async function creditReviewIfEligible(commentId: string) {
   try {
     await credit(commentId)
@@ -38,7 +41,8 @@ async function credit(commentId: string) {
   if (comment.replying_to || comment.special_type) return
   if (!comment.project && !comment.org_id) return
   if (!comment.content) return
-  if (countWords(toPlaintext(comment.content as JSONContent)) < CC_REVIEW_MIN_WORDS) return
+  const text = toPlaintext(comment.content as JSONContent)
+  if (countWords(text) < CC_REVIEW_MIN_WORDS) return
 
   const fund = await getCommunityChoiceFund(admin)
   if (!fund) return
@@ -58,9 +62,35 @@ async function credit(commentId: string) {
     if (!project || project.creator === comment.commenter) return
   }
 
+  // Checked last: each Pangram call is billed, so only a review that would otherwise earn the bonus is sent.
+  let score
+  try {
+    score = await scorePangram(text)
+  } catch (e) {
+    log.error('community_choice.review_bonus_unscored', {
+      comment_id: comment.id,
+      user_id: comment.commenter,
+      error: e,
+    })
+    return
+  }
+  const pangram = {
+    fraction_ai: score.fraction_ai,
+    fraction_ai_assisted: score.fraction_ai_assisted,
+  }
+  if (isAiWrittenReview(score)) {
+    log.info('community_choice.review_bonus_skipped', {
+      comment_id: comment.id,
+      user_id: comment.commenter,
+      why: 'ai_written',
+      ...pangram,
+    })
+    return
+  }
+
   const details = comment.project
-    ? { comment_id: comment.id, project_id: comment.project }
-    : { comment_id: comment.id, org_id: comment.org_id }
+    ? { comment_id: comment.id, project_id: comment.project, pangram }
+    : { comment_id: comment.id, org_id: comment.org_id, pangram }
   const result = await claimAllowance(admin, {
     fundId: fund.id,
     userId: comment.commenter,

@@ -14,6 +14,8 @@ export const CC_CAP = 100_000
 export const CC_ROLE_AMOUNT = 50
 export const CC_REVIEWER_AMOUNT = 100
 export const CC_REVIEW_MIN_WORDS = 250
+// A review Pangram reads as at least this share AI-written or AI-assisted earns no Reviewer bonus (F40).
+export const CC_REVIEW_MAX_AI_FRACTION = 0.5
 // Preset amounts in the giving widget when giving from the Community Choice fund, as a participant or an admin
 export const CC_PRESETS = [50, 100, 200, 500]
 // Insider: had a Manifund account before the round.
@@ -34,7 +36,12 @@ export type CcRole = {
 }
 
 export const CC_ROLES: CcRole[] = [
-  { key: 'member', name: 'Member', description: '$50 for everyone who signs up', kind: 'automatic' },
+  {
+    key: 'member',
+    name: 'Member',
+    description: '$50 for everyone who signs up',
+    kind: 'automatic',
+  },
   {
     key: 'donor',
     name: 'Donor',
@@ -87,7 +94,7 @@ export const CC_ROLES: CcRole[] = [
 export const CC_REVIEWER = {
   name: 'Reviewer',
   description:
-    '$100 for writing a 250+ word review of one charity or project on Manifund—you can post your review as a comment on the project page or on https://manifund.org/orgs',
+    '$100 for writing a 250+ word review of one charity or project on Manifund—you can post your review as a comment on the project page or on https://manifund.org/orgs. It has to be in your own words: reviews that read as AI-written don’t earn it',
 }
 
 export function isRoundOpen(now = new Date()) {
@@ -120,4 +127,10 @@ export function claimAmount(keys: CcRole['key'][]) {
 
 export function countWords(text: string) {
   return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+}
+
+// F40: whether a Pangram score counts a review as AI-written. AI-assisted text counts too: a review that is a third
+// AI-written and a third AI-assisted isn't the person's own writing.
+export function isAiWrittenReview(score: { fraction_ai: number; fraction_ai_assisted: number }) {
+  return score.fraction_ai + score.fraction_ai_assisted >= CC_REVIEW_MAX_AI_FRACTION
 }
