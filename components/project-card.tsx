@@ -21,6 +21,7 @@ import { Row } from './layout/row'
 import { Tooltip } from './tooltip'
 import { getSponsoredAmount } from '@/utils/constants'
 import { AiWrittenIcon } from './slop-flag'
+import { isPlaceholder } from '@/utils/org-pledge'
 import { Karma } from './karma'
 import { AiTrophy } from './ai-trophy'
 import { isHighlyRatedByAi } from '@/utils/karma'
@@ -48,7 +49,7 @@ export function ProjectCard(props: { project: FullProject; valuation?: number })
           creator={project.profiles}
           valuation={project.stage !== 'not funded' ? valuation : undefined}
           regrantorFunded={regrantorFunded}
-          aiFraction={project.ai_fraction}
+          aiFraction={isPlaceholder(project) ? null : project.ai_fraction}
           highlyRated={highlyRated}
           reportOverdue={!!project.report_overdue_at}
           karma={<Karma value={project.karma} breakdown={project.karma_breakdown} kind="project" />}

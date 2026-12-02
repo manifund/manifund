@@ -123,6 +123,10 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
   const karmaDelta = (myMagnitude - savedMagnitude) * voteWeight
   const pendingTransfer = pendingProjectTransfers.length > 0
   const isCert = project.type === 'cert'
+  const placeholder = isPlaceholder(project)
+  const description = placeholder
+    ? withPlaceholderNotice(project.title, project.description)
+    : project.description
   return (
     <div className="pb-16 pt-2 font-light">
       {userIsAdmin && (
@@ -133,17 +137,8 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
           recipientIs501c3={props.recipientIs501c3}
         />
       )}
-      {isPlaceholder(project) ? (
-        // O19: a page Manifund made for pledges to an org that hasn't claimed it.
-        <div className="mb-5 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-gray-700">
-          Manifund set up this page for pledges to {project.title}, which hasn&apos;t claimed it.
-          Work at {project.title}?{' '}
-          <a href={`mailto:${CLAIM_EMAIL}`} className="text-orange-600 hover:underline">
-            Email us
-          </a>{' '}
-          to claim it.
-        </div>
-      ) : showExpandedTimeline ? (
+      {/* O19: a placeholder says what it is at the top of its text instead (withPlaceholderNotice) */}
+      {placeholder ? null : showExpandedTimeline ? (
         <ProjectTimeline
           projectSlug={project.slug}
           stage={project.stage}
@@ -169,7 +164,8 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
       <div className="grid grid-cols-1 gap-y-8 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-x-12">
         <header className="flex flex-col gap-4 xl:col-start-1 xl:row-start-1">
           <ProjectScoreFlags
-            aiFraction={project.ai_fraction}
+            // a placeholder's text is the org's own about, not something a creator wrote
+            aiFraction={placeholder ? null : project.ai_fraction}
             qualityScore={project.quality_score}
           />
           {/* above the title, the way feeds put "reposted by" above a post (F8) */}
@@ -298,10 +294,10 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
               userSellableShares={userSellableShares}
             />
           )}
-          {project.description && (
+          {description && (
             <div id="project-description">
               <RichContent
-                content={project.description}
+                content={description}
                 className="max-w-[680px] text-[15px] leading-7 text-gray-800 sm:text-base sm:leading-[1.75] prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-gray-900 prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg"
               />
             </div>
@@ -388,4 +384,39 @@ function CertPanels(props: {
 // After a vote or donation, bring the comment box into view to ask why.
 export function scrollToComments() {
   document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// O19: the first paragraph of a placeholder's text says Manifund set the page up, how to claim it and what happens
+// otherwise. It's in the text rather than a banner because readers skip banners. The org's about text below it
+// (after the website link, lib/org-pledge.ts) is labeled as AI-written.
+type Node = { type: string; text?: string; marks?: unknown[]; content?: Node[] }
+function withPlaceholderNotice(orgName: string, description: FullProject['description']) {
+  const text = (t: string, marks?: unknown[]): Node => ({
+    type: 'text',
+    text: t,
+    ...(marks && { marks }),
+  })
+  const notice: Node = {
+    type: 'paragraph',
+    content: [
+      text(
+        `Manifund set up this page so donors can pledge to ${orgName}, which hasn't claimed it yet. If you work at ${orgName}, you can email `
+      ),
+      text(CLAIM_EMAIL, [{ type: 'link', attrs: { href: `mailto:${CLAIM_EMAIL}` } }]),
+      text(" to claim it—otherwise, we'll plan to donate the funds through normal channels."),
+    ],
+  }
+  const rest = [...((description as { content?: Node[] } | null)?.content ?? [])]
+  const isWebsite = (n: Node) => n.type === 'paragraph' && n.content?.[0]?.text === 'Website: '
+  const i = rest.findIndex((n) => !isWebsite(n))
+  if (i >= 0) {
+    const label = text('AI-written description: ', [{ type: 'italic' }])
+    const first = rest[i]
+    rest[i] =
+      first.type === 'paragraph'
+        ? { ...first, content: [label, ...(first.content ?? [])] }
+        : { type: 'paragraph', content: [label] }
+    if (first.type !== 'paragraph') rest.splice(i + 1, 0, first)
+  }
+  return { type: 'doc', content: [notice, ...rest] }
 }
