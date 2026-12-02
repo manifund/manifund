@@ -70,10 +70,11 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   website link, about text (or summary) and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
   closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or handled by
   hand. Code: `lib/org-pledge.ts`.
-- **O19** The first paragraph of a placeholder's text says Manifund set the page up for pledges to the org and how to
-  claim it (in the text, not a banner: readers skip banners). The page shows no funding requirements and no
-  AI-written flag, since the text is the org's own. Pages and forms promise nothing about when or how pledged funds reach the org: the team
-  handles that by hand. Nothing is charged while it's unclaimed: a proposal activates only once approved with a
+- **O19** The first paragraph of a placeholder's text says Manifund set the page up for pledges to the org, that
+  someone who works there can email to claim it, and that otherwise we plan to donate the funds through normal
+  channels (in the text, not a banner: readers skip banners). The org's about text after the website link is
+  labeled "AI-written description:". The page shows no funding requirements and no Pangram flag. Beyond that,
+  pages and forms promise nothing about when or how pledged funds reach the org: the team handles that by hand. Nothing is charged while it's unclaimed: a proposal activates only once approved with a
   signed agreement, and nobody can sign for the unclaimed profile.
 - **O20** Someone from the org claims the placeholder by email; an admin moves it to their profile
   (`bun scripts/claim-org-placeholder.ts`). From then it's their fundraiser (O2), with its pledges, and goes through

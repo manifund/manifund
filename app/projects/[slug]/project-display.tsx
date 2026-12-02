@@ -386,24 +386,37 @@ export function scrollToComments() {
   document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-// O19: the first paragraph of a placeholder's text says Manifund set the page up and how to claim it. It's in the
-// text rather than a banner because readers skip banners.
+// O19: the first paragraph of a placeholder's text says Manifund set the page up, how to claim it and what happens
+// otherwise. It's in the text rather than a banner because readers skip banners. The org's about text below it
+// (after the website link, lib/org-pledge.ts) is labeled as AI-written.
+type Node = { type: string; text?: string; marks?: unknown[]; content?: Node[] }
 function withPlaceholderNotice(orgName: string, description: FullProject['description']) {
-  const text = (t: string, marks?: unknown[]) => ({
+  const text = (t: string, marks?: unknown[]): Node => ({
     type: 'text',
     text: t,
     ...(marks && { marks }),
   })
-  const notice = {
+  const notice: Node = {
     type: 'paragraph',
     content: [
       text(
-        `Manifund set up this page so donors can pledge to ${orgName}, which hasn't claimed it yet. If you work at ${orgName}, email `
+        `Manifund set up this page so donors can pledge to ${orgName}, which hasn't claimed it yet. If you work at ${orgName}, you can email `
       ),
       text(CLAIM_EMAIL, [{ type: 'link', attrs: { href: `mailto:${CLAIM_EMAIL}` } }]),
-      text(' to claim it.'),
+      text(" to claim it—otherwise, we'll plan to donate the funds through normal channels."),
     ],
   }
-  const rest = (description as { content?: unknown[] } | null)?.content ?? []
+  const rest = [...((description as { content?: Node[] } | null)?.content ?? [])]
+  const isWebsite = (n: Node) => n.type === 'paragraph' && n.content?.[0]?.text === 'Website: '
+  const i = rest.findIndex((n) => !isWebsite(n))
+  if (i >= 0) {
+    const label = text('AI-written description: ', [{ type: 'italic' }])
+    const first = rest[i]
+    rest[i] =
+      first.type === 'paragraph'
+        ? { ...first, content: [label, ...(first.content ?? [])] }
+        : { type: 'paragraph', content: [label] }
+    if (first.type !== 'paragraph') rest.splice(i + 1, 0, first)
+  }
   return { type: 'doc', content: [notice, ...rest] }
 }
