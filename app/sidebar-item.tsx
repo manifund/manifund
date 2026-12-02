@@ -16,7 +16,7 @@ import {
   ChevronDownIcon,
   NewspaperIcon,
   BellIcon,
-  BanknotesIcon,
+  WalletIcon,
 } from '@heroicons/react/24/outline'
 import { SiteLink } from '@/components/site-link'
 import { CountBadge } from '@/components/count-badge'
@@ -114,7 +114,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   Categories: GlobeAltIcon,
   People: UserGroupIcon,
   Orgs: BuildingOffice2Icon,
-  Funds: BanknotesIcon,
+  Funds: WalletIcon,
   Login: UserCircleIcon,
   Newsletter: NewspaperIcon,
   Notifications: BellIcon,
