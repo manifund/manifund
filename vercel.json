@@ -1,5 +1,4 @@
 {
-  "regions": ["sfo1"],
   "ignoreCommand": "sh scripts/vercel-ignore-build.sh",
   "crons": [
     {
