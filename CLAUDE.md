@@ -8,14 +8,15 @@ Funding platform built with Next.js 16, TypeScript, Supabase, and Stripe.
 bun run dev          # Dev server (turbo, production Supabase) - the normal one
 bun run dev:dev      # Dev server (dev Supabase)
 bun run dev:local    # Dev server (local Supabase via Docker) - rarely used, see below
-bun run build        # Production build
+bun run build        # Production build, then `bun check` (warm cache: ~10s)
+bun check            # Type check only (~1s; Bun 1.4 pinned as a dev dependency)
 bun run format       # oxfmt format all files
 bun run gen-types    # Regenerate Supabase TypeScript types
 ```
 
 ## Tech Stack
 
-- **Framework:** Next.js 16.1.6 (App Router + legacy Pages Router API routes)
+- **Framework:** Next.js 16.5 (App Router + legacy Pages Router API routes)
 - **Language:** TypeScript 5.1.3 (strict mode)
 - **Database:** Supabase (PostgreSQL), no ORM - direct Supabase JS client
 - **Auth:** Supabase Auth with Google OAuth
