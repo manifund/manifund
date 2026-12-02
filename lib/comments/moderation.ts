@@ -89,7 +89,9 @@ export async function hold(comment: CommentRow, verdict: CommentVerdict, href: s
   await sendDiscordAlert(
     `🚩 Comment held for review (${verdict.categories
       .map((c) => CATEGORY_LABELS[c] ?? c)
-      .join(', ')}): ${verdict.reason}\nhttps://manifund.org${href}\nQueue: https://manifund.org/admin/comment-reports`
+      .join(
+        ', '
+      )}): ${verdict.reason}\nhttps://manifund.org${href}\nQueue: https://manifund.org/admin/comment-reports`
   )
 }
 

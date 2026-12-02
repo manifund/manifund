@@ -18,12 +18,17 @@ describe('O4 funding totals are a plain sum of the grants Trace has', () => {
     expect(funding.grantCount).toBe(3)
   })
   test('years run without gaps and the current year is marked year to date', () => {
-    const funding = summarizeFunding([grant('A', 1, '2024-03-01'), grant('A', 2, '2026-02-01')], 2026)
+    const funding = summarizeFunding(
+      [grant('A', 1, '2024-03-01'), grant('A', 2, '2026-02-01')],
+      2026
+    )
     expect(funding.years.map((y) => y.label)).toEqual(['2024', '2025', '2026 YTD'])
     expect(funding.years.map((y) => y.total)).toEqual([1, 0, 2])
   })
   test('the four largest funders are named; the rest share one series', () => {
-    const grants = ['A', 'B', 'C', 'D', 'E', 'F'].map((name, i) => grant(name, 100 - i, '2025-01-01'))
+    const grants = ['A', 'B', 'C', 'D', 'E', 'F'].map((name, i) =>
+      grant(name, 100 - i, '2025-01-01')
+    )
     const { series } = summarizeFunding(grants, 2026)
     expect(series.map((s) => s.name)).toEqual(['A', 'B', 'C', 'D', '2 other funders'])
     expect(series[4].total).toBe(96 + 95)

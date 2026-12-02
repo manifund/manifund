@@ -34,4 +34,7 @@ describe('E24 /people search: every word, in the name, the bio or one project ti
 })
 
 // Open question (people doc, "Usernames that are page names"): nothing refuses them today.
-test.todo('E6 a username that is a page name (e.g. "people") is refused when saving the profile', () => {})
+test.todo(
+  'E6 a username that is a page name (e.g. "people") is refused when saving the profile',
+  () => {}
+)

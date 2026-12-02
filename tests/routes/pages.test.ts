@@ -12,14 +12,27 @@ let bob: Client
 beforeAll(async () => {
   w = await getWorld()
   bob = await as('bob')
-  await bob.post('/api/comments', { target: { profile_id: (await as('alice')).id }, content: doc(`Seen on the feed ${RUN}`) })
+  await bob.post('/api/comments', {
+    target: { profile_id: (await as('alice')).id },
+    content: doc(`Seen on the feed ${RUN}`),
+  })
 })
 
 describe('pages render', () => {
-  const pages = ['/', '/projects', '/causes', '/people', '/about/regranting-data', '/donor-survey', '/docs',
+  const pages = [
+    '/',
+    '/projects',
+    '/causes',
+    '/people',
+    '/about/regranting-data',
+    '/donor-survey',
+    '/docs',
     // C31 the comments feed and its filters
-    '/projects?tab=comments', '/projects?tab=comments&show=updates', '/projects?tab=comments&show=grants',
-    '/projects?tab=comments&show=discussion']
+    '/projects?tab=comments',
+    '/projects?tab=comments&show=updates',
+    '/projects?tab=comments&show=grants',
+    '/projects?tab=comments&show=discussion',
+  ]
   for (const path of pages) {
     smoke(`${path} renders`, async () => {
       expect((await anonymous().get(path)).status).toBe(200)
@@ -33,7 +46,7 @@ describe('pages render', () => {
   standard('C31 the home feed includes profile comments, tagged with where', async () => {
     const feed = await anonymous().get('/?tab=comments')
     expect(feed.text).toContain('Seen on the feed')
-    expect(feed.text).toContain("profile")
+    expect(feed.text).toContain('profile')
   })
 })
 
@@ -50,10 +63,15 @@ describe('C34 structured logs', () => {
   standard('posting writes a comment.posted line with the comment id', async () => {
     if (!existsSync(env.serverLog)) return // the log is written by local-dev; skip elsewhere
     const before = readFileSync(env.serverLog, 'utf8').length
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: doc(`Logged ${RUN}`) })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: doc(`Logged ${RUN}`),
+    })
     await Bun.sleep(300)
     const added = readFileSync(env.serverLog, 'utf8').slice(before)
-    const line = added.split('\n').find((l) => l.includes('"event":"comment.posted"') && l.includes(c.body.comment.id))
+    const line = added
+      .split('\n')
+      .find((l) => l.includes('"event":"comment.posted"') && l.includes(c.body.comment.id))
     expect(line).toBeDefined()
     expect(line).not.toContain('Logged') // ids, never the comment's text
   })
@@ -64,10 +82,19 @@ describe('C33 the public API', () => {
     const r = await anonymous().get('/api/v0/comments')
     expect(r.status).toBe(200)
     const first = r.body[0]
-    for (const key of ['project', 'profile_id', 'special_type', 'edited_at', 'deleted_at', 'removed_reason']) {
+    for (const key of [
+      'project',
+      'profile_id',
+      'special_type',
+      'edited_at',
+      'deleted_at',
+      'removed_reason',
+    ]) {
       expect(first).toHaveProperty(key)
     }
-    const older = await anonymous().get(`/api/v0/comments?before=${encodeURIComponent(r.body[r.body.length - 1].created_at)}`)
+    const older = await anonymous().get(
+      `/api/v0/comments?before=${encodeURIComponent(r.body[r.body.length - 1].created_at)}`
+    )
     expect(older.status).toBe(200)
     expect(older.body[0].created_at < r.body[r.body.length - 1].created_at).toBe(true)
   })

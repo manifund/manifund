@@ -9,10 +9,7 @@ export type RecipientType = 'individual' | 'organization'
 // Organizations only — this vocabulary is only ever asked for when the
 // recipient is an organization, so there are no individual classifications.
 export type RecipientEntityClass =
-  | 'us_501c3'
-  | 'us_nonprofit_other'
-  | 'us_for_profit'
-  | 'foreign_org'
+  'us_501c3' | 'us_nonprofit_other' | 'us_for_profit' | 'foreign_org'
 
 export const ENTITY_CLASS_LABELS: Record<RecipientEntityClass, string> = {
   us_501c3: 'US 501(c)(3)',

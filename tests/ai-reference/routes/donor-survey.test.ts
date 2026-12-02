@@ -16,9 +16,7 @@ import { smoke, standard } from '../helpers/levels'
 import { EMPTY_SURVEY, type DonorSurveyInput } from '@/utils/donor-survey'
 
 type SaveResult =
-  | { type: 'saved' }
-  | { type: 'existing'; email: string }
-  | { type: 'error'; text: string }
+  { type: 'saved' } | { type: 'existing'; email: string } | { type: 'error'; text: string }
 
 const EDIT_COOKIE = 'donor_survey_edit'
 const email = (name: string) => `${RUN}-${name}@example.test`

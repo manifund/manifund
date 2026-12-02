@@ -23,7 +23,11 @@ describe('C16 a removed comment keeps its text only for admins', () => {
   test('once removed, neither visitors nor signed-in people can read its old versions', () =>
     inRollback(async (tx) => {
       const project = await makeProject(tx, p.alice.id)
-      const id = await insertComment(tx, { by: p.bob.id, project: project.id, text: 'a private address' })
+      const id = await insertComment(tx, {
+        by: p.bob.id,
+        project: project.id,
+        text: 'a private address',
+      })
       await tx`update comments set content = null, deleted_at = now(), deleted_by = ${p.rita.id},
                  removed_reason = 'private information' where id = ${id}`
       expect(await tx`select 1 from comment_revisions where comment_id = ${id}`).toHaveLength(1) // admins (service role)
@@ -63,7 +67,10 @@ describe('C3 browsers cannot write comments directly (with the production rules)
   // The after-deploy migration drops the old open insert policy. A local database shared with other checkouts
   // may not have applied it yet, so apply that part here too, inside the rolled-back transaction.
   const afterDeploy = readFileSync(
-    join(import.meta.dir, '../../supabase/migrations/20261005172508_comments_cleanup_after_deploy.sql'),
+    join(
+      import.meta.dir,
+      '../../supabase/migrations/20261005172508_comments_cleanup_after_deploy.sql'
+    ),
     'utf8'
   )
   const dropPolicy = afterDeploy.match(/drop policy[^;]+;/i)?.[0]
@@ -74,14 +81,17 @@ describe('C3 browsers cannot write comments directly (with the production rules)
       const project = await makeProject(tx, p.alice.id)
       await tx.unsafe(dropPolicy!)
       await actAs(tx, p.bob.id)
-      expect(insertComment(tx, { by: p.alice.id, project: project.id })).rejects.toThrow('row-level security')
+      expect(insertComment(tx, { by: p.alice.id, project: project.id })).rejects.toThrow(
+        'row-level security'
+      )
     }))
   test('nobody can edit comments through the database API', () =>
     inRollback(async (tx) => {
       const project = await makeProject(tx, p.alice.id)
       const id = await insertComment(tx, { by: p.bob.id, project: project.id, text: 'original' })
       await actAs(tx, p.bob.id)
-      const updated = await tx`update comments set special_type = null where id = ${id} returning id`
+      const updated =
+        await tx`update comments set special_type = null where id = ${id} returning id`
       expect(updated).toHaveLength(0) // no update policy: the row is invisible to updates
     }))
 })

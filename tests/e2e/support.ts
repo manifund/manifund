@@ -17,11 +17,15 @@ const SUPABASE = get('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321')
 const ANON = get('NEXT_PUBLIC_SUPABASE_ANON_KEY')
 const SERVICE = get('SUPABASE_SERVICE_ROLE_KEY')
 const PASSWORD = get('TEST_PASSWORD', 'localpass123')
-if (!/127\.0\.0\.1|localhost/.test(SUPABASE)) throw new Error('browser tests only run against a local Supabase')
+if (!/127\.0\.0\.1|localhost/.test(SUPABASE))
+  throw new Error('browser tests only run against a local Supabase')
 
 export const RUN = `e2e-${Date.now().toString(36)}`
 export const BASE = get('TEST_BASE_URL', `http://localhost:${get('PORT', '3002')}`)
-export const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+export const doc = (text: string) => ({
+  type: 'doc',
+  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+})
 
 // Supabase REST with the service key (bypasses row-level security): fixtures only.
 export async function rest(path: string, method = 'GET', body?: unknown) {
@@ -63,7 +67,12 @@ export async function signIn(context: BrowserContext, username: 'alice' | 'bob' 
 }
 
 // Call the app's API as a test person (for setup steps that aren't what the test is about).
-export async function api(username: 'alice' | 'bob' | 'rita', path: string, method: string, body?: unknown) {
+export async function api(
+  username: 'alice' | 'bob' | 'rita',
+  path: string,
+  method: string,
+  body?: unknown
+) {
   const cookie = `${cookieName}=base64-${Buffer.from(await session(`${username}@local.test`)).toString('base64url')}`
   const res = await fetch(`${BASE}${path}`, {
     method,

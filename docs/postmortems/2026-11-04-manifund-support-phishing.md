@@ -14,31 +14,31 @@ have been captured.
 
 ## Timeline (UTC, 2026-11-04)
 
-| Time | Event |
-| --- | --- |
-| 22:26:23 | Account created, email signup (`laliqekuqi42@gmail.com`) |
-| 22:26:34 | Email confirmed, first and only sign-in |
-| 22:32:10 | First phishing comment posted |
-| ~22:37–22:52 | ~15 min gap — consistent with hitting the 30-comments-per-5-min project limit |
-| ~22:55–23:02 | Second gap, same cause |
-| 23:05:35 | Last phishing comment (82nd) |
-| — | 2 users filed comment reports |
-| 2026-11-04 (this session) | Evidence captured, account superbanned |
+| Time                      | Event                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| 22:26:23                  | Account created, email signup (`laliqekuqi42@gmail.com`)                      |
+| 22:26:34                  | Email confirmed, first and only sign-in                                       |
+| 22:32:10                  | First phishing comment posted                                                 |
+| ~22:37–22:52              | ~15 min gap — consistent with hitting the 30-comments-per-5-min project limit |
+| ~22:55–23:02              | Second gap, same cause                                                        |
+| 23:05:35                  | Last phishing comment (82nd)                                                  |
+| —                         | 2 users filed comment reports                                                 |
+| 2026-11-04 (this session) | Evidence captured, account superbanned                                        |
 
 ## Actor
 
-| Field | Value |
-| --- | --- |
-| Profile ID | `abc05510-3491-438b-900f-4ed10b717895` |
-| Username | `Manifund_Support` |
-| Display name | `Manifund Support` |
-| Email | `laliqekuqi42@gmail.com` (gmail, random-string local part) |
-| Auth provider | `email` (not Google OAuth) |
-| Created | 2026-11-04 22:26:23 UTC |
-| Karma | 0 |
-| Projects / bids / txns / reactions | 0 / 0 / 0 / 0 |
-| Bio, website, long description | empty |
-| Avatar | uploaded (default-generated identicon URL) |
+| Field                              | Value                                                      |
+| ---------------------------------- | ---------------------------------------------------------- |
+| Profile ID                         | `abc05510-3491-438b-900f-4ed10b717895`                     |
+| Username                           | `Manifund_Support`                                         |
+| Display name                       | `Manifund Support`                                         |
+| Email                              | `laliqekuqi42@gmail.com` (gmail, random-string local part) |
+| Auth provider                      | `email` (not Google OAuth)                                 |
+| Created                            | 2026-11-04 22:26:23 UTC                                    |
+| Karma                              | 0                                                          |
+| Projects / bids / txns / reactions | 0 / 0 / 0 / 0                                              |
+| Bio, website, long description     | empty                                                      |
+| Avatar                             | uploaded (default-generated identicon URL)                 |
 
 The account did nothing but post the 82 comments. It held no balance and never
 participated in funding, so removal had no financial side effects.
@@ -90,7 +90,7 @@ Manifund login credentials and/or bank details.
 - Targets the one thing Manifund users care about: access to grant money they are
   raising or have raised.
 - Threatens escalating loss ("permanent suspension") with urgency ("without delay").
-- Chose comment threads on *proposal-stage and active* projects, i.e. people with live
+- Chose comment threads on _proposal-stage and active_ projects, i.e. people with live
   fundraising or disbursed funds — the users most likely to panic.
 
 ## Blast radius
@@ -102,10 +102,10 @@ hit twice). 72 proposal-stage, 10 active. 78 distinct project creators.
 thread followers, and followers of the commenter).
 
 | `email_status` | Notifications | People |
-| --- | --- | --- |
-| `digest` | 188 | 149 |
-| `skipped` | 14 | 3 |
-| `sent` | 2 | 2 |
+| -------------- | ------------- | ------ |
+| `digest`       | 188           | 149    |
+| `skipped`      | 14            | 3      |
+| `sent`         | 2             | 2      |
 
 **Only 2 people received an immediate email.** The other 188 notifications were queued
 for the weekly digest (Mondays 17:00 UTC) — meaning that absent intervention, ~149 people
@@ -133,7 +133,7 @@ Everyone else was exposed via in-app notifications and the public project pages.
    Manifund account from this one. This is the root cause of the impersonation half of the
    attack.
 2. **The spam filter does not look at comments.** `app/utils/spam-scores.ts` scores and
-   auto-superbans on *project* creation (S19). This account created no projects, so the
+   auto-superbans on _project_ creation (S19). This account created no projects, so the
    filter never ran. Comment spam has rate limits but no content classification.
 3. **No link-safety check on comment content.** A userinfo-spoofed URL
    (`https://legit.com@evil.com/...`) is a well-known, mechanically detectable phishing
@@ -143,7 +143,7 @@ Everyone else was exposed via in-app notifications and the public project pages.
 4. **Reports were queued, not escalated.** Two spam reports on a brand-new account posting
    identical content to dozens of threads did not stop it or page anyone; the attack ran
    to completion and was removed by manual admin action later.
-5. **Rate limits are tuned for annoyance, not abuse.** 30 comments / 5 min and a *warning*
+5. **Rate limits are tuned for annoyance, not abuse.** 30 comments / 5 min and a _warning_
    (not a block) at 60/day let a single fresh account reach 82 threads. The comment on
    `limits.ts` says limits "should never trigger for normal users" — correct as written,
    but it means the ceiling sits well above what an attacker needs.

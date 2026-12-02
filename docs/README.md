@@ -52,20 +52,20 @@ by need or context.
 
 One Next.js app on Vercel, one Supabase project. More detail on what each part is for: `product/intent.md`.
 
-| Part | What it does |
-|---|---|
-| **Next.js 16** (`app/`, `pages/api/`) | Pages are server components that read the database while rendering. API routes do the writes: newer ones in `app/api/` (Node runtime), older ones in `pages/api/` (mostly Edge) |
-| **Supabase** | Postgres (the data and its rules), Auth (email and Google sign-in), Storage (avatars, images) |
-| **SQL functions** | Money moves that must be all-or-nothing: activating a project (offers become donations), grants, rejections |
-| **The ledger** | `txns` (every movement of money) and `bids` (offers not yet money). Balances are computed from them, never stored |
-| **Crons** (`vercel.json`) | Closing proposals past their deadline, update reminders, weekly digest, idle-balance reminders, bank sync and payout nudges, scoring and embeddings, the notification emails backup |
-| **Database webhooks** | A new offer triggers the project's activation check; a new sign-up claims grants sent to their email |
-| **Stripe** | Card deposits (Checkout), instant US payouts (Connect) |
-| **Mercury** | The bank: ACH and wire payouts, each approved by a person |
-| **Postmark** | Email |
-| **OpenRouter / OpenAI, Pangram** | Spam filter, quality score for projects, embeddings for search and similar projects; AI-text detection |
-| **PostHog** | Product analytics and error tracking |
-| **Public API and MCP server** | `app/api/v0` (projects, users, comments) and `app/api/mcp`, for anyone and their agents. Reference: `/docs` on the site |
+| Part                                  | What it does                                                                                                                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next.js 16** (`app/`, `pages/api/`) | Pages are server components that read the database while rendering. API routes do the writes: newer ones in `app/api/` (Node runtime), older ones in `pages/api/` (mostly Edge)     |
+| **Supabase**                          | Postgres (the data and its rules), Auth (email and Google sign-in), Storage (avatars, images)                                                                                       |
+| **SQL functions**                     | Money moves that must be all-or-nothing: activating a project (offers become donations), grants, rejections                                                                         |
+| **The ledger**                        | `txns` (every movement of money) and `bids` (offers not yet money). Balances are computed from them, never stored                                                                   |
+| **Crons** (`vercel.json`)             | Closing proposals past their deadline, update reminders, weekly digest, idle-balance reminders, bank sync and payout nudges, scoring and embeddings, the notification emails backup |
+| **Database webhooks**                 | A new offer triggers the project's activation check; a new sign-up claims grants sent to their email                                                                                |
+| **Stripe**                            | Card deposits (Checkout), instant US payouts (Connect)                                                                                                                              |
+| **Mercury**                           | The bank: ACH and wire payouts, each approved by a person                                                                                                                           |
+| **Postmark**                          | Email                                                                                                                                                                               |
+| **OpenRouter / OpenAI, Pangram**      | Spam filter, quality score for projects, embeddings for search and similar projects; AI-text detection                                                                              |
+| **PostHog**                           | Product analytics and error tracking                                                                                                                                                |
+| **Public API and MCP server**         | `app/api/v0` (projects, users, comments) and `app/api/mcp`, for anyone and their agents. Reference: `/docs` on the site                                                             |
 
 ## What's where
 

@@ -12,11 +12,13 @@ export type People = Record<Persona, { id: string; email: string; username: stri
 let people: People | undefined
 export async function getPeople(): Promise<People> {
   if (people) return people
-  const rows = await sql`select p.id, u.email, p.username from profiles p join auth.users u on u.id = p.id
+  const rows =
+    await sql`select p.id, u.email, p.username from profiles p join auth.users u on u.id = p.id
                          where u.email in ('alice@local.test', 'bob@local.test', 'rita@local.test')`
   const byName = Object.fromEntries(rows.map((r: any) => [r.username, r])) as People
   for (const name of ['alice', 'bob', 'rita'] as const) {
-    if (!byName[name]) throw new Error(`test account ${name}@local.test is missing: run local-dev/reset.sh`)
+    if (!byName[name])
+      throw new Error(`test account ${name}@local.test is missing: run local-dev/reset.sh`)
   }
   // Give them full profiles (bio, About, a project, donations), so pages look like real ones.
   await sql.unsafe(readFileSync(join(import.meta.dir, '..', 'fixtures', 'personas.sql'), 'utf8'))
@@ -25,7 +27,12 @@ export async function getPeople(): Promise<People> {
 }
 
 // A project owned by `creator`, in `stage` (inside a transaction or committed).
-export async function makeProject(db: Tx | typeof sql, creator: string, stage = 'active', slug = `${RUN}-p`) {
+export async function makeProject(
+  db: Tx | typeof sql,
+  creator: string,
+  stage = 'active',
+  slug = `${RUN}-p`
+) {
   const [row] = await db`
     insert into projects (title, blurb, creator, slug, stage, type, min_funding, funding_goal, founder_shares, round, description)
     values (${'Test project ' + RUN}, 'test', ${creator}, ${slug}, ${stage}, 'grant', 100, 1000, 10000000, 'Regrants', ${doc('A test project.')})
@@ -55,7 +62,8 @@ export async function cleanWorld() {
   if (!world) return
   const { project, draft, people: p } = world
   // Projects made during the run (grants, closing), found by the run marker in their title or slug.
-  const made = await sql`select id from projects where slug like ${RUN + '%'} or title like ${'%' + RUN + '%'}`
+  const made =
+    await sql`select id from projects where slug like ${RUN + '%'} or title like ${'%' + RUN + '%'}`
   const ids = [project.id, draft.id, ...made.map((r: any) => r.id)]
   await sql`delete from comments where project in ${sql(ids)}`
   await sql`delete from comments where profile_id in (${p.alice.id}, ${p.bob.id}, ${p.rita.id})

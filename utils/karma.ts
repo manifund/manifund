@@ -352,7 +352,7 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
   const k = (id: string) => karma.get(id) ?? 0
   let iterations = 0
   let converged = false
-  for (; iterations < config.maxIterations; ) {
+  for (; iterations < config.maxIterations;) {
     iterations++
     const voteTerm = new Map<string, number>()
     const reactTerm = new Map<string, number>()

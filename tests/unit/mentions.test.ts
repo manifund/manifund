@@ -21,7 +21,9 @@ const fakeSupabase = (profiles: { id: string; username: string }[]) => {
 describe('C32 mentions show the current username', () => {
   test('an old username in a mention is replaced by the current one', async () => {
     const { client } = fakeSupabase([{ id: 'u1', username: 'apolloresearch' }])
-    const [c] = await withCurrentMentionLabels(client, [{ content: docWithMention('u1', 'apollo', 'thanks') }])
+    const [c] = await withCurrentMentionLabels(client, [
+      { content: docWithMention('u1', 'apollo', 'thanks') },
+    ])
     expect(JSON.stringify(c.content)).toContain('"label":"apolloresearch"')
   })
   test('one lookup for a whole page of comments; none when nobody is mentioned', async () => {

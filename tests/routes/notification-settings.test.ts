@@ -12,8 +12,7 @@ beforeAll(async () => {
 })
 const stored = async () =>
   (await sql`select choice from notification_email where profile_id = ${bob.id}`)[0]?.choice as
-    | string
-    | undefined
+    string | undefined
 
 // Same signing as lib/notifications/settings.ts (a key derived from the service-role key).
 const stopToken = (profileId: string) =>

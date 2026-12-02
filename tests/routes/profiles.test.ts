@@ -15,15 +15,26 @@ beforeAll(async () => {
 describe('C8 comments on profiles', () => {
   smoke('the person can reply but not start a thread', async () => {
     const target = { profile_id: alice.id }
-    const root = await bob.post('/api/comments', { target, content: doc(`Careful, reliable collaborator ${RUN}`) })
+    const root = await bob.post('/api/comments', {
+      target,
+      content: doc(`Careful, reliable collaborator ${RUN}`),
+    })
     expect(root.status).toBe(201)
     const own = await alice.post('/api/comments', { target, content: doc(`Hi ${RUN}`) })
     expect(own.status).toBe(403)
-    const reply = await alice.post('/api/comments', { target, content: doc(`Thanks ${RUN}`), replyingTo: root.body.comment.id })
+    const reply = await alice.post('/api/comments', {
+      target,
+      content: doc(`Thanks ${RUN}`),
+      replyingTo: root.body.comment.id,
+    })
     expect(reply.status).toBe(201)
   })
   standard('profile comments are plain (no types)', async () => {
-    const r = await bob.post('/api/comments', { target: { profile_id: alice.id }, content: doc(`x ${RUN}`), type: 'progress update' })
+    const r = await bob.post('/api/comments', {
+      target: { profile_id: alice.id },
+      content: doc(`x ${RUN}`),
+      type: 'progress update',
+    })
     expect(r.status).toBe(400)
   })
   standard('the profile page shows the section', async () => {

@@ -5,8 +5,16 @@ import { beforeAll, describe, expect } from 'bun:test'
 import { anonymous, as, type Client } from '../helpers/http'
 import { smoke, standard } from '../helpers/levels'
 
-const PAGES = ['/admin/users', '/admin/transactions', '/admin/approvals', '/admin/projects', '/admin/tools', '/admin/comment-reports']
-const emails = (html: string) => new Set(html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) ?? []).size
+const PAGES = [
+  '/admin/users',
+  '/admin/transactions',
+  '/admin/approvals',
+  '/admin/projects',
+  '/admin/tools',
+  '/admin/comment-reports',
+]
+const emails = (html: string) =>
+  new Set(html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) ?? []).size
 
 let bob: Client, rita: Client
 beforeAll(async () => {

@@ -365,7 +365,10 @@ describe('I14 get_comments', () => {
 
 describe('I15 recommend_projects', () => {
   // What it answers depends on the server's embedding key (none, or one the local network guard blocks).
-  test.todo('I15 the ranking, and the error pointing to search_projects without an embedding key', () => {})
+  test.todo(
+    'I15 the ranking, and the error pointing to search_projects without an embedding key',
+    () => {}
+  )
 })
 
 describe('I16 search_users and get_user', () => {
@@ -545,5 +548,8 @@ describe('I22 the admin server: hidden and draft projects, ids, emails, Stripe r
       await sql`delete from stripe_txns where id = ${row.id}`
     }
   })
-  test.todo('I22 query_sql and get_database_schema end to end: the local database lacks the role membership production has (the SQL function is checked in tests/ai-reference/db/api.test.ts)', () => {})
+  test.todo(
+    'I22 query_sql and get_database_schema end to end: the local database lacks the role membership production has (the SQL function is checked in tests/ai-reference/db/api.test.ts)',
+    () => {}
+  )
 })

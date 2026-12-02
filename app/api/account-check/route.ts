@@ -9,6 +9,8 @@ export const runtime = 'nodejs'
 export async function POST() {
   const me = await getSignedIn()
   if (!me) return NextResponse.json({ error: 'sign in first' }, { status: 401 })
-  after(() => checkAccount(me.profile, me.admin).catch((e) => console.error('account check failed:', e)))
+  after(() =>
+    checkAccount(me.profile, me.admin).catch((e) => console.error('account check failed:', e))
+  )
   return NextResponse.json({ ok: true }, { status: 202 })
 }

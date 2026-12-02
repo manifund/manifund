@@ -84,7 +84,9 @@ export async function classifyProjectSpam(project: {
   const verdict = await classifyJson(SPAM_SYSTEM_PROMPT, text, (parsed) =>
     typeof parsed?.is_spam === 'boolean' ? (parsed as Omit<SpamVerdict, 'model'>) : null
   )
-  return verdict ?? { is_spam: false, confidence: 0, reason: 'classifier unavailable', model: 'none' }
+  return (
+    verdict ?? { is_spam: false, confidence: 0, reason: 'classifier unavailable', model: 'none' }
+  )
 }
 
 async function accountAgeDays(

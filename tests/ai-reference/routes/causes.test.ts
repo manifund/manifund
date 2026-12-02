@@ -154,7 +154,10 @@ describe("R4 R5 a cause's page", () => {
 
 // "Edit cause" and "Edit round" render in the browser only (the editor reads the signed-in session there), so the
 // server's HTML never has them, for admins or anyone.
-test.todo('R6 admins see "Edit cause" on the About tab; nobody else does: needs a browser test (the button renders client-side only)', () => {})
+test.todo(
+  'R6 admins see "Edit cause" on the About tab; nobody else does: needs a browser test (the button renders client-side only)',
+  () => {}
+)
 
 describe('R15 R14 a cause with a fund account has a Donate tab', () => {
   standard("the fund's bio, the donate box and its donations history", async () => {
@@ -170,8 +173,14 @@ describe('R15 R14 a cause with a fund account has a Donate tab', () => {
 
 // The create form renders in the browser only (the server's HTML has the causes as data, not the form), so what it
 // offers needs a browser test; what it saves is checked below (R9, R11) and the 3-cause limit in components (R8).
-test.todo('R8 the create form offers open topics only; the edit form open causes plus those the project has: needs a browser test (the forms render client-side only)', () => {})
-test.todo('R9 open programs are offered, closed ones not; link-only ones only through ?prize=, which preselects: needs a browser test (client-side form)', () => {})
+test.todo(
+  'R8 the create form offers open topics only; the edit form open causes plus those the project has: needs a browser test (the forms render client-side only)',
+  () => {}
+)
+test.todo(
+  'R9 open programs are offered, closed ones not; link-only ones only through ?prize=, which preselects: needs a browser test (client-side form)',
+  () => {}
+)
 
 // What /api/create-project saves (the form's request, as the browser sends it).
 let n = 0

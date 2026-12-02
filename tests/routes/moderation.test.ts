@@ -18,18 +18,28 @@ beforeAll(async () => {
 
 describe('C38 C39 C40 a flagged comment is held', () => {
   smoke('held with a category, an AI report, and nobody notified', async () => {
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: phishing() })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: phishing(),
+    })
     expect(c.status).toBe(201)
     await checked(c.body.comment.id)
-    const [row] = await sql`select held_at, held_categories from comments where id = ${c.body.comment.id}`
+    const [row] =
+      await sql`select held_at, held_categories from comments where id = ${c.body.comment.id}`
     expect(row.held_at).not.toBeNull()
     expect(row.held_categories).toEqual(['scam_phishing'])
-    const reports = await sql`select source, reporter_id, categories from comment_reports where comment_id = ${c.body.comment.id}`
+    const reports =
+      await sql`select source, reporter_id, categories from comment_reports where comment_id = ${c.body.comment.id}`
     expect(reports).toEqual([{ source: 'ai', reporter_id: null, categories: ['scam_phishing'] }])
-    expect((await sql`select 1 from notifications where comment_id = ${c.body.comment.id}`).length).toBe(0)
+    expect(
+      (await sql`select 1 from notifications where comment_id = ${c.body.comment.id}`).length
+    ).toBe(0)
   })
   standard('everyone sees the placeholder; the feed and the API leave it out', async () => {
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: phishing() })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: phishing(),
+    })
     await checked(c.body.comment.id)
     const page = await anonymous().get(`/projects/${w.project.slug}?tab=comments`)
     expect(page.text).toContain('Comment hidden pending review')
@@ -39,33 +49,55 @@ describe('C38 C39 C40 a flagged comment is held', () => {
     expect(mine?.held_categories).toEqual(['scam_phishing'])
   })
   standard('C42 the author can’t edit a held comment', async () => {
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: phishing() })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: phishing(),
+    })
     await checked(c.body.comment.id)
-    const e = await bob.patch(`/api/comments/${c.body.comment.id}`, { content: doc(`fixed ${RUN}`) })
+    const e = await bob.patch(`/api/comments/${c.body.comment.id}`, {
+      content: doc(`fixed ${RUN}`),
+    })
     expect(e.status).toBe(409)
   })
 })
 
 describe('C41 the review queue', () => {
   standard('approving lifts the hold and sends the notifications that waited', async () => {
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: phishing() })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: phishing(),
+    })
     await checked(c.body.comment.id)
-    expect((await bob.post(`/api/comments/${c.body.comment.id}/resolve`, { resolution: 'approved' })).status).toBe(403)
-    const r = await rita.post(`/api/comments/${c.body.comment.id}/resolve`, { resolution: 'dismissed' })
+    expect(
+      (await bob.post(`/api/comments/${c.body.comment.id}/resolve`, { resolution: 'approved' }))
+        .status
+    ).toBe(403)
+    const r = await rita.post(`/api/comments/${c.body.comment.id}/resolve`, {
+      resolution: 'dismissed',
+    })
     expect(r.status).toBe(200)
     const [row] = await sql`select held_at from comments where id = ${c.body.comment.id}`
     expect(row.held_at).toBeNull()
-    const [report] = await sql`select resolution from comment_reports where comment_id = ${c.body.comment.id}`
+    const [report] =
+      await sql`select resolution from comment_reports where comment_id = ${c.body.comment.id}`
     expect(report.resolution).toBe('approved')
-    const n = await sql`select reason from notifications where comment_id = ${c.body.comment.id} and recipient_id = ${alice.id}`
+    const n =
+      await sql`select reason from notifications where comment_id = ${c.body.comment.id} and recipient_id = ${alice.id}`
     expect(n.map((x: any) => x.reason)).toEqual(['comment_on_your_project'])
   })
   standard('removing leaves nothing to show', async () => {
-    const c = await bob.post('/api/comments', { target: { project: w.project.id }, content: phishing() })
+    const c = await bob.post('/api/comments', {
+      target: { project: w.project.id },
+      content: phishing(),
+    })
     await checked(c.body.comment.id)
-    const r = await rita.post(`/api/comments/${c.body.comment.id}/resolve`, { resolution: 'removed', reason: 'phishing' })
+    const r = await rita.post(`/api/comments/${c.body.comment.id}/resolve`, {
+      resolution: 'removed',
+      reason: 'phishing',
+    })
     expect(r.status).toBe(200)
-    const [row] = await sql`select content, deleted_at from comments where id = ${c.body.comment.id}`
+    const [row] =
+      await sql`select content, deleted_at from comments where id = ${c.body.comment.id}`
     expect(row.content).toBeNull()
     expect(row.deleted_at).not.toBeNull()
   })
@@ -76,11 +108,21 @@ describe('U4 U5 a held account', () => {
     const mallory = await tempUser('mallory')
     await sql`insert into account_holds (profile_id, checked_username, checked_full_name, held_at, reason, categories, model)
               select id, username, full_name, now(), 'test hold', '{impersonation}', 'test' from profiles where id = ${mallory.id}`
-    const c = await mallory.post('/api/comments', { target: { project: w.project.id }, content: doc(`hello ${RUN}`) })
+    const c = await mallory.post('/api/comments', {
+      target: { project: w.project.id },
+      content: doc(`hello ${RUN}`),
+    })
     expect(c.status).toBe(403)
-    expect((await bob.post(`/api/account-holds/${mallory.id}`, { action: 'clear' })).status).toBe(403)
-    expect((await rita.post(`/api/account-holds/${mallory.id}`, { action: 'clear' })).status).toBe(200)
-    const again = await mallory.post('/api/comments', { target: { project: w.project.id }, content: doc(`hello ${RUN}`) })
+    expect((await bob.post(`/api/account-holds/${mallory.id}`, { action: 'clear' })).status).toBe(
+      403
+    )
+    expect((await rita.post(`/api/account-holds/${mallory.id}`, { action: 'clear' })).status).toBe(
+      200
+    )
+    const again = await mallory.post('/api/comments', {
+      target: { project: w.project.id },
+      content: doc(`hello ${RUN}`),
+    })
     expect(again.status).toBe(201)
   })
 })

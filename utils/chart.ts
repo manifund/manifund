@@ -22,8 +22,7 @@ export type ValueKind = 'Ṁ' | 'percent' | 'amount'
 export type MultiSerializedPoints = { [answerId: string]: [number, number][] }
 /** [x, y, obj] */
 export type SerializedPoint<T = unknown> =
-  | Readonly<[number, number]>
-  | Readonly<[number, number, T | undefined]>
+  Readonly<[number, number]> | Readonly<[number, number, T | undefined]>
 
 export const unserializePoints = <T>(points: SerializedPoint<T>[]) => {
   return points.map(([x, y, obj]) => removeUndefinedProps({ x, y, obj }))

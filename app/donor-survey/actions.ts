@@ -29,9 +29,7 @@ import {
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 export type SaveResult =
-  | { type: 'saved' }
-  | { type: 'existing'; email: string }
-  | { type: 'error'; text: string }
+  { type: 'saved' } | { type: 'existing'; email: string } | { type: 'error'; text: string }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_TEXT = 10_000
