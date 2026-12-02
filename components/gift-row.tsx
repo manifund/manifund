@@ -70,7 +70,7 @@ export function GiftRow(props: {
 }
 
 // "5m ago", "3h ago", "12d ago"; past a month, the date ("Mar 4", or "Mar 2025" in another year).
-export function ShortTime(props: { date: string }) {
+function ShortTime(props: { date: string }) {
   const date = new Date(props.date)
   const now = new Date()
   let text: string

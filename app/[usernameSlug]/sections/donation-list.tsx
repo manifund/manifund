@@ -2,7 +2,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import clsx from 'clsx'
-import { ShortTime } from '@/components/gift-row'
 import { RelativeTime } from '@/components/relative-time'
 import { formatMoneyPrecise } from '@/utils/formatting'
 import { loadMoreDonations, loadMoreTxns } from '../actions'
@@ -35,9 +34,7 @@ export function DonationList(props: {
       {list.total > 0 ? (
         <PagedDonations key={scope} profileId={profileId} scope={scope} {...list} />
       ) : (
-        <p className="text-[15px] text-gray-500">
-          No donations from a personal balance yet.
-        </p>
+        <p className="text-[15px] text-gray-500">No donations from a personal balance yet.</p>
       )}
     </>
   )
@@ -95,26 +92,38 @@ function PagedDonations(props: {
               href={row.href}
               className="group flex items-center gap-3 px-5 py-3 focus:outline-none focus-visible:bg-orange-50"
             >
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[15px] text-gray-900 group-hover:underline">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-normal text-gray-900 group-hover:underline">
                   {row.name}
-                </div>
-                <Subtitle row={row} />
-              </div>
-              <div className="flex-none text-right">
-                <div className="text-[15px] tabular-nums text-gray-900">
-                  {formatMoneyPrecise(row.amount)}
-                </div>
-                {row.date ? (
-                  <div className="text-xs tabular-nums text-gray-500">
-                    <ShortTime date={row.date} />
-                  </div>
-                ) : (
-                  <div className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-px text-xs text-amber-900">
-                    Offer pending
-                  </div>
+                </span>
+                {row.via && (
+                  <span className="block truncate text-[13px] text-gray-500 sm:hidden">
+                    via {row.via.name}
+                  </span>
                 )}
-              </div>
+              </span>
+              {row.via && (
+                <span className="hidden max-w-[40%] flex-none truncate text-[13px] text-gray-500 sm:inline">
+                  via {row.via.name}
+                </span>
+              )}
+              {row.kind !== 'project' && (
+                <span className="hidden flex-none text-[13px] text-gray-500 sm:inline">
+                  {KIND_LABEL[row.kind]}
+                </span>
+              )}
+              {row.date ? (
+                <span className="hidden flex-none whitespace-nowrap text-right text-[13px] text-gray-500 sm:inline">
+                  <RelativeTime date={row.date} />
+                </span>
+              ) : (
+                <span className="flex-none rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
+                  Offer pending
+                </span>
+              )}
+              <span className="w-20 flex-none text-right text-[15px] font-normal tabular-nums text-gray-900">
+                {formatMoneyPrecise(row.amount)}
+              </span>
             </Link>
           </li>
         ))}
@@ -129,24 +138,6 @@ function PagedDonations(props: {
         />
       )}
     </>
-  )
-}
-
-// "Regrantor", "via Community Choice", or both; nothing for a project from their own balance
-function Subtitle(props: { row: DonationRow }) {
-  const { row } = props
-  const kind = row.kind !== 'project' ? KIND_LABEL[row.kind] : null
-  if (!kind && !row.via) return null
-  return (
-    <div className="truncate text-xs text-gray-500">
-      {kind}
-      {kind && row.via && ', '}
-      {row.via && (
-        <>
-          via <span className="text-gray-700">{row.via.name}</span>
-        </>
-      )}
-    </div>
   )
 }
 
