@@ -166,6 +166,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 | 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                           |                                                            |
 | 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged           |                                                            |
 | 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on         |
+| 2026-12-02 | Austin     | `/funds` in the desktop sidebar, after Orgs; not in the phone's bottom bar, which is full                                                        | Funds are worth finding without a direct link              |
 
 ## Open questions
 
