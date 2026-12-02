@@ -50,7 +50,10 @@ export async function insertComment(
     type?: string
   }
 ): Promise<string> {
-  const content = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: c.text ?? 'test' }] }] }
+  const content = {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: c.text ?? 'test' }] }],
+  }
   const [row] = await tx`
     insert into comments (commenter, project, profile_id, content, replying_to, special_type)
     values (${c.by}, ${c.project ?? null}, ${c.profile ?? null}, ${content},

@@ -4,18 +4,18 @@ How comments used to work and how they changed. The current rules are in `README
 
 ## Timeline
 
-| When | Change | Where |
-|---|---|---|
-| 2023-02 | Comments on projects, with the rich-text editor; one level of replies | PR #6 |
-| 2023-03 | Email notifications for new comments | PR #9 |
-| 2023-05 | A regrantor's reasoning becomes a comment, separate from the project description, "so recipients will be able to edit their project's description but not their donor's reasoning" | PR #35 |
-| 2023-06 | Admin approval of grants, with a note to the creator posted as a comment | PR #37 |
-| 2024-01 | Progress updates and final reports as special comments; a reminder after six months without an update | PR #77 |
-| 2024-01 | Following projects: followers hear about top-level comments; commenting follows | PR #78 |
-| 2024-03 | Reactions, including tips in charity money | PR #127 |
-| 2025-05 | See who reacted | PR #150 |
-| 2026-04 | Deleting a comment removes its replies (so an admin can wipe a spam account) | migration `20260417` |
-| 2026-09/10 | The comments rework (below) | this branch |
+| When       | Change                                                                                                                                                                             | Where                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| 2023-02    | Comments on projects, with the rich-text editor; one level of replies                                                                                                              | PR #6                |
+| 2023-03    | Email notifications for new comments                                                                                                                                               | PR #9                |
+| 2023-05    | A regrantor's reasoning becomes a comment, separate from the project description, "so recipients will be able to edit their project's description but not their donor's reasoning" | PR #35               |
+| 2023-06    | Admin approval of grants, with a note to the creator posted as a comment                                                                                                           | PR #37               |
+| 2024-01    | Progress updates and final reports as special comments; a reminder after six months without an update                                                                              | PR #77               |
+| 2024-01    | Following projects: followers hear about top-level comments; commenting follows                                                                                                    | PR #78               |
+| 2024-03    | Reactions, including tips in charity money                                                                                                                                         | PR #127              |
+| 2025-05    | See who reacted                                                                                                                                                                    | PR #150              |
+| 2026-04    | Deleting a comment removes its replies (so an admin can wipe a spam account)                                                                                                       | migration `20260417` |
+| 2026-09/10 | The comments rework (below)                                                                                                                                                        | this branch          |
 
 ## Before the rework
 

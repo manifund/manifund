@@ -22,7 +22,7 @@ const fmt = (x: number, d = 3) => (Number.isFinite(x) ? x.toFixed(d) : '-')
 function ranks(xs: number[]) {
   const o = xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0])
   const r = new Array(xs.length)
-  for (let i = 0; i < o.length; ) {
+  for (let i = 0; i < o.length;) {
     let j = i
     while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++
     for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1

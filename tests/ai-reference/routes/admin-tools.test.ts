@@ -200,7 +200,10 @@ describe('M11 pausing a proposal’s reminders', () => {
 
 // The closing check (/api/close-grants) reads and closes every project in the shared database and needs the cron
 // secret: not something one test file can run safely next to others.
-test.todo('M12 a paused project gets no reminders from the daily closing check (needs the close-grants cron)', () => {})
+test.todo(
+  'M12 a paused project gets no reminders from the daily closing check (needs the close-grants cron)',
+  () => {}
+)
 
 describe('M14 /api/list-users', () => {
   standard("every account's id and email for an admin; anyone else is refused", async () => {

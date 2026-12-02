@@ -10,7 +10,7 @@ bun run dev:dev      # Dev server (dev Supabase)
 bun run dev:local    # Dev server (local Supabase via Docker) - rarely used, see below
 bun run build        # Production build, then `bun check` (warm cache: ~10s)
 bun check            # Type check only (~1s; Bun 1.4 pinned as a dev dependency)
-bun run format       # oxfmt format all files
+bun run format       # bun fmt (config in bunfig.toml [fmt])
 bun run gen-types    # Regenerate Supabase TypeScript types
 ```
 
@@ -50,8 +50,7 @@ proxy.ts          # Next.js 16 middleware (session refresh, JWT validation)
 Before changing how an area behaves, read its doc in `docs/product/<area>/README.md` (rules have ids like `C12`;
 tests name them) and update it in the same branch. How we work and write docs: `docs/README.md`.
 
-`docs/ai-reference/<area>/` describes areas that have no product doc yet. Agents wrote it from the code (October
-2026) and the team hasn't reviewed it. Ignore it unless asked: then use it or its tests (`bun run test:ai-reference`),
+`docs/ai-reference/<area>/` describes areas that have no product doc yet. Agents wrote it from the code (October 2026) and the team hasn't reviewed it. Ignore it unless asked: then use it or its tests (`bun run test:ai-reference`),
 and update it. When an area gets a real product doc, move what's still true into `docs/product/<area>/`.
 
 ## Shipping changes
@@ -59,10 +58,11 @@ and update it. When an area gets a real product doc, move what's still true into
 Small, low-risk, or easily-reversible changes go straight to `main`: commit and push, no PR.
 This covers UI/copy/styling tweaks, small bug fixes, and docs, usually
 under ~150 lines and limited to presentation.
-Before pushing: `bun run build` (or typecheck + lint) passes, and any
+Before pushing: `bun run build` (or at least `bun check`) passes, and any
 touched product doc is updated.
 
 Open a PR instead for anything involving:
+
 - DB schema, migrations, RLS, or `db/database.types.ts`
 - Money movement (txns, bids, Mercury, withdrawals, grants logic)
 - Auth, permissions, admin powers, or API/MCP contracts
@@ -70,14 +70,15 @@ Open a PR instead for anything involving:
 
 ## Code Style
 
-- **oxfmt:** 2-space indent, no semicolons, single quotes, trailing commas
+- **bun fmt:** 2-space indent, no semicolons, single quotes, trailing commas, 100 columns
 - **Files:** kebab-case (`profile-card.tsx`)
 - **Components:** PascalCase (`ProfileHeader`)
 - **Functions:** camelCase (`getProjectBySlug`)
 - **Constants:** UPPER_SNAKE_CASE (`CENTS_PER_DOLLAR`)
 - **Types:** PascalCase, often with compound/variant names (`FullProject`, `ProjectAndProfile`)
 - **Imports:** Use `@/` path alias (maps to project root)
-- **ESLint rules:** `@typescript-eslint/no-floating-promises: error`, `require-await: error`
+- **Lint rules** (bunfig.toml `[lint]`): `@typescript-eslint/no-floating-promises: error`, `require-await: error`.
+  `bun lint` is only in Bun canary for now: `bunx bun@canary lint`
 
 ## Key Patterns
 

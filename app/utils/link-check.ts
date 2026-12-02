@@ -10,7 +10,9 @@ const BRANDS = ['manifund', 'stripe', 'paypal', 'coinbase', 'mercury', 'google']
 const CONTAINED_BRANDS = ['manifund', 'paypal', 'coinbase']
 // Domain-like link text only counts when it ends in a common TLD, so "Node.js" isn't a domain.
 const TEXT_TLDS = new Set(
-  'com org net io ai co gov edu app dev xyz info me us uk ca de fr eu ly gl to site online top'.split(' ')
+  'com org net io ai co gov edu app dev xyz info me us uk ca de fr eu ly gl to site online top'.split(
+    ' '
+  )
 )
 // The real sites for each brand; anything else carrying the brand name is a lookalike.
 const BRAND_DOMAINS = new Set([
@@ -82,7 +84,9 @@ function editDistance(a: string, b: string) {
         d[i][j - 1] + 1,
         d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
         // a swap of two neighbouring letters is one typo (coinbsae)
-        i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : Infinity
+        i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]
+          ? d[i - 2][j - 2] + 1
+          : Infinity
       )
   return d[a.length][b.length]
 }
@@ -110,7 +114,9 @@ export function suspiciousLink({ href, text }: LinkRef): string | null {
     const name = labels.length > 1 ? labels[labels.length - 2] : host
     for (const brand of BRANDS) {
       // stripe.com.example.io, or paypal-login.example
-      if (labels.some((l) => l === brand || (CONTAINED_BRANDS.includes(brand) && l.includes(brand))))
+      if (
+        labels.some((l) => l === brand || (CONTAINED_BRANDS.includes(brand) && l.includes(brand)))
+      )
         return `imitates ${brand} (${host})`
       const near = brand === 'manifund' ? 2 : 1
       if (name !== brand && name.length >= 5 && editDistance(name, brand) <= near)

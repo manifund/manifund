@@ -24,7 +24,9 @@ for (const doc of docs) {
     const where = testText.filter(([, t]) => re.test(t)).map(([f]) => f.replace(/^tests\//, ''))
     const todo = testText.some(([, t]) => new RegExp(`todo\\([^)]*${id}\\b`).test(t))
     if (!where.length) missing++
-    console.log(`  ${id.padEnd(4)} ${where.length ? where.join(', ') : todo ? '(todo)' : '— no test'}`)
+    console.log(
+      `  ${id.padEnd(4)} ${where.length ? where.join(', ') : todo ? '(todo)' : '— no test'}`
+    )
   }
 }
 console.log(`\n${missing} rule(s) without a test`)

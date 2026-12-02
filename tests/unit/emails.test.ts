@@ -11,15 +11,21 @@ const base = {
 
 describe('C22 notification emails', () => {
   test('comments and replies use the new-comment email, mentions their own', () => {
-    expect(emailFor({ ...base, reason: 'comment_on_your_project' }).templateId).toBe(TEMPLATE_IDS.NEW_COMMENT)
+    expect(emailFor({ ...base, reason: 'comment_on_your_project' }).templateId).toBe(
+      TEMPLATE_IDS.NEW_COMMENT
+    )
     expect(emailFor({ ...base, reason: 'reply_to_you' }).templateId).toBe(TEMPLATE_IDS.NEW_COMMENT)
-    expect(emailFor({ ...base, reason: 'mention' }).templateId).toBe(TEMPLATE_IDS.COMMENT_WITH_MENTION)
+    expect(emailFor({ ...base, reason: 'mention' }).templateId).toBe(
+      TEMPLATE_IDS.COMMENT_WITH_MENTION
+    )
   })
   test('progress updates and final reports say what they are', () => {
     const e = emailFor({ ...base, reason: 'progress_update' })
     expect(e.templateId).toBe(TEMPLATE_IDS.GENERIC_NOTIF_HTML)
     expect(String(e.model.subject)).toContain('Update posted')
-    expect(String(emailFor({ ...base, reason: 'final_report' }).model.subject)).toContain('Final report')
+    expect(String(emailFor({ ...base, reason: 'final_report' }).model.subject)).toContain(
+      'Final report'
+    )
   })
   test('titles are escaped in hand-built email HTML', () => {
     const html = String(emailFor({ ...base, reason: 'progress_update' }).model.htmlContent)

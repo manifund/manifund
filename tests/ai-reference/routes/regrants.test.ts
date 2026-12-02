@@ -203,7 +203,10 @@ describe('G12 only admins issue verdicts', () => {
     })
     expect(r.status).toBe(404)
   })
-  test.todo("G12 an admin without a profile name gets 500 and nothing changes: needs an admin account without a name (admins come from the server's environment; rita is shared)", () => {})
+  test.todo(
+    "G12 an admin without a profile name gets 500 and nothing changes: needs an admin account without a name (admins come from the server's environment; rita is shared)",
+    () => {}
+  )
 })
 
 describe('G13 G9 approving a grant that has its minimum and a signed agreement activates it', () => {

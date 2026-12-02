@@ -11,7 +11,7 @@ const missingPostHogVariable = !NEXT_PUBLIC_POSTHOG_KEY
 
 if (missingPostHogVariable && process.env.NODE_ENV === 'development') {
   throw new Error(
-    `${missingPostHogVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingPostHogVariable} is configured`,
+    `${missingPostHogVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingPostHogVariable} is configured`
   )
 }
 

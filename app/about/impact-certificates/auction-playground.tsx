@@ -269,9 +269,7 @@ function BidResult(props: { amountPaid: number; resolvedValuation: number }) {
   }
   return (
     <div className="flex text-emerald-500">
-      <ArrowRightIcon className="relative top-1 mx-3 h-5 w-5" />${formatLargeNumber(
-        amountPaid
-      )} for{' '}
+      <ArrowRightIcon className="relative top-1 mx-3 h-5 w-5" />${formatLargeNumber(amountPaid)} for{' '}
       {formatLargeNumber((amountPaid / resolvedValuation) * 100)}% ownership
     </div>
   )

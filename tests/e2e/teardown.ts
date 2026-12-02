@@ -9,5 +9,8 @@ export default async function teardown() {
     await rest(`projects?id=eq.${id}`, 'DELETE')
   }
   // Profile comments made by browser tests carry the marker in their text.
-  await rest(`comments?profile_id=not.is.null&content->content->0->content->0->>text=like.*e2e-*`, 'DELETE')
+  await rest(
+    `comments?profile_id=not.is.null&content->content->0->content->0->>text=like.*e2e-*`,
+    'DELETE'
+  )
 }

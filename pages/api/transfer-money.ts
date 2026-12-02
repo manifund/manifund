@@ -117,7 +117,9 @@ export default async function handler(req: NextRequest) {
   }
   // F16: a fund's gift names the person who directed it, e.g. "Alice via Community Choice"
   const actor = donor.type === 'fund' ? await getProfileById(supabaseAdmin, user.id) : null
-  const donorName = actor ? `${actor.full_name || actor.username} via ${donor.full_name}` : donor.full_name
+  const donorName = actor
+    ? `${actor.full_name || actor.username} via ${donor.full_name}`
+    : donor.full_name
   if (projectId) {
     const project = await getProjectById(supabaseAdmin, projectId)
     const postmarkVars = {

@@ -19,7 +19,10 @@ export const env = {
   anonKey: get('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
   serviceKey: get('SUPABASE_SERVICE_ROLE_KEY'),
   // The dev server's log (local-dev writes next-<port>.log), to check warnings; optional.
-  serverLog: get('TEST_SERVER_LOG', join(import.meta.dir, '..', '..', '..', '..', 'local-dev', `next-${get('PORT', '3002')}.log`)),
+  serverLog: get(
+    'TEST_SERVER_LOG',
+    join(import.meta.dir, '..', '..', '..', '..', 'local-dev', `next-${get('PORT', '3002')}.log`)
+  ),
   baseUrl: get('TEST_BASE_URL', `http://localhost:${get('PORT', '3002')}`),
   password: get('TEST_PASSWORD', 'localpass123'),
   // The dev server's cron secret (local-dev writes a local value), for cron routes.

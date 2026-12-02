@@ -39,7 +39,8 @@ describe('C24 two senders never email the same notification', () => {
 
     const first = sql
       .begin(async (tx: Tx) => {
-        const rows = await tx`select id from claim_notification_emails(${commentId}, '0 seconds', 2)`
+        const rows =
+          await tx`select id from claim_notification_emails(${commentId}, '0 seconds', 2)`
         firstClaimed(rows.map((r: any) => r.id))
         await firstMayFinish // keep the rows locked
         throw new Done()
@@ -51,7 +52,8 @@ describe('C24 two senders never email the same notification', () => {
     const a = await firstHasClaimed
     const b = await sql
       .begin(async (tx: Tx) => {
-        const rows = await tx`select id from claim_notification_emails(${commentId}, '0 seconds', 50)`
+        const rows =
+          await tx`select id from claim_notification_emails(${commentId}, '0 seconds', 50)`
         throw Object.assign(new Done(), { ids: rows.map((r: any) => r.id) })
       })
       .catch((e: unknown) => (e as any).ids as string[])
@@ -63,17 +65,23 @@ describe('C24 two senders never email the same notification', () => {
     expect(a).not.toContain(b[0])
   })
 
-  standard('a claim stuck for over 10 minutes (a sender that died) is picked up again', async () => {
-    await pending()
-    await sql`update notifications set email_status = 'sending', email_claimed_at = now() - interval '11 minutes'
+  standard(
+    'a claim stuck for over 10 minutes (a sender that died) is picked up again',
+    async () => {
+      await pending()
+      await sql`update notifications set email_status = 'sending', email_claimed_at = now() - interval '11 minutes'
               where comment_id = ${commentId} and recipient_id = ${p.alice.id}`
-    await sql`update notifications set email_status = 'sending', email_claimed_at = now() - interval '1 minute'
+      await sql`update notifications set email_status = 'sending', email_claimed_at = now() - interval '1 minute'
               where comment_id = ${commentId} and recipient_id = ${p.rita.id}`
-    await sql`update notifications set email_status = 'sent' where comment_id = ${commentId} and recipient_id = ${p.bob.id}`
-    const claimed = await sql.begin(async (tx: Tx) => {
-      const rows = await tx`select recipient_id from claim_notification_emails(${commentId}, '0 seconds', 50)`
-      throw Object.assign(new Done(), { ids: rows.map((r: any) => r.recipient_id) })
-    }).catch((e: unknown) => (e as any).ids as string[])
-    expect(claimed).toEqual([p.alice.id])
-  })
+      await sql`update notifications set email_status = 'sent' where comment_id = ${commentId} and recipient_id = ${p.bob.id}`
+      const claimed = await sql
+        .begin(async (tx: Tx) => {
+          const rows =
+            await tx`select recipient_id from claim_notification_emails(${commentId}, '0 seconds', 50)`
+          throw Object.assign(new Done(), { ids: rows.map((r: any) => r.recipient_id) })
+        })
+        .catch((e: unknown) => (e as any).ids as string[])
+      expect(claimed).toEqual([p.alice.id])
+    }
+  )
 })

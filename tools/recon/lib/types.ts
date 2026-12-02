@@ -46,11 +46,7 @@ export type BankTxn = {
 }
 
 export type MatchKind =
-  | 'auto'
-  | 'manual'
-  | 'internal_transfer'
-  | 'no_counterpart'
-  | 'offplatform_payment'
+  'auto' | 'manual' | 'internal_transfer' | 'no_counterpart' | 'offplatform_payment'
 
 export type Match = {
   id: string

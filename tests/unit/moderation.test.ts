@@ -61,7 +61,12 @@ describe('C40 a revealed phishing comment shows links as text', () => {
 })
 
 describe('U3 a rename is checked again', () => {
-  const hold = { checked_username: 'maya', checked_full_name: 'Maya L', held_at: null, cleared_at: null }
+  const hold = {
+    checked_username: 'maya',
+    checked_full_name: 'Maya L',
+    held_at: null,
+    cleared_at: null,
+  }
   test('never checked, or a changed username or name, is stale', () => {
     expect(isStale({ username: 'maya', full_name: 'Maya L' }, null)).toBe(true)
     expect(isStale({ username: 'manifund_team', full_name: 'Maya L' }, hold)).toBe(true)

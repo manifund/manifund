@@ -236,9 +236,7 @@ export async function syncProjectScores(
     // One-to-one relation: PostgREST returns an object when the FK is the PK,
     // but an array otherwise - handle both
     const scores = project.project_scores as
-      | { content_hash: string | null }
-      | { content_hash: string | null }[]
-      | null
+      { content_hash: string | null } | { content_hash: string | null }[] | null
     const existingHash =
       (Array.isArray(scores) ? scores[0]?.content_hash : scores?.content_hash) ?? null
     if (force || !existingHash) {

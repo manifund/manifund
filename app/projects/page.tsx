@@ -27,11 +27,9 @@ export default async function Projects(props: {
   const [network, mySearches] = user
     ? await Promise.all([
         networkFor(supabase, user.id),
-        listMySavedSearches(supabase, user.id).then(
-          (searches): MySavedSearches => ({
-            searches: searches.map((s) => ({ id: s.id, query: s.query })),
-          })
-        ),
+        listMySavedSearches(supabase, user.id).then((searches): MySavedSearches => ({
+          searches: searches.map((s) => ({ id: s.id, query: s.query })),
+        })),
       ])
     : [undefined, null]
 

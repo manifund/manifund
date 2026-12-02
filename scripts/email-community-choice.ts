@@ -148,9 +148,7 @@ function firstName(name?: string) {
 }
 
 type Block =
-  | { kind: 'p'; text: string }
-  | { kind: 'h'; text: string }
-  | { kind: 'ul'; items: string[] }
+  { kind: 'p'; text: string } | { kind: 'h'; text: string } | { kind: 'ul'; items: string[] }
 
 function parseBlocks(body: string): Block[] {
   const blocks: Block[] = []

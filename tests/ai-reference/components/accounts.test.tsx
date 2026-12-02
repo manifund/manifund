@@ -161,7 +161,10 @@ describe('S12 a reset link goes through /auth/callback to the new-password page'
     ])
     expect(result.type).toBe('success')
   })
-  test.todo('S12 the new password is typed twice, matching, at least 6 characters (needs a browser)', () => {})
+  test.todo(
+    'S12 the new password is typed twice, matching, at least 6 characters (needs a browser)',
+    () => {}
+  )
 })
 
 describe('S3 Google brings people back to where they were going', () => {
@@ -170,7 +173,8 @@ describe('S3 Google brings people back to where they were going', () => {
     const result = await withAuth(
       {
         signInWithOAuth: async (a: any) => (
-          (asked = a), { data: { url: 'https://accounts.example/o' }, error: null }
+          (asked = a),
+          { data: { url: 'https://accounts.example/o' }, error: null }
         ),
       },
       () => actions.signInWithGoogle(next)
@@ -196,6 +200,9 @@ describe('S3 Google brings people back to where they were going', () => {
 
 describe('Not testable without Google or a browser', () => {
   test.todo('S6 Continue with Google creates the account on first use (needs Google)', () => {})
-  test.todo('S14 email accounts change their password on /edit-profile; Google accounts see no form (needs a browser)', () => {})
+  test.todo(
+    'S14 email accounts change their password on /edit-profile; Google accounts see no form (needs a browser)',
+    () => {}
+  )
   test.todo('S15 signing out lands on the home page, signed out (needs a browser)', () => {})
 })

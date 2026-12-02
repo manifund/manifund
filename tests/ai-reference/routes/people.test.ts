@@ -62,8 +62,14 @@ describe('E6 /edit-profile edits your own profile', () => {
   })
 })
 
-test.todo('E7 username and full name required, regrantors also need a bio and an avatar: checks in the browser form only (needs a browser test)', () => {})
-test.todo('E8 the username is saved with spaces as dashes and other characters dropped: done in the browser form only (needs a browser test)', () => {})
+test.todo(
+  'E7 username and full name required, regrantors also need a bio and an avatar: checks in the browser form only (needs a browser test)',
+  () => {}
+)
+test.todo(
+  'E8 the username is saved with spaces as dashes and other characters dropped: done in the browser form only (needs a browser test)',
+  () => {}
+)
 
 describe('E9 after a rename, the profile is at its new address', () => {
   // Save as the form does (with the person's own session), then load the pages.

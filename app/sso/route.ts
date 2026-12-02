@@ -37,7 +37,10 @@ export async function GET(request: NextRequest) {
   if (!session) {
     // Log in, then come back here to complete the handoff.
     const login = new URL('/login', url.origin)
-    login.searchParams.set('next', `/sso?next=${encodeURIComponent(next)}&then=${encodeURIComponent(then)}`)
+    login.searchParams.set(
+      'next',
+      `/sso?next=${encodeURIComponent(next)}&then=${encodeURIComponent(then)}`
+    )
     return NextResponse.redirect(login)
   }
 

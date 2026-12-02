@@ -103,8 +103,7 @@ export async function getAllowanceFund(
 }
 
 export type ClaimResult =
-  | { ok: true; allowance: FundAllowance }
-  | { ok: false; error: 'already_claimed' | 'cap_reached' }
+  { ok: true; allowance: FundAllowance } | { ok: false; error: 'already_claimed' | 'cap_reached' }
 
 // Inserts an allowance if it fits under the round's cap (F15); the check and insert are one transaction
 // (claim_fund_allowance), so simultaneous claims can't overshoot. Needs the service-role client.
@@ -180,9 +179,7 @@ export async function getClaimedTotal(supabase: SupabaseClient, fundId: string) 
 // Who may give as a fund (F2, F14): its admins without a limit, and Community Choice allowance holders up to what
 // they have left, only to projects, only while the round is open.
 export type FundGiver =
-  | { kind: 'admin' }
-  | { kind: 'allowance'; allowance: AllowanceSummary; open: boolean }
-  | null
+  { kind: 'admin' } | { kind: 'allowance'; allowance: AllowanceSummary; open: boolean } | null
 
 export async function getFundGiver(
   supabase: SupabaseClient,

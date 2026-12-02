@@ -78,8 +78,14 @@ describe('W1 card deposits: a checkout session for the signed-in person', () => 
       expect(await txnsOf(grantee.id, 'deposit')).toEqual([])
     }
   )
-  test.todo('W1 the session is created for the signed-in person, whatever userId the request sends (needs Stripe)', () => {})
-  test.todo('W1 the deposit box asks for $10 to $50,000 (client-side modal, not in the page HTML; needs a browser test)', () => {})
+  test.todo(
+    'W1 the session is created for the signed-in person, whatever userId the request sends (needs Stripe)',
+    () => {}
+  )
+  test.todo(
+    'W1 the deposit box asks for $10 to $50,000 (client-side modal, not in the page HTML; needs a browser test)',
+    () => {}
+  )
 })
 
 describe("W2 Stripe's webhook needs Stripe's signature", () => {
@@ -110,11 +116,17 @@ describe('W4 deposited money is charity money', () => {
       expect(stat(html, 'cash balance')).toContain('$0')
     }
   )
-  test.todo('W4 the deposit box says deposited money can be given, not withdrawn (client-side modal; needs a browser test)', () => {})
+  test.todo(
+    'W4 the deposit box says deposited money can be given, not withdrawn (client-side modal; needs a browser test)',
+    () => {}
+  )
 })
 
 describe('W6 larger gifts go through forms outside the site', () => {
-  test.todo('W6 the deposit box points to wire, crypto and DAFs, and from $10,000 suggests them (client-side modal; needs a browser test)', () => {})
+  test.todo(
+    'W6 the deposit box points to wire, crypto and DAFs, and from $10,000 suggests them (client-side modal; needs a browser test)',
+    () => {}
+  )
 })
 
 describe('W8 only cash can be withdrawn; two ways', () => {
@@ -139,7 +151,10 @@ describe('W8 only cash can be withdrawn; two ways', () => {
 })
 
 // Only a test.todo, so `bun run test:rules` shows the rule as still to test.
-test.todo('W9 the withdraw txn is written first, then the balance re-checked (two at once: one refused with 409): both payout routes stop before that locally (Stripe account lookup blocked; Mercury refuses outside production)', () => {})
+test.todo(
+  'W9 the withdraw txn is written first, then the balance re-checked (two at once: one refused with 409): both payout routes stop before that locally (Stripe account lookup blocked; Mercury refuses outside production)',
+  () => {}
+)
 
 describe('W11 setting up a Stripe account', () => {
   standard('visitors are refused; a failed Stripe call saves no account id', async () => {
@@ -152,7 +167,10 @@ describe('W11 setting up a Stripe account', () => {
       await sql`select stripe_connect_id from profiles where id = ${grantee.id}`
     expect(stripe_connect_id).toBeNull()
   })
-  test.todo('W11 an Express account with their email is created, saved on their profile, and they go to onboarding (needs Stripe)', () => {})
+  test.todo(
+    'W11 an Express account with their email is created, saved on their profile, and they go to onboarding (needs Stripe)',
+    () => {}
+  )
 })
 
 describe('W12 Stripe withdrawals: who and how much', () => {
@@ -183,11 +201,17 @@ describe('W12 Stripe withdrawals: who and how much', () => {
       }
     }
   )
-  test.todo('W12 an account without payouts enabled is told to finish onboarding; an amount of 0 or over the cash balance is refused (checked after Stripe confirms the account: needs Stripe)', () => {})
+  test.todo(
+    'W12 an account without payouts enabled is told to finish onboarding; an amount of 0 or over the cash balance is refused (checked after Stripe confirms the account: needs Stripe)',
+    () => {}
+  )
 })
 
 // Only a test.todo, so `bun run test:rules` shows the rule as still to test.
-test.todo('W13 a transfer to their account and a stripe_txns row; a failed transfer deletes the withdraw txn and alerts the team (needs Stripe)', () => {})
+test.todo(
+  'W13 a transfer to their account and a stripe_txns row; a failed transfer deletes the withdraw txn and alerts the team (needs Stripe)',
+  () => {}
+)
 
 describe('W14 Mercury withdrawals run only in production', () => {
   smoke(
@@ -204,7 +228,10 @@ describe('W14 Mercury withdrawals run only in production', () => {
       ).toHaveLength(0)
     }
   )
-  test.todo('W14 in production: refused without Mercury keys (503), and only admins while MERCURY_ENABLED is off; a request reserves the balance and creates the invite (needs production and Mercury)', () => {})
+  test.todo(
+    'W14 in production: refused without Mercury keys (503), and only admins while MERCURY_ENABLED is off; a request reserves the balance and creates the invite (needs production and Mercury)',
+    () => {}
+  )
 })
 
 describe('W18 the withdrawal page shows the person their own request', () => {
@@ -256,8 +283,14 @@ describe('W23 W24 the Mercury crons', () => {
     expect(nudge.status).toBe(200)
     expect(nudge.body).toBe('not prod')
   })
-  test.todo("W23 the hourly sync needs the cron secret; ?requestId= refreshes only the signed-in person's own request (production only)", () => {})
-  test.todo('W24 reminder emails after 24 hours then every 3 days; team alerts after 2 days then every 3 (production only)', () => {})
+  test.todo(
+    "W23 the hourly sync needs the cron secret; ?requestId= refreshes only the signed-in person's own request (production only)",
+    () => {}
+  )
+  test.todo(
+    'W24 reminder emails after 24 hours then every 3 days; team alerts after 2 days then every 3 (production only)',
+    () => {}
+  )
 })
 
 describe("W25 Mercury's webhook without a configured secret", () => {

@@ -7,11 +7,7 @@ import { formatDistanceToNow } from 'date-fns'
 export function RelativeTime(props: { date: string | Date; className?: string }) {
   const { date, className } = props
   return (
-    <span
-      suppressHydrationWarning
-      className={className}
-      title={new Date(date).toLocaleString()}
-    >
+    <span suppressHydrationWarning className={className} title={new Date(date).toLocaleString()}>
       {formatDistanceToNow(new Date(date), { addSuffix: true })}
     </span>
   )
