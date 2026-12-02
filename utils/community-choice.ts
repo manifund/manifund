@@ -14,7 +14,7 @@ export const CC_CAP = 100_000
 export const CC_ROLE_AMOUNT = 50
 export const CC_REVIEWER_AMOUNT = 100
 export const CC_REVIEW_MIN_WORDS = 250
-// Preset amounts in the giving widget when giving Community Choice money
+// Preset amounts in the giving widget when giving from the Community Choice fund, as a participant or an admin
 export const CC_PRESETS = [50, 100, 200, 500]
 // Insider: had a Manifund account before the round.
 export const CC_INSIDER_BEFORE = new Date('2026-12-01T00:00:00Z')
