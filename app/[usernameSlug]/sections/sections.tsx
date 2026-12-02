@@ -4,7 +4,7 @@ import { GiftIcon, HeartIcon } from '@heroicons/react/20/solid'
 import { getResponseByProfileId } from '@/db/donor-survey'
 import { Profile } from '@/db/profile'
 import { createServerSupabaseClient } from '@/db/supabase-server'
-import { getFollowing, isFollowing } from '@/db/profile-follows'
+import { isFollowing } from '@/db/profile-follows'
 import { RichContent } from '@/components/editor'
 import { DonateBox } from '@/components/donate-box'
 import { FollowButton } from '@/components/follows/follow-button'
@@ -23,9 +23,11 @@ import {
   filterDonations,
   getLedger,
   getProfileComments,
+  getProfileFollowing,
   getProfileProjects,
   getViewer,
   getViewerFunds,
+  hasPublicDonorPage,
 } from '../profile-data'
 import { ProjectGrid } from './project-grid'
 import { CommentList } from './comment-list'
@@ -57,15 +59,12 @@ export const SECTIONS = [
 // (The Following list's own followingCount lives in a client module, which the server can't call.)
 const followingCount = (f: Following) => f.people.length + f.projects.length + f.searches.length
 
-const getFollowingFor = async (profileId: string, isOwn: boolean) =>
-  getFollowing(await createServerSupabaseClient(), profileId, isOwn)
-
 async function sectionCounts(profile: Profile, isOwn: boolean) {
   const [ledger, projects, comments, following] = await Promise.all([
     getLedger(profile.id, profile.accreditation_status, isOwn),
     getProfileProjects(profile.id, isOwn),
     getProfileComments(profile.id, isOwn),
-    getFollowingFor(profile.id, isOwn),
+    getProfileFollowing(profile.id, isOwn),
   ])
   const legacy = ledger.proposalBids.length + ledger.activeBids.length + ledger.investments.length
   return {
@@ -159,8 +158,10 @@ export async function HeaderActions({ profile, isOwn }: Props) {
 
 // Their donor survey answers, when public, and for the donor themself so they can find the page
 export async function DonorLink({ profile, isOwn }: Props) {
-  const response = await getResponseByProfileId(profile.id)
-  if (!response || !(response.is_public || isOwn)) return null
+  const show = isOwn
+    ? !!(await getResponseByProfileId(profile.id))
+    : await hasPublicDonorPage(profile.id)
+  if (!show) return null
   return (
     <Link
       href={`/${profile.username}/donor`}
@@ -181,7 +182,7 @@ const showsBalance = (profile: Profile, isOwn: boolean, ledger: { txns: unknown[
 // they follow (F9)
 export async function AboutSection({ profile, isOwn }: Props) {
   const [following, ledger, viewerFunds] = await Promise.all([
-    getFollowingFor(profile.id, isOwn),
+    getProfileFollowing(profile.id, isOwn),
     getLedger(profile.id, profile.accreditation_status, isOwn),
     profile.regranter_status && !isOwn ? getViewerFunds() : null,
   ])

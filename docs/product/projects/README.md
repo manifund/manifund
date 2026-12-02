@@ -98,6 +98,10 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
   page under a sticky section bar, as on org pages. Old tab links (`?tab=<id>`), which emails, the digest and
   notifications use (`?tab=comments#<comment id>`, `?tab=bids`, `?tab=shareholders#tabs`), scroll to that section; a
   comment's own `#<id>` scrolls to the comment.
+- **P35** Signed-out visitors see a project's page and the homepage feed as they were up to a minute ago; signed-in
+  people see them live, so what they just did shows at once. Crawlers are signed-out visitors: twice (28 Nov and
+  1 Dec 2026) a burst of them reading uncached pages took the database down. Cause counts may be five minutes old,
+  for everyone. Parallel AI's crawler (ShapBot) is welcome but asked to wait 2 seconds between pages (`robots.txt`).
 
 ## Progress updates and accountability
 

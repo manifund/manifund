@@ -6,16 +6,24 @@ import { FeedTabs } from './feed-tabs'
 import { countFeedComments, getRecentFullComments } from '@/db/comment'
 import { getRecentFullTxns } from '@/db/txn'
 import { getRecentFullBids } from '@/db/bid'
-import { listSimpleCauses } from '@/db/cause'
 import { listProjects } from '@/db/project'
-import { getHotProjectsCached } from '@/db/project-cached'
+import {
+  countFeedCommentsCached,
+  getHotProjectsCached,
+  getRecentFullBidsCached,
+  getRecentFullCommentsCached,
+  getRecentFullTxnsCached,
+  listProjectsCached,
+  listSimpleCausesCached,
+} from '@/db/project-cached'
 import { LandingSection } from './landing-section'
 import { listMySavedSearches } from '@/db/profile-follows'
 import { networkFor } from '@/db/network'
 import type { NetworkActivity } from '@/components/follows/network-tag'
 import type { MySavedSearches } from '@/components/follows/save-search'
 
-// Page is dynamic due to cookies(), but listProjects is cached for 30s
+// The page is dynamic (it reads the session cookie), so the data it reads for signed-out visitors is cached
+// instead (P35)
 
 export default async function Projects(props: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
@@ -77,10 +85,12 @@ async function AsyncFeedTabs({
   const start = (page - 1) * PAGE_SIZE
 
   const supabase = createPublicSupabaseClient()
+  // Signed out, the feed comes from a copy up to a minute old (P35); signed in, it's read live
+  const cached = !userId
   // The cached hot projects render first; the full list streams in to the same FeedTabs, so
   // nothing remounts and a search being typed survives the swap.
   const allProjects = shouldLoadProjects
-    ? listProjects(supabase).catch((error) => {
+    ? (cached ? listProjectsCached() : listProjects(supabase)).catch((error) => {
         console.error('Failed to load all projects for the home feed', error)
         return null
       })
@@ -89,11 +99,21 @@ async function AsyncFeedTabs({
   const [projects, recentComments, commentsTotal, recentDonations, recentBids, causesList] =
     await Promise.all([
       shouldLoadProjects ? getHotProjectsCached() : Promise.resolve([]),
-      getRecentFullComments(supabase, PAGE_SIZE, start, filter),
-      tab === 'comments' ? countFeedComments(supabase, filter) : Promise.resolve(0),
-      getRecentFullTxns(supabase, PAGE_SIZE, start),
-      getRecentFullBids(supabase, PAGE_SIZE, start),
-      listSimpleCauses(supabase),
+      cached
+        ? getRecentFullCommentsCached(PAGE_SIZE, start, filter)
+        : getRecentFullComments(supabase, PAGE_SIZE, start, filter),
+      tab !== 'comments'
+        ? Promise.resolve(0)
+        : cached
+          ? countFeedCommentsCached(filter)
+          : countFeedComments(supabase, filter),
+      cached
+        ? getRecentFullTxnsCached(PAGE_SIZE, start)
+        : getRecentFullTxns(supabase, PAGE_SIZE, start),
+      cached
+        ? getRecentFullBidsCached(PAGE_SIZE, start)
+        : getRecentFullBids(supabase, PAGE_SIZE, start),
+      listSimpleCausesCached(),
     ])
 
   return (

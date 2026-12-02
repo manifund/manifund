@@ -4,7 +4,9 @@ import { unstable_cache } from 'next/cache'
 import { SupabaseClient, User } from '@supabase/supabase-js'
 import { sortBy } from 'es-toolkit'
 import { createPublicSupabaseClient, createServerSupabaseClient } from '@/db/supabase-server'
-import { getProfileById, isAdmin, Profile } from '@/db/profile'
+import { getProfileById, getProfileByUsername, isAdmin, Profile } from '@/db/profile'
+import { getFollowing } from '@/db/profile-follows'
+import { getResponseByProfileId } from '@/db/donor-survey'
 import { BidAndProject } from '@/db/bid'
 import { CommentAndProjectAndRxns } from '@/db/comment'
 import { FullProject, ProjectSummary } from '@/db/project'
@@ -49,6 +51,42 @@ export const getViewer = cache(async () => {
   const email = typeof claims.email === 'string' ? claims.email : undefined
   return { id: claims.sub, email, isAdmin: isAdmin({ email } as User) }
 })
+
+// --- The profile itself ---
+
+// Read by the page and its title. Signed-out visitors (crawlers among them) get a copy up to a minute old (U8); a
+// signed-in viewer reads it live, so a name or username they just changed shows at once.
+const profileCached = unstable_cache(
+  (username: string) => getProfileByUsername(createPublicSupabaseClient(), username),
+  ['profile-by-username'],
+  { revalidate: CACHE_SECONDS }
+)
+
+export const getProfile = cache(async (username: string) =>
+  (await getViewer())
+    ? getProfileByUsername(await createServerSupabaseClient(), username)
+    : profileCached(username)
+)
+
+// What they follow (F9)
+const followingCached = unstable_cache(
+  (profileId: string) => getFollowing(createPublicSupabaseClient(), profileId, false),
+  ['profile-following'],
+  { revalidate: CACHE_SECONDS }
+)
+
+export const getProfileFollowing = cache(async (profileId: string, fresh: boolean) =>
+  fresh
+    ? getFollowing(await createServerSupabaseClient(), profileId, true)
+    : followingCached(profileId)
+)
+
+// Whether their donor survey answers are public. Only this yes or no is cached, never the answers.
+export const hasPublicDonorPage = unstable_cache(
+  async (profileId: string) => !!(await getResponseByProfileId(profileId))?.is_public,
+  ['public-donor-page'],
+  { revalidate: CACHE_SECONDS }
+)
 
 // The viewer's profile and what they can give from: for the donate box and tipping comments
 export const getViewerFunds = cache(async () => {

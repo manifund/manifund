@@ -25,8 +25,9 @@ Until then: the overview is in `../intent.md` ("People"); comments on profiles a
   more" that loads the next 25. A section with nothing in it is left out for visitors; the owner sees it with a
   prompt. Old `?tab=` links scroll to the matching section.
 - **U8** The page shows the header as soon as the profile is read, and streams each section in as its data arrives.
-  Visitors get public data cached for a minute; the owner always reads fresh. Balances and the lists read every
-  txn and bid, past PostgREST's 1,000-row cap.
+  Visitors get public data cached for a minute; the owner always reads fresh. The profile itself is cached only
+  for signed-out visitors, so a name or username someone just changed shows at once (P35). Balances and the lists
+  read every txn and bid, past PostgREST's 1,000-row cap.
 
 ### Account holds
 

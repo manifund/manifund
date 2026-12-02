@@ -3,7 +3,7 @@ import { Cause } from '@/db/cause'
 import { getCommentsByProject } from '@/db/comment'
 import { Profile } from '@/db/profile'
 import { FullProject } from '@/db/project'
-import { getFullSimilarProjectsCached } from '@/db/project-cached'
+import { getCommentsByProjectCached, getFullSimilarProjectsCached } from '@/db/project-cached'
 import { createServerSupabaseClient } from '@/db/supabase-server'
 import { TxnAndProfiles, TxnAndProject } from '@/db/txn'
 import { ProjectTabs } from './project-tabs'
@@ -24,6 +24,8 @@ export async function ProjectTabsSection(props: {
   projectBids: BidAndProfile[]
   projectTxns: TxnAndProfiles[]
   prizeCause?: Cause
+  // A signed-out viewer: comments come from a copy up to a minute old (P35)
+  cached?: boolean
   // Funds the viewer runs: they can withdraw those funds' pending offers (F8)
   adminFundIds?: string[]
 }) {
@@ -35,11 +37,12 @@ export async function ProjectTabsSection(props: {
     projectBids,
     projectTxns,
     prizeCause,
+    cached,
     adminFundIds,
   } = props
   const supabase = await createServerSupabaseClient()
   const [comments, similarProjects, fundGifts] = await Promise.all([
-    getCommentsByProject(supabase, project.id),
+    cached ? getCommentsByProjectCached(project.id) : getCommentsByProject(supabase, project.id),
     getFullSimilarProjectsCached(project.id, 8),
     getFundGifts(supabase, project.id, projectTxns, projectBids),
   ])

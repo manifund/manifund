@@ -1,12 +1,10 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { getProfileByUsername } from '@/db/profile'
-import { createServerSupabaseClient } from '@/db/supabase-server'
 import { SectionNav } from '@/components/section-nav'
 import { fundPath } from '@/utils/funds'
 import { ProfileHeader } from '@/app/[usernameSlug]/profile-header'
-import { getViewer } from '@/app/[usernameSlug]/profile-data'
+import { getProfile, getViewer } from '@/app/[usernameSlug]/profile-data'
 import {
   AboutSection,
   CommentsSection,
@@ -24,7 +22,7 @@ import { OldTabLink } from '@/app/[usernameSlug]/sections/old-tab-link'
 
 export async function generateMetadata(props: { params: Promise<{ usernameSlug: string }> }) {
   const { usernameSlug } = await props.params
-  const profile = await getProfileByUsername(await createServerSupabaseClient(), usernameSlug)
+  const profile = await getProfile(usernameSlug)
   if (!profile) return { title: 'Not found' }
   return { title: profile.full_name || profile.username, description: profile.bio || undefined }
 }
@@ -35,11 +33,7 @@ export default async function UserProfilePage(props: {
   params: Promise<{ usernameSlug: string }>
 }) {
   const { usernameSlug } = await props.params
-  const supabase = await createServerSupabaseClient()
-  const [profile, viewer] = await Promise.all([
-    getProfileByUsername(supabase, usernameSlug),
-    getViewer(),
-  ])
+  const [profile, viewer] = await Promise.all([getProfile(usernameSlug), getViewer()])
   if (!profile) {
     notFound()
   } else if (profile.type === 'fund') {
