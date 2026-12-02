@@ -40,7 +40,7 @@ export function ProjectCardWithBand(props: { project: FullProject; children: Rea
   const { project, children } = props
   return (
     <div className="flex flex-col">
-      <div className="w-fit rounded-t-md bg-amber-100 px-2.5 py-1 text-sm font-light text-amber-950">
+      <div className="w-fit rounded-t-md bg-orange-100 px-2.5 py-1 text-sm font-light text-orange-800">
         {children}
       </div>
       <div className="flex-1 [&>*]:h-full [&>*]:rounded-tl-none">
