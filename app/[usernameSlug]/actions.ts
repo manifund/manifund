@@ -2,6 +2,8 @@
 import { createPublicSupabaseClient, createServerSupabaseClient } from '@/db/supabase-server'
 import {
   PAGE_SIZE,
+  type DonationFilter,
+  filterDonations,
   type Page,
   getCommentsPage,
   getLedger,
@@ -44,10 +46,14 @@ export async function loadMoreComments(profileId: string, offset: number) {
   return getCommentsPage(createPublicSupabaseClient(), profileId, offset)
 }
 
-export async function loadMoreDonations(profileId: string, offset: number, personal = false) {
+export async function loadMoreDonations(
+  profileId: string,
+  offset: number,
+  filter: DonationFilter = 'all'
+) {
   const own = await viewerIsOwner(profileId)
   const ledger = await getLedger(profileId, await accreditation(profileId), own)
-  return slice(personal ? ledger.personalDonations : ledger.donations, offset)
+  return slice(filterDonations(ledger.donations, filter), offset)
 }
 
 export async function loadMoreTxns(profileId: string, offset: number) {

@@ -18,6 +18,9 @@ import { ProposalBids } from '../profile-proposal-bids'
 import { Investments } from '../profile-investments'
 import {
   PAGE_SIZE,
+  type DonationFilter,
+  type DonationRow,
+  filterDonations,
   getLedger,
   getProfileComments,
   getProfileProjects,
@@ -26,7 +29,7 @@ import {
 } from '../profile-data'
 import { ProjectGrid } from './project-grid'
 import { CommentList } from './comment-list'
-import { DonationList, TxnTable } from './donation-list'
+import { DonationList, type DonationView, TxnTable } from './donation-list'
 import { FollowsSummary } from './follows-summary'
 import { HEADING_CLASS, SECTION_CLASS } from './styles'
 
@@ -290,20 +293,40 @@ export async function CommentsSection({ profile, isOwn }: Props) {
   )
 }
 
+// The lists behind the filter pills: all, personal, then each fund they directed gifts from, biggest first.
+// Only "all" when they have directed none, and then no pills are shown.
+function donationViews(donations: DonationRow[]): DonationView[] {
+  const view = (filter: DonationFilter, label: string, fund?: string): DonationView => {
+    const rows = filterDonations(donations, filter)
+    return { filter, label, fund, first: firstPage(rows), total: rows.length }
+  }
+  const funds = new Map<string, { name: string; amount: number }>()
+  for (const row of donations) {
+    if (!row.via) continue
+    const entry = funds.get(row.via.username) ?? { name: row.via.name, amount: 0 }
+    entry.amount += row.amount
+    funds.set(row.via.username, entry)
+  }
+  if (funds.size === 0) return [view('all', 'All')]
+  return [
+    view('all', 'All'),
+    view('personal', 'Personal'),
+    ...[...funds.entries()]
+      .sort((a, b) => b[1].amount - a[1].amount)
+      .map(([username, { name }]) => view(`fund:${username}`, name, username)),
+  ]
+}
+
 export async function DonationsSection({ profile, isOwn }: Props) {
   const ledger = await getLedger(profile.id, profile.accreditation_status, isOwn)
-  const { donations, personalDonations, proposalBids, activeBids, investments } = ledger
+  const { donations, proposalBids, activeBids, investments } = ledger
   const hasLegacy = proposalBids.length + activeBids.length + investments.length > 0
   if (donations.length === 0 && !hasLegacy && !isOwn) return null
   return (
     <section id="donations" className={SECTION_CLASS}>
       <h2 className={HEADING_CLASS}>Donations</h2>
       {donations.length > 0 ? (
-        <DonationList
-          profileId={profile.id}
-          all={{ first: firstPage(donations), total: donations.length }}
-          personal={{ first: firstPage(personalDonations), total: personalDonations.length }}
-        />
+        <DonationList profileId={profile.id} views={donationViews(donations)} />
       ) : (
         !hasLegacy && (
           <p className="text-[15px] text-gray-500">

@@ -85,6 +85,16 @@ export type DonationRow = {
   via: { name: string; username: string } | null // a fund's gift they directed (F16); null: their own money
 }
 
+// Which donations to list: everything, their own balance only, or one fund's gifts they directed
+export type DonationFilter = 'all' | 'personal' | `fund:${string}`
+
+export function filterDonations(rows: DonationRow[], filter: DonationFilter) {
+  if (filter === 'all') return rows
+  if (filter === 'personal') return rows.filter((row) => !row.via)
+  const fund = filter.slice('fund:'.length)
+  return rows.filter((row) => row.via?.username === fund)
+}
+
 export type TxnRow = {
   id: string
   label: string
@@ -108,7 +118,6 @@ export type Ledger = {
   pending: number
   gave: { total: number; projects: number; people: number; since: string | null }
   donations: DonationRow[] // their own gifts and the fund gifts they directed
-  personalDonations: DonationRow[] // from their own balance only
   txns: TxnRow[]
   // Old impact-certificate trading, shown under Donations when someone has any
   proposalBids: BidAndProject[]
@@ -234,10 +243,6 @@ async function buildLedger(
   const viaFund = (fund: Party) =>
     fund ? { name: fund.full_name || fund.username, username: fund.username } : null
   const newestFirst = (a: DonationRow, b: DonationRow) => (b.date ?? '').localeCompare(a.date ?? '')
-  const personalDonations: DonationRow[] = [
-    ...pendingOffers.map((bid) => offerRow(bid, null)),
-    ...given.map((txn) => giftRow(txn, null)),
-  ]
   // Pending offers first, then gifts, newest first, theirs and the fund's mixed together
   const donations: DonationRow[] = [
     ...[
@@ -292,7 +297,6 @@ async function buildLedger(
       since: given.length > 0 ? given[given.length - 1].created_at : null,
     },
     donations,
-    personalDonations,
     txns: txnRows,
     proposalBids: bids.filter(
       (bid) =>
