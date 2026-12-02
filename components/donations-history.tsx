@@ -11,7 +11,7 @@ import { JSONContent } from '@tiptap/react'
 import { Avatar } from './avatar'
 import { RightCarrotIcon } from './icons'
 import { Row } from './layout/row'
-import { GiverBadge } from './user-link'
+import { GiftRow } from './gift-row'
 import { TextEditor } from './editor'
 import { useTextEditor } from '@/hooks/use-text-editor'
 import { IconButton } from './button'
@@ -37,13 +37,13 @@ export function DonationsHistory(props: {
   return (
     <>
       {donations.length > 0 ? (
-        <>
+        <ul className="divide-y divide-gray-100">
           {sortedDonations.map((txn) => {
             return txn.profiles ? (
               <Donation key={txn.id} txn={txn} replyContext={replyContext} />
             ) : null
           })}
-        </>
+        </ul>
       ) : (
         <p className="mt-3 text-center italic text-gray-500">No donations yet. Be the first!</p>
       )}{' '}
@@ -91,30 +91,26 @@ export function Donation(props: { txn: TxnAndProfiles; replyContext?: ReplyConte
   const [replying, setReplying] = useState(false)
   const canReply = !!replyContext?.userProfile
   return (
-    <div className="rounded p-2">
-      <Row className="justify-between">
-        <Row className="items-center gap-1">
-          <GiverBadge
-            profile={txn.profiles as Profile}
-            actor={txn.actor}
-            projectCreatorId={txn.to_id}
-          />
-          <span className="text-gray-600"> donated </span>
-          <span>{formatMoney(txn.amount)}</span>
-        </Row>
-        <Row className="items-center gap-2">
-          {canReply && (
-            <button
-              onClick={() => setReplying((r) => !r)}
-              className="flex items-center gap-1 text-sm text-gray-500 hover:text-orange-500"
-            >
-              <ArrowUturnRightIcon className="h-4 w-4 rotate-180 stroke-2" />
-              Reply
-            </button>
-          )}
-          <span className="text-sm text-gray-500">{txn.created_at.slice(0, 10)}</span>
-        </Row>
-      </Row>
+    <GiftRow
+      profile={txn.profiles as Profile}
+      actor={txn.actor}
+      projectCreatorId={txn.to_id}
+      amount={txn.amount}
+      date={txn.created_at}
+      actions={
+        canReply ? (
+          <button
+            type="button"
+            onClick={() => setReplying((r) => !r)}
+            aria-label="Reply"
+            title="Reply with a comment"
+            className="flex items-center gap-1 rounded-full p-2 text-sm text-gray-400 transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+          >
+            <ArrowUturnRightIcon className="h-4 w-4 rotate-180 stroke-2" aria-hidden="true" />
+          </button>
+        ) : undefined
+      }
+    >
       {replying && canReply && replyContext && (
         <div className="mt-2">
           <DonationReplyBox
@@ -124,7 +120,7 @@ export function Donation(props: { txn: TxnAndProfiles; replyContext?: ReplyConte
           />
         </div>
       )}
-    </div>
+    </GiftRow>
   )
 }
 

@@ -1,9 +1,5 @@
 'use client'
 import { Button } from '@/components/button'
-import { UserBadge } from '@/components/user-link'
-import { SiteLink } from '@/components/site-link'
-import { fundPath } from '@/utils/funds'
-import clsx from 'clsx'
 import { BidAndProfile, deleteBid } from '@/db/bid'
 import { Project, TOTAL_SHARES } from '@/db/project'
 import { formatLargeNumber, formatMoney } from '@/utils/formatting'
@@ -15,9 +11,8 @@ import { Slider } from '@/components/slider'
 import { AmountInput, Checkbox } from '@/components/input'
 import { useSupabase } from '@/db/supabase-provider'
 import { Modal } from '@/components/modal'
+import { GiftRow } from '@/components/gift-row'
 import { Profile } from '@/db/profile'
-import { Avatar } from '@/components/avatar'
-import { RelativeTime } from '@/components/relative-time'
 
 export function Bids(props: {
   bids: BidAndProfile[]
@@ -115,67 +110,31 @@ export function Bid(props: {
     bid.type !== 'assurance buy' &&
     bid.type !== 'donate'
   const canDelete = !!userProfile && (bid.bidder === userProfile.id || fundOffer)
-  // F16: a fund's offer directed by a person reads "Alice via Community Choice"
-  const fund = bid.actor && bid.profiles.type === 'fund' ? bid.profiles : null
-  const person = fund && bid.actor ? bid.actor : bid.profiles
   return (
-    <li className="flex items-center gap-3 py-3">
-      <Avatar username={person.username} avatarUrl={person.avatar_url} id={person.id} size={9} />
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-1">
-          <SiteLink
-            href={`/${person.username}`}
-            className="truncate text-sm font-medium text-gray-900 hover:underline"
-          >
-            {person.full_name}
-          </SiteLink>
-          <UserBadge username={person.username} />
-        </div>
-        <div className="flex min-w-0 items-center gap-x-2 text-xs text-gray-500">
-          {fund && (
-            <span className="truncate">
-              via{' '}
-              <SiteLink href={fundPath(fund.username)} className="text-gray-600 hover:underline">
-                {fund.full_name}
-              </SiteLink>
-            </span>
-          )}
-          {fund && project?.creator === person.id && (
-            <span className="shrink-0 rounded-full bg-gray-100 px-2 py-px text-gray-600">
-              own project
-            </span>
-          )}
-          <RelativeTime
-            date={bid.created_at}
-            className={clsx('shrink-0 whitespace-nowrap', fund && 'hidden sm:inline')}
-          />
-        </div>
-      </div>
-      <div className="shrink-0 text-right">
-        <div className="text-sm font-semibold tabular-nums text-gray-900">
-          {formatMoney(bid.amount)}
-        </div>
-        {showValuation && (
-          <div className="text-xs tabular-nums text-gray-500">
-            at {formatMoney(bid.valuation)} valuation
-          </div>
-        )}
-      </div>
-      {(canDelete || (showTrade && project)) && (
-        <div className="flex shrink-0 items-center gap-1">
-          {canDelete && <DeleteBid bidId={bid.id} fundOffer={fundOffer} />}
-          {showTrade && project && (
-            <Trade
-              bid={bid}
-              project={project}
-              userId={userProfile.id}
-              userSpendableFunds={userSpendableFunds ?? 0}
-              userSellableShares={userSellableShares ?? 0}
-            />
-          )}
-        </div>
-      )}
-    </li>
+    <GiftRow
+      profile={bid.profiles}
+      actor={bid.actor}
+      projectCreatorId={project?.creator}
+      amount={bid.amount}
+      detail={showValuation ? `at ${formatMoney(bid.valuation)} valuation` : undefined}
+      date={bid.created_at}
+      actions={
+        canDelete || (showTrade && project) ? (
+          <>
+            {canDelete && <DeleteBid bidId={bid.id} fundOffer={fundOffer} />}
+            {showTrade && project && (
+              <Trade
+                bid={bid}
+                project={project}
+                userId={userProfile.id}
+                userSpendableFunds={userSpendableFunds ?? 0}
+                userSellableShares={userSellableShares ?? 0}
+              />
+            )}
+          </>
+        ) : undefined
+      }
+    />
   )
 }
 
