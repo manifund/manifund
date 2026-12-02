@@ -109,7 +109,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 ### The Community Choice round page
 
 - **F30** `/funds/community-choice` is the fund page (F5) of `@community-choice`, with the round's sections (About
-  first, then Projects, Recent gifts, Participants, Pool) in place of About, Grants and Applications
+  first, then Projects, Gifts, Reviews, Participants, Pool) in place of About, Grants and Applications
   (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
   `app/funds/[username]/community-choice.tsx`). Its cover (rehosted in Supabase storage), mission and facts are in
   `fund-pages.ts`; it hides "Run by" on the cover, the `/funds` card and the preview card (`hideAdmins`), though its
@@ -123,8 +123,11 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   pool, as on any fund.
 - **F32** **Projects**: every project the round gave to (F31's gifts), ranked by dollars, each card topped by "$X from
   N people" (distinct givers).
-- **F33** **Recent gifts**: the 20 newest gifts, "<person> gave $X to <project>" ("offered" for a pending offer),
+- **F33** **Gifts**: the 20 newest gifts, "<person> gave $X to <project>" ("offered" for a pending offer),
   tagged "own project" when the giver created the project.
+- **F37** **Reviews**: the reviews that earned an unrevoked Reviewer bonus (F40), newest bonus first, drawn as full
+  comments like F11's, each tagged with the project or org it reviews and linking to it there. A review since removed,
+  held, or on a hidden project drops out.
 - **F34** **Participants**: everyone with an unrevoked `roles` allowance, in the order they claimed, with their roles
   from the allowance's `details.roles`, plus Reviewer when they hold a reviewer allowance too.
 - **F35** **About** is Austin's launch copy (the deadline in it from `CC_END`), with the role list drawn from `CC_ROLES` and `CC_REVIEWER`. **Pool**

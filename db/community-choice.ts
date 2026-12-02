@@ -5,6 +5,9 @@ import type { FundAllowance } from '@/db/fund-allowance'
 import type { FullProject } from '@/db/project'
 import type { TxnAndProject } from '@/db/txn'
 import type { BidAndProject } from '@/db/bid'
+import type { CommentAndProfileAndRxns } from '@/db/comment'
+import { TARGET_EMBEDS, type TargetEmbeds, isListed } from '@/lib/comments/links'
+import { withCurrentMentionLabels } from '@/lib/comments/mentions'
 import {
   CC_FUND_USERNAME,
   CC_REVIEWER,
@@ -34,6 +37,43 @@ export async function getAllowancesWithProfiles(supabase: SupabaseClient, fundId
     .order('created_at')
     .throwOnError()
   return (data ?? []) as unknown as AllowanceWithProfile[]
+}
+
+export type RoundReview = CommentAndProfileAndRxns & TargetEmbeds
+
+// F37: the reviews that earned an unrevoked Reviewer bonus, newest bonus first. A review since removed, held, or
+// on a hidden project drops out.
+export async function getRoundReviews(supabase: SupabaseClient, allowances: FundAllowance[]) {
+  const ids = orderBy(
+    allowances.filter((a) => a.reason === 'reviewer' && !a.revoked_at),
+    [(a) => a.created_at],
+    ['desc']
+  ).flatMap((a) => {
+    const id = (a.details as { comment_id?: unknown } | null)?.comment_id
+    return typeof id === 'string' ? [id] : []
+  })
+  if (ids.length === 0) return []
+  // Chunked: a long .in() list overflows the request URL
+  const parts = await Promise.all(
+    chunk(uniq(ids), 100).map(async (part) => {
+      const { data } = await supabase
+        .from('comments')
+        .select(
+          `*, profiles!comments_commenter_fkey(*), ${TARGET_EMBEDS}, comment_rxns(reactor_id, reaction, profiles!comment_rxns_reactor_id_fkey(id, username, avatar_url, full_name))`
+        )
+        .in('id', part)
+        .is('deleted_at', null)
+        .is('held_at', null)
+        .throwOnError()
+      return (data ?? []) as unknown as RoundReview[]
+    })
+  )
+  const byId = new Map(parts.flat().map((c) => [c.id, c]))
+  const reviews = uniq(ids).flatMap((id) => {
+    const c = byId.get(id)
+    return c && isListed(c) ? [c] : []
+  })
+  return withCurrentMentionLabels(supabase, reviews)
 }
 
 export async function getMiniProfilesByIds(supabase: SupabaseClient, ids: string[]) {

@@ -31,6 +31,7 @@ import { SunlightAbout } from './sunlight-about'
 import {
   getAllowancesWithProfiles,
   getMiniProfilesByIds,
+  getRoundReviews,
   giversWithoutAllowance,
   isCommunityChoiceFund,
   roundGifts,
@@ -190,6 +191,12 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     fund.id,
     fund.accreditation_status
   )
+  const [extraProfiles, reviews] = isRound
+    ? await Promise.all([
+        getMiniProfilesByIds(supabase, giversWithoutAllowance(gifts, allowances)),
+        getRoundReviews(supabase, allowances),
+      ])
+    : [[], []]
   const round = isRound
     ? summarizeRound({
         gifts,
@@ -200,10 +207,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
             row.project && row.projects ? [[row.project, row.projects]] : []
           )
         ),
-        extraProfiles: await getMiniProfilesByIds(
-          supabase,
-          giversWithoutAllowance(gifts, allowances)
-        ),
+        extraProfiles,
       })
     : null
   const phase = roundPhase()
@@ -212,7 +216,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
     : 0
 
   const sections: Section[] = round
-    ? roundSections(round, donations.length)
+    ? roundSections(round, reviews.length, donations.length)
     : [
         { id: 'about', label: 'About' },
         { id: 'grants', label: 'Grants', stat: grantCount > 0 ? `${grantCount}` : undefined },
@@ -306,7 +310,15 @@ export default async function FundPage(props: { params: Promise<{ username: stri
       <div className="flex flex-col gap-7 pt-7 xl:flex-row xl:items-start">
         <main className="order-2 flex min-w-0 flex-1 flex-col gap-16 xl:order-1">
           {round ? (
-            <RoundSections round={round} donations={donations} phase={phase} />
+            <RoundSections
+              round={round}
+              reviews={reviews}
+              donations={donations}
+              phase={phase}
+              userId={user?.id}
+              userProfile={userProfile ?? undefined}
+              userCharityBalance={userCharityBalance}
+            />
           ) : (
             <>
               <section id="about" className={sectionClass}>

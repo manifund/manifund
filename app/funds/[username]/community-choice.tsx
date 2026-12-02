@@ -18,12 +18,15 @@ import {
   CC_MAX_PER_PERSON,
   formatGivingDay,
   type CommunityChoiceRound,
+  type RoundReview,
 } from '@/db/community-choice'
+import type { Profile } from '@/db/profile'
 import type { AllowanceSummary } from '@/db/fund-allowance'
 import type { TxnAndProfiles } from '@/db/txn'
 import type { Section } from '@/components/section-nav'
 import { ProjectCardWithBand } from './grant-cards'
 import { RoundCountdown } from './round-countdown'
+import { ReviewComments } from './review-comments'
 
 // The Community Choice round's parts of its fund page (F30–F36). The page decides when to show them
 // (isCommunityChoiceFund); everything round-specific it shows lives here.
@@ -39,12 +42,17 @@ export function roundPhase(now = new Date()): RoundPhase {
   return now < CC_START ? 'before' : now < CC_END ? 'open' : 'closed'
 }
 
-export function roundSections(round: CommunityChoiceRound, donationCount: number): Section[] {
+export function roundSections(
+  round: CommunityChoiceRound,
+  reviewCount: number,
+  donationCount: number
+): Section[] {
   const count = (n: number) => (n > 0 ? `${n}` : undefined)
   return [
     { id: 'about', label: 'About' },
     { id: 'projects', label: 'Projects', stat: count(round.projects.length) },
-    { id: 'gifts', label: 'Recent gifts' },
+    { id: 'gifts', label: 'Gifts' },
+    { id: 'reviews', label: 'Reviews', stat: count(reviewCount) },
     { id: 'participants', label: 'Participants', stat: count(round.participants.length) },
     { id: 'pool', label: 'Pool', stat: count(donationCount) },
   ]
@@ -197,10 +205,14 @@ export function RoundFigures(props: { round: CommunityChoiceRound; leftInPool: n
 
 export function RoundSections(props: {
   round: CommunityChoiceRound
+  reviews: RoundReview[]
   donations: TxnAndProfiles[]
   phase: RoundPhase
+  userId?: string
+  userProfile?: Profile
+  userCharityBalance?: number
 }) {
-  const { round, donations, phase } = props
+  const { round, reviews, donations, phase, userId, userProfile, userCharityBalance } = props
   const open = phase === 'open'
   return (
     <>
@@ -229,7 +241,7 @@ export function RoundSections(props: {
       </section>
 
       <section id="gifts" className={sectionClass}>
-        <h2 className={headingClass}>Recent gifts</h2>
+        <h2 className={headingClass}>Gifts</h2>
         {round.recentGifts.length > 0 ? (
           <ul className="divide-y divide-gray-100 rounded-lg bg-white shadow-sm">
             {round.recentGifts.map((gift) => (
@@ -291,6 +303,22 @@ export function RoundSections(props: {
         ) : (
           <p className="text-[15px] text-gray-500">
             {open ? 'No gifts yet. The newest appear here first.' : 'No gifts were made.'}
+          </p>
+        )}
+      </section>
+
+      <section id="reviews" className={sectionClass}>
+        <h2 className={headingClass}>Reviews</h2>
+        {reviews.length > 0 ? (
+          <ReviewComments
+            reviews={reviews}
+            userId={userId}
+            userProfile={userProfile}
+            userCharityBalance={userCharityBalance}
+          />
+        ) : (
+          <p className="text-[15px] text-gray-500">
+            {open ? 'No reviews have earned the bonus yet.' : 'No reviews earned the bonus.'}
           </p>
         )}
       </section>
