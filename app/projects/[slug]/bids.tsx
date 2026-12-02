@@ -1,15 +1,16 @@
 'use client'
 import { Button } from '@/components/button'
-import { Col } from '@/components/layout/col'
-import { Row } from '@/components/layout/row'
-import { GiverBadge } from '@/components/user-link'
+import { UserBadge } from '@/components/user-link'
+import { SiteLink } from '@/components/site-link'
+import { fundPath } from '@/utils/funds'
+import clsx from 'clsx'
 import { BidAndProfile, deleteBid } from '@/db/bid'
 import { Project, TOTAL_SHARES } from '@/db/project'
 import { formatLargeNumber, formatMoney } from '@/utils/formatting'
 import { Dialog } from '@headlessui/react'
 import { CircleStackIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
 import { Slider } from '@/components/slider'
 import { AmountInput, Checkbox } from '@/components/input'
 import { useSupabase } from '@/db/supabase-provider'
@@ -41,52 +42,49 @@ export function Bids(props: {
   const buyBids = bids.filter((bid) => bid.type === 'buy' || bid.type === 'assurance buy')
   const sellBids = bids.filter((bid) => bid.type === 'sell')
   const donateBids = bids.filter((bid) => bid.type === 'donate')
+  const rowProps = { project, userProfile, userSellableShares, userSpendableFunds }
   return (
-    <Row className="w-full justify-center">
-      <div className="flex w-full flex-col">
-        <Col>
-          {buyBids.length !== 0 && <h1 className="text-xl">Buy Offers</h1>}
-          {buyBids.map((bid) => (
-            <Bid
-              key={bid.id}
-              bid={bid}
-              project={project}
-              userProfile={userProfile}
-              showValuation={!activeAuction}
-              userSellableShares={userSellableShares}
-              userSpendableFunds={userSpendableFunds}
-            />
-          ))}
-        </Col>
-        <Col>
-          {sellBids.length !== 0 && <h1 className="text-xl">Sell Offers</h1>}
-          {sellBids.map((bid) => (
-            <Bid
-              key={bid.id}
-              bid={bid}
-              userProfile={userProfile}
-              project={project}
-              showValuation={true}
-              userSellableShares={userSellableShares}
-              userSpendableFunds={userSpendableFunds}
-            />
-          ))}
-        </Col>
-        <Col>
-          {donateBids.length !== 0 && <h1 className="text-xl">Donation Offers</h1>}
-          {donateBids.map((bid) => (
-            <Bid
-              key={bid.id}
-              bid={bid}
-              project={project}
-              userProfile={userProfile}
-              showValuation={false}
-              adminFundIds={adminFundIds}
-            />
-          ))}
-        </Col>
+    <div className="flex w-full flex-col gap-8">
+      <OfferGroup title="Buy offers" bids={buyBids}>
+        {buyBids.map((bid) => (
+          <Bid key={bid.id} bid={bid} showValuation={!activeAuction} {...rowProps} />
+        ))}
+      </OfferGroup>
+      <OfferGroup title="Sell offers" bids={sellBids}>
+        {sellBids.map((bid) => (
+          <Bid key={bid.id} bid={bid} showValuation {...rowProps} />
+        ))}
+      </OfferGroup>
+      <OfferGroup title="Donation offers" bids={donateBids}>
+        {donateBids.map((bid) => (
+          <Bid
+            key={bid.id}
+            bid={bid}
+            showValuation={false}
+            adminFundIds={adminFundIds}
+            {...rowProps}
+          />
+        ))}
+      </OfferGroup>
+    </div>
+  )
+}
+
+function OfferGroup(props: { title: string; bids: BidAndProfile[]; children: ReactNode }) {
+  const { title, bids, children } = props
+  if (bids.length === 0) return null
+  const total = bids.reduce((sum, bid) => sum + bid.amount, 0)
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 border-b border-gray-200 pb-2">
+        <h3 className="text-base font-medium text-gray-900">{title}</h3>
+        <p className="text-sm text-gray-500">
+          <span className="font-medium tabular-nums text-gray-900">{formatMoney(total)}</span>{' '}
+          across {bids.length} {bids.length === 1 ? 'offer' : 'offers'}
+        </p>
       </div>
-    </Row>
+      <ul className="divide-y divide-gray-100">{children}</ul>
+    </div>
   )
 }
 
@@ -116,38 +114,68 @@ export function Bid(props: {
     bid.bidder !== userProfile.id &&
     bid.type !== 'assurance buy' &&
     bid.type !== 'donate'
+  const canDelete = !!userProfile && (bid.bidder === userProfile.id || fundOffer)
+  // F16: a fund's offer directed by a person reads "Alice via Community Choice"
+  const fund = bid.actor && bid.profiles.type === 'fund' ? bid.profiles : null
+  const person = fund && bid.actor ? bid.actor : bid.profiles
   return (
-    <div className="grid w-full grid-cols-3 items-center gap-3 rounded p-3 text-sm hover:bg-gray-200">
-      <Row className="justify-start">
-        <GiverBadge profile={bid.profiles} actor={bid.actor} projectCreatorId={project?.creator} />
-      </Row>
-      <Row className="items-center justify-end">
-        {showValuation ? (
-          <div>
-            {formatMoney(bid.amount)} <span className="text-gray-500"> @ </span>
-            {formatMoney(bid.valuation)}
-            <span className="text-gray-500"> valuation</span>
-          </div>
-        ) : (
-          <div>{formatMoney(bid.amount)}</div>
-        )}
-      </Row>
-      <Row className="items-center justify-end gap-2">
-        <RelativeTime date={bid.created_at} className="hidden text-right text-gray-500 sm:block" />
-        {userProfile && (bid.bidder === userProfile.id || fundOffer) && (
-          <DeleteBid bidId={bid.id} fundOffer={fundOffer} />
-        )}
-        {showTrade && project && (
-          <Trade
-            bid={bid}
-            project={project}
-            userId={userProfile.id}
-            userSpendableFunds={userSpendableFunds ?? 0}
-            userSellableShares={userSellableShares ?? 0}
+    <li className="flex items-center gap-3 py-3">
+      <Avatar username={person.username} avatarUrl={person.avatar_url} id={person.id} size={9} />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <SiteLink
+            href={`/${person.username}`}
+            className="truncate text-sm font-medium text-gray-900 hover:underline"
+          >
+            {person.full_name}
+          </SiteLink>
+          <UserBadge username={person.username} />
+        </div>
+        <div className="flex min-w-0 items-center gap-x-2 text-xs text-gray-500">
+          {fund && (
+            <span className="truncate">
+              via{' '}
+              <SiteLink href={fundPath(fund.username)} className="text-gray-600 hover:underline">
+                {fund.full_name}
+              </SiteLink>
+            </span>
+          )}
+          {fund && project?.creator === person.id && (
+            <span className="shrink-0 rounded-full bg-gray-100 px-2 py-px text-gray-600">
+              own project
+            </span>
+          )}
+          <RelativeTime
+            date={bid.created_at}
+            className={clsx('shrink-0 whitespace-nowrap', fund && 'hidden sm:inline')}
           />
+        </div>
+      </div>
+      <div className="shrink-0 text-right">
+        <div className="text-sm font-semibold tabular-nums text-gray-900">
+          {formatMoney(bid.amount)}
+        </div>
+        {showValuation && (
+          <div className="text-xs tabular-nums text-gray-500">
+            at {formatMoney(bid.valuation)} valuation
+          </div>
         )}
-      </Row>
-    </div>
+      </div>
+      {(canDelete || (showTrade && project)) && (
+        <div className="flex shrink-0 items-center gap-1">
+          {canDelete && <DeleteBid bidId={bid.id} fundOffer={fundOffer} />}
+          {showTrade && project && (
+            <Trade
+              bid={bid}
+              project={project}
+              userId={userProfile.id}
+              userSpendableFunds={userSpendableFunds ?? 0}
+              userSellableShares={userSellableShares ?? 0}
+            />
+          )}
+        </div>
+      )}
+    </li>
   )
 }
 
@@ -313,14 +341,15 @@ function DeleteBid(props: { bidId: string; fundOffer?: boolean }) {
   const router = useRouter()
   return (
     <div>
-      <Button
-        className="w-14 bg-rose-500 text-xs hover:bg-rose-600"
-        onClick={() => {
-          setOpen(true)
-        }}
+      <button
+        type="button"
+        aria-label="Delete offer"
+        title="Delete offer"
+        className="rounded-full p-2 text-gray-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-500"
+        onClick={() => setOpen(true)}
       >
-        Delete
-      </Button>
+        <TrashIcon className="h-4 w-4" aria-hidden="true" />
+      </button>
       <Modal open={open} setOpen={setOpen}>
         <div>
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100">
