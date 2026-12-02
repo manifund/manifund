@@ -37,7 +37,7 @@ async function handler(req: NextRequest) {
     lobbying,
   } = (await req.json()) as ProjectParams
   const { supabase, user } = await getUserAndClient(req)
-  if (!user) return NextResponse.error()
+  if (!user) return new Response(null, { status: 500 })
   if (await isHeld(user.id)) return NextResponse.json({ error: HELD_MESSAGE }, { status: 403 })
   // P30: no new projects while one of theirs has an overdue progress report.
   if (await hasOverdueReport(user.id)) {

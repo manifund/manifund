@@ -16,7 +16,7 @@ export type PayUserProps = {
 
 async function handler(req: NextRequest) {
   const { user } = await getUserAndClient(req)
-  if (!user || !isAdmin(user)) return Response.error()
+  if (!user || !isAdmin(user)) return new Response(null, { status: 500 })
 
   const { userId, amount, sendDonationReceipt, fee = 0 } = (await req.json()) as PayUserProps
   if (!Number.isFinite(amount) || amount === 0) {

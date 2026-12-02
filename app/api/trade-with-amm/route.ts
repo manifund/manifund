@@ -187,7 +187,7 @@ async function handler(req: NextRequest) {
     })
     if (error) {
       console.error(error)
-      return NextResponse.error()
+      return new Response(null, { status: 500 })
     }
   }
   return NextResponse.json('success')

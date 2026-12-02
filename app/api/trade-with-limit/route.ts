@@ -24,7 +24,7 @@ async function handler(req: NextRequest) {
   const supabaseAdmin = createAdminClient()
   if (!user) {
     console.error('no user')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const [userProfile, userTxns, userBids, oldBid] = await Promise.all([
     getProfileById(supabase, user.id),
@@ -34,7 +34,7 @@ async function handler(req: NextRequest) {
   ])
   if (!userProfile) {
     console.error('no user profile')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   if (
     !Number.isFinite(numDollarsInTrade) ||
@@ -44,7 +44,7 @@ async function handler(req: NextRequest) {
     oldBid.valuation <= 0
   ) {
     console.error('invalid trade parameters')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const [partnerTxns, partnerBids] = await Promise.all([
     getTxnAndProjectsByUser(supabase, oldBid.bidder),
@@ -70,7 +70,7 @@ async function handler(req: NextRequest) {
     sellerShares < numSharesInTrade
   ) {
     console.error('invalid trade')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   await makeTrade(
     numSharesInTrade,

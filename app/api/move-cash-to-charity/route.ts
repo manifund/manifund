@@ -13,20 +13,20 @@ async function handler(req: NextRequest) {
   if (amount < 1) {
     // This also prevents negative withdraws
     console.error('amount must be $1 or greater')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const { supabase, user } = await getUserAndClient(req)
   const profile = await getProfileById(supabase, user?.id)
   if (!profile || !user) {
     console.error('no user or profile')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const txns = await getTxnAndProjectsByUser(supabase, user.id)
   const bids = await getPendingBidsByUser(supabase, user.id)
   const cashBalance = calculateCashBalance(txns, bids, user.id, profile.accreditation_status)
   if (amount > cashBalance) {
     console.error('amount too high')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const txnId = uuid()
   const supabaseAdmin = createAdminClient()
@@ -40,7 +40,7 @@ async function handler(req: NextRequest) {
   })
   if (error) {
     console.error(error)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const postmarkVars = {
     amount: amount,

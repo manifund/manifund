@@ -26,12 +26,12 @@ async function handler(req: NextRequest) {
   const { fromId, toId, amount, projectId } = (await req.json()) as MoneyTransferProps
   const { supabase, user } = await getUserAndClient(req)
   if (!user) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   // Yourself, a fund you administer (F2) or hold a Community Choice allowance in (F14), or anyone for site admins.
   const giver = user.id === fromId ? null : await getFundGiver(supabase, fromId, user.id)
   if (user.id !== fromId && !isAdmin(user) && !giver) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   // F14: allowance holders give only to projects, only while the round is open, only what they have left.
   // A site admin who also holds an allowance is held to it too when giving as the fund.
@@ -43,11 +43,11 @@ async function handler(req: NextRequest) {
   }
   const profile = await getProfileById(supabase, fromId)
   if (!profile) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const donor = await getProfileById(supabase, fromId)
   if (!donor) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const txns = await getTxnAndProjectsByUser(supabase, fromId)
   const bids = await getPendingBidsByUser(supabase, fromId)
@@ -59,7 +59,7 @@ async function handler(req: NextRequest) {
   )
   if (!Number.isFinite(amount) || amount <= 0 || userSpendableFunds < amount) {
     console.error('not enough funds')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   // A person's donation to a grant project: the donate box's limits ($10 minimum, nothing past the funding goal).
   // Admins' manual transfers (admin page, "Create txn") are corrections and skip them.
@@ -108,7 +108,7 @@ async function handler(req: NextRequest) {
     .single()
   if (error) {
     console.error(error)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   // F16: a fund's gift names the person who directed it, e.g. "Alice via Community Choice"
   const actor = donor.type === 'fund' ? await getProfileById(supabaseAdmin, user.id) : null
@@ -148,12 +148,12 @@ async function handler(req: NextRequest) {
     })
     if (error) {
       console.error(error)
-      return NextResponse.error()
+      return new Response(null, { status: 500 })
     }
   } else {
     const regranterProfile = await getProfileById(supabaseAdmin, toId)
     if (!regranterProfile) {
-      return NextResponse.error()
+      return new Response(null, { status: 500 })
     } else if (regranterProfile.type === 'individual') {
       const postmarkVars = {
         amount: amount,
@@ -190,7 +190,7 @@ async function handler(req: NextRequest) {
   }
 
   if (error) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   } else {
     return NextResponse.json('success')
   }

@@ -12,10 +12,10 @@ async function handler(req: NextRequest) {
   const { projectId, newMagnitude } = (await req.json()) as VoteProps
   const { supabase, user } = await getUserAndClient(req)
   if (!user) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   if (![-1, 0, 1].includes(newMagnitude)) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const oldVote = await getUserProjectVote(supabase, projectId, user.id)
   const oldMagnitude = oldVote?.magnitude ?? 0
@@ -34,7 +34,7 @@ async function handler(req: NextRequest) {
     })
     if (error) {
       console.error(error)
-      return NextResponse.error()
+      return new Response(null, { status: 500 })
     }
   }
   return NextResponse.json('voted!')

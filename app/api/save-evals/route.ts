@@ -11,7 +11,7 @@ async function handler(req: NextRequest) {
   const { tiers, confidenceMap, trustList } = (await req.json()) as EvalsProps
   const { supabase, user } = await getUserAndClient(req)
   if (!user) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const evalsToUpsert = tiers
     .filter((tier) => tier.id !== 'unsorted')
@@ -34,7 +34,7 @@ async function handler(req: NextRequest) {
     .select()
   if (evalsUpsertError) {
     console.error(evalsUpsertError)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const projectIdsToDelete =
     tiers.find((tier) => tier.id === 'unsorted')?.projects.map((project) => project.id) ?? []
@@ -45,7 +45,7 @@ async function handler(req: NextRequest) {
     .throwOnError()
   if (evalsDeleteError) {
     console.error(evalsDeleteError)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const trustToUpsert = trustList
     .filter((trust) => trust.profileId !== null)
@@ -65,7 +65,7 @@ async function handler(req: NextRequest) {
     .select()
   if (trustUpsertError) {
     console.error(trustUpsertError)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const { error: trustDeleteError } = await supabase
     .from('profile_trust')
@@ -74,7 +74,7 @@ async function handler(req: NextRequest) {
     .eq('truster_id', user.id)
   if (trustDeleteError) {
     console.error(trustDeleteError)
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   return NextResponse.json('success')
 }

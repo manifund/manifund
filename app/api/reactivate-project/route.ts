@@ -12,7 +12,7 @@ async function handler(req: NextRequest) {
   const project = await getProjectWithCausesById(supabase, projectId)
   if (!project || !user || user.id !== project.creator) {
     console.error('no project or user')
-    return Response.error()
+    return new Response(null, { status: 500 })
   }
   const prizeCause = await getPrizeCause(
     project.causes.map((c) => c.slug),
@@ -20,7 +20,7 @@ async function handler(req: NextRequest) {
   )
   if (!checkReactivateEligible(project, prizeCause)) {
     console.error('not eligible')
-    return Response.error()
+    return new Response(null, { status: 500 })
   }
   // Only the server moves a project to active; the checks above are what allow it here.
   await reactivateProject(createAdminClient(), projectId)

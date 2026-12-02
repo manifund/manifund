@@ -5,7 +5,7 @@ import { stripe } from '@/utils/stripe'
 async function handler(req: NextRequest) {
   const { user } = await getUserAndClient(req)
   if (!user) {
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   const account = await stripe.accounts.create({
     type: 'express',
@@ -25,7 +25,7 @@ async function handler(req: NextRequest) {
   })
   if (!accountLink) {
     console.log('no account link')
-    return NextResponse.error()
+    return new Response(null, { status: 500 })
   }
   return NextResponse.json({ url: accountLink.url })
 }

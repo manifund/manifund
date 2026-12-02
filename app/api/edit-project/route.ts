@@ -27,7 +27,7 @@ async function handler(req: NextRequest) {
   }
   const { supabase: supabaseEdge, user } = await getUserAndClient(req)
   const supabase = isAdmin(user) ? createAdminClient() : supabaseEdge
-  if (!user) return NextResponse.error()
+  if (!user) return new Response(null, { status: 500 })
   const update = isAdmin(user)
     ? { ...projectUpdate }
     : // Non-admins may only edit the fields the project forms expose

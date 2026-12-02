@@ -11,7 +11,7 @@ async function handler(req: NextRequest) {
   const { projectId } = (await req.json()) as HideProjectProps
   const { supabase, user } = await getUserAndClient(req)
   const project = await getProjectById(supabase, projectId)
-  if (!user || user.id !== project.creator) return NextResponse.error()
+  if (!user || user.id !== project.creator) return new Response(null, { status: 500 })
   // An approved project stays public as the record of what was funded (P7); the database refuses it too.
   if (project.approved === true) {
     return NextResponse.json('Approved projects cannot be hidden.', { status: 403 })

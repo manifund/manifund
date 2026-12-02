@@ -5,7 +5,7 @@ import { createAdminClient, getUserAndClient } from '@/db/edge'
 
 async function handler(req: NextRequest) {
   const { supabase: supabaseEdge, user } = await getUserAndClient(req)
-  if (!user || !isAdmin(user)) return Response.error()
+  if (!user || !isAdmin(user)) return new Response(null, { status: 500 })
 
   const { userId, accredited } = (await req.json()) as VerifyInvestorProps
 

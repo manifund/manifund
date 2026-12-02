@@ -21,7 +21,7 @@ async function handler(req: NextRequest) {
   const { supabase, user } = await getUserAndClient(req)
   const project = await getProjectAndProfileById(supabase, projectId)
   if (!project || user?.id !== project.creator) {
-    return Response.error()
+    return new Response(null, { status: 500 })
   }
 
   const isOrg = recipientType === 'organization'
