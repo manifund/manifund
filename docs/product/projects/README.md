@@ -4,7 +4,7 @@ Stub. To be written the way `../comments/README.md` is: what projects are for, h
 (`P1`…), decisions, open questions, tests.
 
 Until then: the overview is in `../intent.md` ("Grant requests", "Giving", "Regranting", "Evaluation and quality");
-the lifecycle rules live in `utils/activate-project.ts`, `pages/api/close-grants.ts` and the SQL functions
+the lifecycle rules live in `utils/activate-project.ts`, `app/api/close-grants/route.ts` and the SQL functions
 `activate_proposal`, `reject_proposal`. Before a proposal activates, each pending offer is checked against its
 offerer's current balance (offers they no longer cover are declined), and `activate_proposal` accepts exactly the
 offers that were checked.
@@ -72,7 +72,7 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
   hide their project until Manifund approves it; an approved project stays public as the record of what was funded
   (admins can still hide one). Its owner still sees Hide in the ⋯ menu, greyed out, with the reason on hover. A project they create starts as a draft or a proposal. A certificate program without a
   proposal phase starts its projects active only while it's open, as stored in the database. Regrants always create a
-  grant proposal. Enforced by the trigger `protect_project_stage` (and `pages/api/hide-project.ts` for the hide rule); test:
+  grant proposal. Enforced by the trigger `protect_project_stage` (and `app/api/hide-project/route.ts` for the hide rule); test:
   `tests/db/project-stage.test.ts`.
 
 ## Regrants and votes
@@ -105,7 +105,7 @@ Grantees owe us progress updates (grant agreement clause 4.2), and are invited t
 happened when they didn't, and nobody at Manifund read the ones that did. Now updates have a deadline, missed ones
 are followed up by a person, and a project that still won't report is marked publicly and stops receiving or
 paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib/update-accountability.ts`,
-`pages/api/request-updates.ts` (daily cron) and `app/api/update-accountability/route.ts` (admin actions).
+`app/api/request-updates/route.ts` (daily cron) and `app/api/update-accountability/route.ts` (admin actions).
 
 - **P24** A project owes a progress update at least every 3 months if it signed the individual agreement v4 or the
   org agreement v2 or later, and every 6 months under earlier versions (`projects.update_interval_months`, set at

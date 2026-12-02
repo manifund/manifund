@@ -47,7 +47,7 @@ signature (notifications).
 - **`grant_agreement_private`**: the signatory's email, the signing link's state (hash of the token, sent to, sent
   at, expires at), the signer's IP address and browser, and the tax flags. Row-level security with no policies:
   only the server's service role reads or writes it.
-- **Routes** (Edge, `pages/api/`), all writing with the service role:
+- **Routes** (`app/api/<name>/route.ts`), all writing with the service role:
   - `sign-grant-agreement`: the creator signs, as an individual or for an organization;
   - `send-agreement-for-signature`: the creator sends a signing link to the organization's signatory;
   - `sign-grant-agreement-external`: the signatory signs with the link (no account);

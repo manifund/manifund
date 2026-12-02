@@ -33,7 +33,7 @@ hand), dormant features (`docs/ai-reference/dormant/`, X: mana deposits).
   `pages/api/stripe-endpoints.ts` (a signed webhook), which records the deposit through the SQL function
   `credit_stripe_checkout` (W27) and emails a receipt. `stripe_txns`
   links each Stripe session (or, for Stripe payouts, transfer) to its txn.
-- **Stripe Connect payouts** (`pages/api/create-connect-account.ts`, `pages/api/stripe-connect-withdraw.ts`,
+- **Stripe Connect payouts** (`app/api/create-connect-account/route.ts`, `app/api/stripe-connect-withdraw/route.ts`,
   `app/withdraw/`): a person sets up a Stripe Express account once (its id is kept on their profile,
   `stripe_connect_id`); each withdrawal is a Stripe transfer to it.
 - **Mercury bank payouts** (`app/api/mercury-withdraw`, `app/withdraw/request/`, `utils/mercury.ts`,
@@ -46,7 +46,7 @@ hand), dormant features (`docs/ai-reference/dormant/`, X: mana deposits).
   bank details. Mercury's webhook (`pages/api/mercury-endpoints.ts`) only catches what polling can't see: a payment
   the receiving bank returned. All three share one state machine (`utils/mercury-withdrawals.ts`), so they agree on
   what each transition means.
-- **Moving cash to charity**: `pages/api/move-cash-to-charity.ts`, from the profile's balance box.
+- **Moving cash to charity**: `app/api/move-cash-to-charity/route.ts`, from the profile's balance box.
 - **Alerts to the team** go to a Discord channel (`utils/discord.ts`); emails to people go through Postmark.
 - **Reconciliation** (`tools/recon/`, a local tool for the team): matches Stripe and Mercury exports against the
   `deposit` and `withdraw` txns.

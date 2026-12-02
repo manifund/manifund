@@ -34,7 +34,7 @@ intent, for the team to confirm. Suspected bugs are under "Open questions", not 
   (`approvals/`, the agreements area), Users (`users/`), Transactions (`transactions/`), Projects (`projects/`),
   Reported comments (`comment-reports/`, the comments area), Tools (`tools/`), with counts of accounts, USD txns and
   public projects on the tabs. `/admin` itself redirects to `/admin/approvals`.
-- **Routes only admins may call** (all `pages/api/`, Edge runtime): `pay-user` (credit or debit an account),
+- **Routes only admins may call** (all `app/api/<name>/route.ts`): `pay-user` (credit or debit an account),
   `set-alerts-paused` (the approvals list's pause button), `restore-project` (the projects list's "Restore"),
   `list-users` (every account's email; nothing calls it), and those of other areas (table below).
 - **Links to Supabase's dashboard**: `utils/supabase-admin-url.ts` builds the address of a project's or profile's row
@@ -153,8 +153,8 @@ From the code's history; the "why" comes from PRs and commit messages where they
    which is also what an unfunded proposal reaching its deadline gets. Restore puts the stage back but leaves
    `approved` as it was, so a restored rejected project never shows on the approvals list (A28 lists only projects
    without a verdict) and can't be approved from its page (G16): it stays a proposal until it closes again
-   (`pages/api/restore-project.ts:27-31`). Should restore also clear the verdict, or refuse rejected projects?
-2. **The receipt's id (M7).** The email's id is a new random one, not the txn's id (`pages/api/pay-user.ts:26` makes
+   (`app/api/restore-project/route.ts:22-26`). Should restore also clear the verdict, or refuse rejected projects?
+2. **The receipt's id (M7).** The email's id is a new random one, not the txn's id (`app/api/pay-user/route.ts:21` makes
    it, the insert at `:27-36` doesn't use it), so a receipt can't be matched to its txn. The route also returns
    nothing about the txn (the insert has no `select`). Suspected bug.
 3. **Receipts for payouts (M7).** "Receipt" can be ticked with a negative amount: the person then gets a payment

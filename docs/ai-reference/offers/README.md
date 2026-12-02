@@ -30,7 +30,7 @@ intent, for the team to confirm. Suspected bugs are under "Open questions", not 
   `donate` (grants), `assurance buy` / `assurance sell` (certificate proposals), `buy` / `sell` (certificate trading).
   Statuses: `pending`, `accepted`, `declined`, `deleted`. An offer is not money: no `txns` row exists until
   activation.
-- **Placing**: `pages/api/place-bid.ts` (Edge), called by the donate box on a grant proposal
+- **Placing**: `app/api/place-bid/route.ts`, called by the donate box on a grant proposal
   (`components/donate-box.tsx`), the org page's donate box (`app/orgs/[slug]/org-donate-box.tsx`) and the
   certificate buy box. It checks the person, the amount and their balance, then saves the offer. Donations to active projects don't use offers: they go straight
   through `transfer-money` (ledger).
@@ -170,7 +170,7 @@ From the code's history; the "why" comes from the PRs. Newest first.
 
 Found while writing this doc (2026-10-08). Vals reviewed them on 2026-10-08 (in brackets).
 
-1. **Rounding of certificate offers looks inverted** (`pages/api/place-bid.ts:48-57`). The code means to round an
+1. **Rounding of certificate offers looks inverted** (`app/api/place-bid/route.ts:43-52`). The code means to round an
    `assurance buy` up when it leaves the project a few cents short, but it acts when the offer _overshoots_ by less
    than $1, and then sets the amount to the (negative) overshoot. The insert is then refused by row-level security
    (amount ≥ 0), so the person gets an error (500) instead of an offer (seen in a route test). Certificates are

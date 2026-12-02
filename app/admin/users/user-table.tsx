@@ -4,7 +4,7 @@ import { useState, useMemo, memo } from 'react'
 import clsx from 'clsx'
 import { supabaseProfileRowUrl } from '@/utils/supabase-admin-url'
 import { calculateDonorFee } from '@/utils/math'
-import type { PayUserProps } from '@/pages/api/pay-user'
+import type { PayUserProps } from '@/app/api/pay-user/route'
 
 type UserRow = {
   id: string

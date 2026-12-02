@@ -47,7 +47,7 @@ matters.
   `edit-round.tsx`), writing directly to the database from the browser (images go to the `round-header-images`
   storage bucket). New causes and rounds are added in the database by hand; no flow creates them.
 - **Hard-coded programs**: some behaviour names programs by slug or title in code: `LINK_ONLY_PRIZE_CAUSE_SLUGS`
-  (`db/cause.ts`), the rounds and minimums of some programs in `pages/api/create-project.ts` (their terms come from the database since #316), Falcon Fund's apply button and EA Community
+  (`db/cause.ts`), the rounds and minimums of some programs in `app/api/create-project/route.ts` (their terms come from the database since #316), Falcon Fund's apply button and EA Community
   Choice's tabs (`cause-tabs.tsx`), the Regrants round's regrantor tab and stats, round colours (`getRoundTheme`,
   `utils/constants.ts`), a program's offer button (`../regrants/`, G17).
 

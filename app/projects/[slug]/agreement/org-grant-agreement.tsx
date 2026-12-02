@@ -1,4 +1,3 @@
-'use client'
 import { type Project } from '@/db/project'
 import { type OrgAgreementValues, type RecipientEntityClass } from '@/db/grant_agreement'
 import { Col } from '@/components/layout/col'

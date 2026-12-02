@@ -40,7 +40,7 @@ below is a draft for the team to confirm.
 - **`/sso`** (`app/sso/route.ts`) hands a session to Trace.
 - **Bans** ("superban"): `db/superban.ts` deletes a person and what they made, step by step, with the service-role
   client. Two callers: the admin's Superban button on a profile (`app/[usernameSlug]/superban-dialog.tsx` ->
-  `pages/api/superban-user.ts`) and the spam filter (`app/utils/spam-scores.ts`, `handleSpamProject`). The deletions
+  `app/api/superban-user/route.ts`) and the spam filter (`app/utils/spam-scores.ts`, `handleSpamProject`). The deletions
   rely on `on delete cascade` foreign keys added for it (migrations `20260128000000`, `20260417000000`,
   `20260417000001`).
 - **Admins** are a list of email addresses in `db/profile.ts` (`isAdmin`); locally, the extra addresses in

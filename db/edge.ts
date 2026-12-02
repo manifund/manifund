@@ -4,7 +4,7 @@ import { Database } from '@/db/database.types'
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/db/env'
 import { getUser } from '@/db/profile'
 
-// Re-exported for the many Pages Router routes that import it from here;
+// Re-exported for the many API routes that import it from here;
 // canonical definition lives in db/supabase-admin.ts.
 export { createAdminClient } from '@/db/supabase-admin'
 
@@ -25,7 +25,7 @@ export function createEdgeClient(req: NextRequest) {
   })
 }
 
-// Standard first line of most Pages Router API handlers: build a
+// Standard first line of most API route handlers: build a
 // cookie-authed client for this request and look up the caller.
 // `user` is null when not signed in; handlers decide how to respond.
 export async function getUserAndClient(req: NextRequest) {

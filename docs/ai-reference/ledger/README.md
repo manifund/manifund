@@ -35,9 +35,9 @@ and certificates (`docs/ai-reference/dormant/`, X).
   `bids`) each time a page or route needs them. Reads: `db/txn.ts`.
 - **Manifund's bank account** (`Manifund-Bank`, its id in `NEXT_PUBLIC_PROD_BANK_ID`) is the other side of money
   entering or leaving: deposits come from it and withdrawals go to it, so its own balance is very negative.
-- **Writers** (all server code with the service role): donations (`pages/api/transfer-money.ts`, this area),
+- **Writers** (all server code with the service role): donations (`app/api/transfer-money/route.ts`, this area),
   activation of a project (B), grants (G), deposits, withdrawals and moving cash to charity (W), tips
-  (`tip_comment`, C35), an admin paying a user (`pages/api/pay-user.ts`), and one-off scripts (`scripts/return-declined-grant.ts`).
+  (`tip_comment`, C35), an admin paying a user (`app/api/pay-user/route.ts`), and one-off scripts (`scripts/return-declined-grant.ts`).
 - **Project transfers**: a regrantor can give a grant to someone without an account, by email (G). The project is
   created under the regrantor with a `project_transfers` row; when that person signs up, a database webhook calls
   `pages/api/transfer-project.ts`, which hands the project over (`_transfer_project`).

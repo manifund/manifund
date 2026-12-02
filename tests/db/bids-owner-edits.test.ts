@@ -124,7 +124,7 @@ describe('new offers from people start pending', () => {
       await tx.unsafe(migration)
       const project = await makeProject(tx, p.alice.id, 'proposal')
       await actAs(tx, p.bob.id)
-      // pages/api/place-bid.ts
+      // app/api/place-bid/route.ts
       const [placed] = await tx`
         insert into bids (id, project, bidder, amount, valuation, type, status)
         values (${crypto.randomUUID()}, ${project.id}, ${p.bob.id}, 250, 0, 'donate', 'pending')
@@ -185,7 +185,7 @@ describe('the server still changes offers as it does today', () => {
       await tx`set local role service_role`
       // utils/trade.ts updateBidFromTrade (from handle-new-bid)
       await tx`update bids set amount = 40, status = 'pending' where id = ${traded}`
-      // pages/api/restore-project.ts
+      // app/api/restore-project/route.ts
       await tx`update bids set status = 'pending' where id = ${declined}`
       expect((await offer(tx, traded)).amount).toBe(40)
       expect((await offer(tx, declined)).status).toBe('pending')
