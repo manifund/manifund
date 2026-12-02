@@ -5,6 +5,7 @@ import { Avatar } from './avatar'
 import { ShieldCheckIcon, WrenchIcon } from '@heroicons/react/20/solid'
 import { MiniProfile } from '@/db/profile'
 import { CheckBadgeIcon } from '@heroicons/react/24/outline'
+import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
 
 export function shortenName(name: string) {
   const firstName = name.split(' ')[0]
@@ -119,6 +120,10 @@ export function UserBadge(props: { username: string }) {
   if (['Austin', 'carol'].includes(username)) {
     return <CoreBadge />
   }
+  // The account Manifund holds org placeholder pages under (O19)
+  if (username === UNCLAIMED_USERNAME) {
+    return <CoreBadge text="Official Manifund account" />
+  }
   // if (microregrantors.includes(username)) {
   //   return <MicroregrantorBadge />
   // }
@@ -129,9 +134,9 @@ export function UserBadge(props: { username: string }) {
 }
 
 // Show a special checkmark next to Core team members
-function CoreBadge() {
+function CoreBadge(props: { text?: string }) {
   return (
-    <Tooltip text="I work on Manifund!" placement="right">
+    <Tooltip text={props.text ?? 'I work on Manifund!'} placement="right">
       <ShieldCheckIcon className="h-4 w-4 text-orange-600" aria-hidden="true" />
     </Tooltip>
   )

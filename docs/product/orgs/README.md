@@ -65,12 +65,14 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   who fund Community Choice; Secure AI Project and Foundation for Secure AI, which only accept donations from US
   citizens and permanent residents.
 - **O18** The first pledge to an org creates its placeholder: one grant proposal per org (slug `org-<org slug>`), owned
-  by the shared `unclaimed-orgs` profile, linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
+  by the shared `unclaimed-orgs` profile (shown as "Manifund placeholder", with Manifund's logo and the official
+  Manifund badge), linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
   website link, about text (or summary) and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
   closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or handled by
   hand. Code: `lib/org-pledge.ts`.
-- **O19** A placeholder's project page says Manifund set it up for pledges to the org and how to claim it, in place of
-  the funding requirements. Pages and forms promise nothing about when or how pledged funds reach the org: the team
+- **O19** The first paragraph of a placeholder's text says Manifund set the page up for pledges to the org and how to
+  claim it (in the text, not a banner: readers skip banners). The page shows no funding requirements and no
+  AI-written flag, since the text is the org's own. Pages and forms promise nothing about when or how pledged funds reach the org: the team
   handles that by hand. Nothing is charged while it's unclaimed: a proposal activates only once approved with a
   signed agreement, and nobody can sign for the unclaimed profile.
 - **O20** Someone from the org claims the placeholder by email; an admin moves it to their profile
@@ -103,19 +105,20 @@ locally in `temp/design_handoff_orgs/`, not in the repo.
 
 ## Decisions
 
-| Date       | Decided by | Decision                                                                                                                                                | Why                                                                                   |
-| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 2026-10-07 | Austin     | Donations go through a project: one general fundraiser project per org we handle donations for (O2)                                                     | No new way for money to move; orgs need no account                                    |
-| 2026-10-07 | Austin     | Reviews laid out as in the mockup (stars, distribution, filters), every review counted as five stars for now; ratings come to the schema later (O6, O9) | See the design with real reviews before deciding how ratings work                     |
-| 2026-10-07 | Austin     | Org pages keep the site sidebar; the main column is wider, into the space beside the sidebar, to fit the right rail                                     | Stay inside the app                                                                   |
-| 2026-10-07 | Austin     | Founded year, city and sources are columns on `orgs`                                                                                                    |                                                                                       |
-| 2026-10-07 | Austin     | Cause (one) and focus (several) are columns on `orgs`, from fixed lists in the code, separate from projects' causes                                     | The directory filters by them; Trace's cause areas are per grant and too many per org |
-| 2026-10-07 | Austin     | The directory leaves out Manifund's verdict and its "has a Manifund review" filter, and the "highest rated" sort                                        | No Manifund reviews or stored ratings yet                                             |
-| 2026-10-07 | Austin     | Orgs can be hidden with a flag (O16); Tarbell and Humans First are, for now                                                                             |                                                                                       |
-| 2026-10-07 | Austin     | No stars until ratings are stored: the placeholder five stars are gone, and the star display stays in the code behind a flag (O6)                       | Old reviews shouldn't look rated; ratings for new reviews may come in a later PR      |
-| 2026-10-07 | Austin     | The reviews list has no filter chips (all, donors, staff, peers) (O9)                                                                                   |                                                                                       |
-| 2026-10-07 | Austin     | "Suggest an edit" and "Claim this page" email the team                                                                                                  | Claiming is a later feature                                                           |
-| 2026-12-01 | Caroline   | Orgs without a fundraiser take pledges: offers on a placeholder proposal owned by an unclaimed profile, $500 min, $1M goal (O17–O20)                    | Donors can give to orgs not on Manifund yet; a reason for them to claim               |
+| Date       | Decided by | Decision                                                                                                                                                   | Why                                                                                   |
+| ---------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-10-07 | Austin     | Donations go through a project: one general fundraiser project per org we handle donations for (O2)                                                        | No new way for money to move; orgs need no account                                    |
+| 2026-10-07 | Austin     | Reviews laid out as in the mockup (stars, distribution, filters), every review counted as five stars for now; ratings come to the schema later (O6, O9)    | See the design with real reviews before deciding how ratings work                     |
+| 2026-10-07 | Austin     | Org pages keep the site sidebar; the main column is wider, into the space beside the sidebar, to fit the right rail                                        | Stay inside the app                                                                   |
+| 2026-10-07 | Austin     | Founded year, city and sources are columns on `orgs`                                                                                                       |                                                                                       |
+| 2026-10-07 | Austin     | Cause (one) and focus (several) are columns on `orgs`, from fixed lists in the code, separate from projects' causes                                        | The directory filters by them; Trace's cause areas are per grant and too many per org |
+| 2026-10-07 | Austin     | The directory leaves out Manifund's verdict and its "has a Manifund review" filter, and the "highest rated" sort                                           | No Manifund reviews or stored ratings yet                                             |
+| 2026-10-07 | Austin     | Orgs can be hidden with a flag (O16); Tarbell and Humans First are, for now                                                                                |                                                                                       |
+| 2026-10-07 | Austin     | No stars until ratings are stored: the placeholder five stars are gone, and the star display stays in the code behind a flag (O6)                          | Old reviews shouldn't look rated; ratings for new reviews may come in a later PR      |
+| 2026-10-07 | Austin     | The reviews list has no filter chips (all, donors, staff, peers) (O9)                                                                                      |                                                                                       |
+| 2026-10-07 | Austin     | "Suggest an edit" and "Claim this page" email the team                                                                                                     | Claiming is a later feature                                                           |
+| 2026-12-01 | Caroline   | Orgs without a fundraiser take pledges: offers on a placeholder proposal owned by an unclaimed profile, $500 min, $1M goal (O17–O20)                       | Donors can give to orgs not on Manifund yet; a reason for them to claim               |
+| 2026-12-02 | Caroline   | Placeholders look official: "Manifund placeholder" with Manifund's logo and badge; the claim notice is the text's first paragraph, not a banner (O18, O19) | Auto-made pages looked suspicious; banners get skipped                                |
 
 ## Open questions
 

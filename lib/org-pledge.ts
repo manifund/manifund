@@ -10,6 +10,7 @@ import {
   PLACEHOLDER_FUNDING_GOAL,
   PLACEHOLDER_MIN_FUNDING,
   PLACEHOLDER_OPEN_DAYS,
+  UNCLAIMED_AVATAR,
   UNCLAIMED_NAME,
   UNCLAIMED_USERNAME,
   placeholderSlug,
@@ -28,16 +29,19 @@ async function getUnclaimedProfileId(admin: SupabaseClient) {
   const { data: existing } = await find()
   if (existing) return existing.id as string
   // Two first pledges at once: the loser's insert hits the unique username and reads the winner's row.
-  await admin
-    .from('profiles')
-    .insert({ username: UNCLAIMED_USERNAME, full_name: UNCLAIMED_NAME, type: 'org' })
+  await admin.from('profiles').insert({
+    username: UNCLAIMED_USERNAME,
+    full_name: UNCLAIMED_NAME,
+    avatar_url: UNCLAIMED_AVATAR,
+    type: 'org',
+  })
   const { data } = await find()
   if (!data) throw new Error('could not create the unclaimed-orgs profile')
   return data.id as string
 }
 
-// A link to the org's website, then its own "about" from its org page, or its summary. The notice above the
-// description (O19) says what the page is.
+// A link to the org's website, then its own "about" from its org page, or its summary. The project page puts a
+// notice before it saying what the page is (O19).
 function placeholderDescription(org: Org) {
   const about = (org.about as { content?: unknown[] } | null)?.content ?? []
   const summary = org.summary
