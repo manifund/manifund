@@ -1,10 +1,12 @@
-// Chart colors and shared helpers for /stats. One hue, two steps: dark orange for people coming back, light orange
-// for first-timers (validated together for colorblind separation; the light step is under 3:1 on white, so it always
-// has a label, a tooltip and the table). Everything else is gray. Text never wears series colors.
+// Chart colors and shared helpers for /stats. Each subject gets one hue in two steps, validated together for colorblind
+// separation: orange for people and projects, green for money. The light steps are under 3:1 on the page, so they
+// always come with a legend, a tooltip and the table. Gray is context. Text never wears series colors.
 
 export const COLORS = {
   returning: '#c2410c', // orange-700
   first: '#fb923c', // orange-400
+  moneyDark: '#047857', // emerald-700
+  moneyLight: '#34d399', // emerald-400
   highlight: '#ea580c', // orange-600: the one line or bar a chart is about
   muted: '#d1d5db', // gray-300: the context marks around it
   surface: '#f9fafb', // gray-50, the page behind every chart: text halos and gaps use it
@@ -20,6 +22,15 @@ export const FONT = 'var(--font-readex-pro), system-ui, sans-serif'
 
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const pct = (x: number) => `${Math.round(x * 100)}%`
+
+// $950, $12k, $1.4M, $18M
+export function money(n: number) {
+  const a = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '')}M`
+  if (a >= 1e3) return `${sign}$${Math.round(a / 1e3)}k`
+  return `${sign}$${Math.round(a)}`
+}
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

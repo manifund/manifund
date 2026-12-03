@@ -1,0 +1,104 @@
+import 'server-only'
+import { unstable_cache } from 'next/cache'
+import { periodOf } from '@/app/stats/charts/theme'
+import { SiteRow, SiteStats } from './stats-shared'
+import { createPublicSupabaseClient } from './supabase-server'
+
+// Money, projects and comments per period for /stats, summed here from public tables (a few thousand rows each)
+
+async function fetchAll<T>(
+  query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>
+) {
+  const rows: T[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await query(from, from + 999)
+    if (error) throw error
+    rows.push(...(data ?? []))
+    if (!data || data.length < 1000) return rows
+  }
+}
+
+const emptyRow = (period: string): SiteRow => ({
+  period,
+  fromRegrantors: 0,
+  fromDonors: 0,
+  deposits: 0,
+  withdrawals: 0,
+  funded: 0,
+  notFunded: 0,
+  open: 0,
+  comments: 0,
+})
+
+async function getSiteStats(): Promise<SiteStats> {
+  const supabase = createPublicSupabaseClient()
+  const [donations, flows, projects, comments] = await Promise.all([
+    fetchAll((a, b) =>
+      supabase
+        .from('txns')
+        .select('amount, created_at, project, profiles!txns_from_id_fkey(regranter_status)')
+        .eq('type', 'project donation')
+        .eq('token', 'USD')
+        .order('id')
+        .range(a, b)
+    ),
+    fetchAll((a, b) =>
+      supabase
+        .from('txns')
+        .select('amount, created_at, type')
+        .in('type', ['deposit', 'withdraw'])
+        .eq('token', 'USD')
+        .order('id')
+        .range(a, b)
+    ),
+    fetchAll((a, b) =>
+      supabase
+        .from('projects')
+        .select('created_at, stage')
+        .in('type', ['grant', 'cert'])
+        .in('stage', ['proposal', 'active', 'complete', 'not funded'])
+        .order('id')
+        .range(a, b)
+    ),
+    fetchAll((a, b) => supabase.from('comments').select('created_at').order('id').range(a, b)),
+  ])
+
+  const build = (period: 'month' | 'week') => {
+    const rows = new Map<string, SiteRow>()
+    const row = (date: string) => {
+      const key = periodOf(date.slice(0, 10), period)
+      const r = rows.get(key) ?? emptyRow(key)
+      rows.set(key, r)
+      return r
+    }
+    for (const d of donations) {
+      const from = d.profiles as { regranter_status: boolean } | null
+      row(d.created_at)[from?.regranter_status ? 'fromRegrantors' : 'fromDonors'] += d.amount
+    }
+    for (const f of flows) {
+      row(f.created_at)[f.type === 'deposit' ? 'deposits' : 'withdrawals'] += f.amount
+    }
+    for (const p of projects) {
+      const r = row(p.created_at)
+      if (p.stage === 'active' || p.stage === 'complete') r.funded++
+      else if (p.stage === 'proposal') r.open++
+      else r.notFunded++
+    }
+    for (const c of comments) row(c.created_at).comments++
+    return [...rows.values()].sort((a, b) => a.period.localeCompare(b.period))
+  }
+
+  const raised = new Map<string, number>()
+  for (const d of donations) {
+    if (d.project) raised.set(d.project, (raised.get(d.project) ?? 0) + d.amount)
+  }
+
+  return {
+    month: build('month'),
+    week: build('week'),
+    projectRaised: [...raised.values()].filter((v) => v > 0),
+  }
+}
+
+// An hour old at most, like the activity counts
+export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats'], { revalidate: 3600 })

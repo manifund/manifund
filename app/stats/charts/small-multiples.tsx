@@ -1,7 +1,7 @@
 'use client'
 import { useParentSize } from '@visx/responsive'
 import { scaleLinear } from '@visx/scale'
-import { roundedTop, timeScale } from './active-chart'
+import { roundedEnd, timeScale } from './stacked-bars'
 import { COLORS, fmt } from './theme'
 
 // One strip per kind of action, on the main chart's time axis and one shared y scale, so the strips line up with the
@@ -45,7 +45,7 @@ export function SmallMultiples(props: {
               return (
                 <path
                   key={i}
-                  d={roundedTop(
+                  d={roundedEnd(
                     x(props.periods[i].period) ?? 0,
                     y(v),
                     barW,
