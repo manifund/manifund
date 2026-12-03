@@ -28,6 +28,9 @@ Until then: the overview is in `../intent.md` ("People"); comments on profiles a
   Visitors get public data cached for a minute; the owner always reads fresh. The profile itself is cached only
   for signed-out visitors, so a name or username someone just changed shows at once (P35). Balances and the lists
   read every txn and bid, past PostgREST's 1,000-row cap.
+- **U9** A new account's username is its email's local part (with a number added if taken), and its display name
+  is the Google name, else that same local part (the `handle_new_user` trigger, since June 2026). Before that, the
+  username defaulted to the account's id. `/<id>` redirects to the person's current username.
 
 ### Account holds
 

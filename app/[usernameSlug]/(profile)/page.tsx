@@ -5,6 +5,8 @@ import { SectionNav } from '@/components/section-nav'
 import { fundPath } from '@/utils/funds'
 import { ProfileHeader } from '@/app/[usernameSlug]/profile-header'
 import { getProfile, getViewer } from '@/app/[usernameSlug]/profile-data'
+import { getProfileById } from '@/db/profile'
+import { createPublicSupabaseClient } from '@/db/supabase-server'
 import {
   AboutSection,
   CommentsSection,
@@ -27,6 +29,8 @@ export async function generateMetadata(props: { params: Promise<{ usernameSlug: 
   return { title: profile.full_name || profile.username, description: profile.bio || undefined }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 // A person's profile (E11-E15). Only the profile itself is waited for: the header shows at once, and every
 // section streams in on its own as its data arrives (see ./profile-data for what's read and cached).
 export default async function UserProfilePage(props: {
@@ -35,6 +39,11 @@ export default async function UserProfilePage(props: {
   const { usernameSlug } = await props.params
   const [profile, viewer] = await Promise.all([getProfile(usernameSlug), getViewer()])
   if (!profile) {
+    // Accounts made before June 2026 had their id as username, so /<id> links are out there; they follow a rename (U9)
+    const byId = UUID.test(usernameSlug)
+      ? await getProfileById(createPublicSupabaseClient(), usernameSlug)
+      : undefined
+    if (byId) permanentRedirect(`/${encodeURIComponent(byId.username)}`)
     notFound()
   } else if (profile.type === 'fund') {
     // A fund's page is at /funds/<slug> (F1)
