@@ -2,7 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { Period, periodOf } from '@/app/stats/charts/theme'
 import { isLikelyAiWritten } from '@/utils/slop'
-import { SiteRow, SiteStats } from './stats-shared'
+import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats } from './stats-shared'
 import { createPublicSupabaseClient } from './supabase-server'
 
 // Money, projects and comments per period for /stats, summed here from public tables (a few thousand rows each)
@@ -21,8 +21,7 @@ async function fetchAll<T>(
 
 const emptyRow = (period: string): SiteRow => ({
   period,
-  fromRegrantors: 0,
-  fromDonors: 0,
+  given: { regrantors: 0, acx: 0, grantmakingAi: 0, aistof: 0, donors: 0 },
   deposits: 0,
   withdrawals: 0,
   funded: 0,
@@ -32,6 +31,12 @@ const emptyRow = (period: string): SiteRow => ({
   comments: 0,
 })
 
+function sourceOf(from: { regranter_status: boolean; username: string } | null): MoneySource {
+  const named = MONEY_SOURCES.find((s) => 'username' in s && s.username === from?.username)
+  if (named) return named.key
+  return from?.regranter_status ? 'regrantors' : 'donors'
+}
+
 async function getSiteStats(): Promise<SiteStats> {
   const supabase = createPublicSupabaseClient()
   const [donations, flows, projects, comments] = await Promise.all([
@@ -39,7 +44,7 @@ async function getSiteStats(): Promise<SiteStats> {
       supabase
         .from('txns')
         .select(
-          'amount, created_at, project, from_id, profiles!txns_from_id_fkey(regranter_status)'
+          'amount, created_at, project, from_id, profiles!txns_from_id_fkey(regranter_status, username)'
         )
         .eq('type', 'project donation')
         .eq('token', 'USD')
@@ -76,8 +81,8 @@ async function getSiteStats(): Promise<SiteStats> {
       return r
     }
     for (const d of donations) {
-      const from = d.profiles as { regranter_status: boolean } | null
-      row(d.created_at)[from?.regranter_status ? 'fromRegrantors' : 'fromDonors'] += d.amount
+      const from = d.profiles as { regranter_status: boolean; username: string } | null
+      row(d.created_at).given[sourceOf(from)] += d.amount
     }
     for (const f of flows) {
       row(f.created_at)[f.type === 'deposit' ? 'deposits' : 'withdrawals'] += f.amount
@@ -109,6 +114,6 @@ async function getSiteStats(): Promise<SiteStats> {
 }
 
 // An hour old at most, like the activity counts
-export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v2'], {
+export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v3'], {
   revalidate: 3600,
 })

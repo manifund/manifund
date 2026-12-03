@@ -2,7 +2,7 @@
 import clsx from 'clsx'
 import { ReactNode, useMemo, useState } from 'react'
 import { ACTIVITY_KINDS, ActivityKind, ActivityRow, RetentionCohort } from '@/db/activity-shared'
-import { SiteRow, SiteStats } from '@/db/stats-shared'
+import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats, totalGiven } from '@/db/stats-shared'
 import { LegendItem } from './charts/chart-tooltip'
 import { ProjectSizes } from './charts/project-sizes'
 import { RetentionCurves, retentionLines } from './charts/retention-curves'
@@ -35,14 +35,21 @@ const ROUNDS = {
   acxMini: { date: '2023-03-01', label: 'ACX Mini-Grants' },
 }
 const PEOPLE_MOMENTS: Moment[] = [ROUNDS.eacc, ROUNDS.cc26, ROUNDS.acx, ROUNDS.acxMini]
-// The biggest givers, on their biggest month
+// Rounds, on the month their money landed
 const MONEY_MOMENTS: Moment[] = [
-  { date: '2026-03-01', label: 'AISTOF' },
   { date: '2025-11-01', label: 'ACX Grants 2025' },
   { date: '2024-02-01', label: 'ACX Grants 2024' },
-  { date: '2026-08-01', label: 'grantmaking.ai' },
   { date: '2023-08-01', label: 'First regrants' },
 ]
+
+// Stacked bottom-up in this order; checked together for colorblind separation (the slots of the dataviz palette)
+const SOURCE_COLORS: Record<MoneySource, string> = {
+  regrantors: COLORS.moneyDark,
+  acx: '#257de0',
+  grantmakingAi: '#f2a600',
+  aistof: '#6a4ce2',
+  donors: COLORS.moneyLight,
+}
 const PROJECT_MOMENTS: Moment[] = [
   ROUNDS.eacc,
   { date: '2026-11-01', label: 'Community Choice 2026' },
@@ -113,30 +120,17 @@ export function StatsView(props: {
       <Totals people={props.activity.month} site={props.site} />
 
       <Section title={`Money to projects each ${period}`}>
-        <Legend
-          items={[
-            [COLORS.moneyDark, 'From regrantors'],
-            [COLORS.moneyLight, 'From other donors'],
-          ]}
-        />
+        <Legend items={MONEY_SOURCES.map((m) => [SOURCE_COLORS[m.key], m.label])} />
         <StackedBars
           {...shared}
-          label={`Dollars given to projects each ${period}, from regrantors and other donors`}
-          series={[
-            {
-              key: 'regrantors',
-              label: 'From regrantors',
-              color: COLORS.moneyDark,
-              values: col((r) => r.fromRegrantors),
-            },
-            {
-              key: 'donors',
-              label: 'From other donors',
-              color: COLORS.moneyLight,
-              values: col((r) => r.fromDonors),
-            },
-          ]}
-          total={{ label: 'Total', value: (i) => site[i].fromRegrantors + site[i].fromDonors }}
+          label={`Dollars given to projects each ${period}, by who gave them`}
+          series={MONEY_SOURCES.map((m) => ({
+            key: m.key,
+            label: m.label,
+            color: SOURCE_COLORS[m.key],
+            values: col((r) => r.given[m.key]),
+          }))}
+          total={{ label: 'Total', value: (i) => totalGiven(site[i]) }}
           format={money}
           moments={MONEY_MOMENTS}
         />
@@ -323,8 +317,7 @@ const SLOP_GRAY = '#e5e7eb' // gray-200: lighter than not funded, so it reads as
 
 const emptySite = (period: string): SiteRow => ({
   period,
-  fromRegrantors: 0,
-  fromDonors: 0,
+  given: { regrantors: 0, acx: 0, grantmakingAi: 0, aistof: 0, donors: 0 },
   deposits: 0,
   withdrawals: 0,
   funded: 0,
@@ -336,7 +329,7 @@ const emptySite = (period: string): SiteRow => ({
 
 // The page's opening: all-time totals as a row of figures
 function Totals(props: { people: ActivityRow[]; site: SiteStats }) {
-  const given = props.site.month.reduce((s, r) => s + r.fromRegrantors + r.fromDonors, 0)
+  const given = props.site.month.reduce((s, r) => s + totalGiven(r), 0)
   const people = props.people.reduce((s, r) => s + r.newWriters, 0)
   const figures: [string, string][] = [
     ['Given to projects', money(given)],
@@ -419,7 +412,7 @@ function DataTable(props: {
   period: Period
 }) {
   const columns: [string, (i: number) => string][] = [
-    ['To projects', (i) => money(props.site[i].fromRegrantors + props.site[i].fromDonors)],
+    ['To projects', (i) => money(totalGiven(props.site[i]))],
     ['Added', (i) => money(props.site[i].deposits)],
     ['Withdrawn', (i) => money(props.site[i].withdrawals)],
     [

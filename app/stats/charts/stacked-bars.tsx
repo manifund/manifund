@@ -247,6 +247,8 @@ export function StackedBars(props: {
             {[...up]
               .reverse()
               .concat(down)
+              // With many series, leave out the empty ones; the total still adds up
+              .filter((s) => series.length <= 3 || (s.values[hover] ?? 0) > 0)
               .map((s) => (
                 <TooltipRow
                   key={s.key}
