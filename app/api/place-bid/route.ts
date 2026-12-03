@@ -95,6 +95,8 @@ async function handler(req: NextRequest) {
   }
   // RLS only lets people insert their own bids; a fund's is written by the server once checked above.
   await (asFundId ? createAdminClient() : supabase).from('bids').insert([newBid]).throwOnError()
+  // App Router on Node 500s a handler that returns nothing, after the insert above has already gone through.
+  return new Response('OK')
 }
 
 export { handler as POST }
