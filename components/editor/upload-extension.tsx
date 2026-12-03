@@ -34,7 +34,8 @@ export function handleImageOnPaste(editor: Editor | null, supabase: SupabaseClie
 // Heavily modified from Manifold; this uses supabase and skips the useMutation shenagians
 export async function uploadImages(editor: Editor, files: File[], supabase: SupabaseClient) {
   // Upload a single image
-  async function uploadImage(file: File) {
+  async function uploadImage(original: File) {
+    const file = original.type === 'image/gif' ? await firstFrame(original) : original
     const id = uuid()
     const fullUrl = `${SUPABASE_BUCKET_URL}/storage/v1/object/public/image-uploads/${id}`
     const { error } = await supabase.storage.from('image-uploads').upload(id, file)
@@ -47,4 +48,21 @@ export async function uploadImages(editor: Editor, files: File[], supabase: Supa
 
   // Upload all the images
   await Promise.all(files.map(uploadImage))
+}
+
+// Animated GIFs run to megabytes and loop forever beside the text, and the image optimizer passes them
+// through untouched, so a pasted GIF is saved as a still of its first frame
+async function firstFrame(gif: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(gif)
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) return gif
+    return new File([blob], gif.name.replace(/\.gif$/i, '') + '.png', { type: 'image/png' })
+  } catch {
+    return gif
+  }
 }
