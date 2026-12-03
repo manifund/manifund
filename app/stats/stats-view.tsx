@@ -1,5 +1,6 @@
 'use client'
 import clsx from 'clsx'
+import Link from 'next/link'
 import { ReactNode, useMemo, useState } from 'react'
 import { ACTIVITY_KINDS, ActivityKind, ActivityRow, RetentionCohort } from '@/db/activity-shared'
 import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats, totalGiven } from '@/db/stats-shared'
@@ -72,6 +73,8 @@ export function StatsView(props: {
   activity: Record<Shown, ActivityRow[]>
   retention: RetentionCohort[]
   site: SiteStats
+  // Just money, the treemap and projects, with a link to the rest (for /about)
+  excerpt?: boolean
 }) {
   const [period, setPeriod] = useState<Shown>('month')
   const [hover, setHover] = useState<number | null>(null)
@@ -112,12 +115,14 @@ export function StatsView(props: {
   const kindTotal = (k: ActivityKind) => people.reduce((s, r) => s + (r.byKind[k] ?? 0), 0)
   const kinds = [...ACTIVITY_KINDS].sort((a, b) => kindTotal(b) - kindTotal(a))
 
+  const Title = props.excerpt ? 'h2' : 'h1'
+
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 className="text-[34px] font-medium leading-tight tracking-tight text-gray-900">
+        <Title className="text-[34px] font-medium leading-tight tracking-tight text-gray-900">
           Stats
-        </h1>
+        </Title>
         <Toggle
           options={PERIODS}
           value={period}
@@ -127,7 +132,7 @@ export function StatsView(props: {
           }}
         />
       </div>
-      <Totals people={props.activity.month} site={props.site} />
+      {!props.excerpt && <Totals people={props.activity.month} site={props.site} />}
 
       <Section title={`Money to projects each ${period}`}>
         <StackedBars
@@ -162,9 +167,11 @@ export function StatsView(props: {
         />
       </Section>
 
-      <Section title="What funded projects raised">
-        <ProjectSizes raised={props.site.projectRaised} />
-      </Section>
+      {!props.excerpt && (
+        <Section title="What funded projects raised">
+          <ProjectSizes raised={props.site.projectRaised} />
+        </Section>
+      )}
 
       <Section title={`Projects posted each ${period}`}>
         <StackedBars
@@ -201,90 +208,102 @@ export function StatsView(props: {
         />
       </Section>
 
-      <Section title={`Comments each ${period}`}>
-        <StackedBars
-          {...shared}
-          label={`Comments posted each ${period}`}
-          series={[
-            {
-              key: 'comments',
-              label: 'Comments',
-              color: COLORS.highlight,
-              values: col((r) => r.comments),
-            },
-          ]}
-          format={fmt}
-          unit=" comments"
-          moments={PEOPLE_MOMENTS}
-          height={240}
-        />
-      </Section>
+      {props.excerpt ? (
+        <Link
+          href="/stats"
+          className="mt-10 inline-block text-[15px] text-orange-600 hover:underline"
+        >
+          See all stats →
+        </Link>
+      ) : (
+        <>
+          <Section title={`Comments each ${period}`}>
+            <StackedBars
+              {...shared}
+              label={`Comments posted each ${period}`}
+              series={[
+                {
+                  key: 'comments',
+                  label: 'Comments',
+                  color: COLORS.highlight,
+                  values: col((r) => r.comments),
+                },
+              ]}
+              format={fmt}
+              unit=" comments"
+              moments={PEOPLE_MOMENTS}
+              height={240}
+            />
+          </Section>
 
-      <Section title={`People active each ${period}`}>
-        <StackedBars
-          {...shared}
-          label={`People active each ${period}, split into returning and first-time`}
-          series={[
-            {
-              key: 'returning',
-              label: 'Returning',
-              color: COLORS.returning,
-              values: people.map((r) => r.writers - r.newWriters),
-            },
-            {
-              key: 'first',
-              label: 'First time',
-              color: COLORS.first,
-              values: people.map((r) => r.newWriters),
-            },
-          ]}
-          total={{ label: 'Active', value: (i) => people[i].writers }}
-          format={fmt}
-          unit=" people"
-          moments={PEOPLE_MOMENTS}
-        />
-        <Note>
-          Active means they commented, posted a project, made an offer or donation, added or
-          withdrew money, or followed someone.
-        </Note>
-      </Section>
+          <Section title={`People active each ${period}`}>
+            <StackedBars
+              {...shared}
+              label={`People active each ${period}, split into returning and first-time`}
+              series={[
+                {
+                  key: 'returning',
+                  label: 'Returning',
+                  color: COLORS.returning,
+                  values: people.map((r) => r.writers - r.newWriters),
+                },
+                {
+                  key: 'first',
+                  label: 'First time',
+                  color: COLORS.first,
+                  values: people.map((r) => r.newWriters),
+                },
+              ]}
+              total={{ label: 'Active', value: (i) => people[i].writers }}
+              format={fmt}
+              unit=" people"
+              moments={PEOPLE_MOMENTS}
+            />
+            <Note>
+              Active means they commented, posted a project, made an offer or donation, added or
+              withdrew money, or followed someone.
+            </Note>
+          </Section>
 
-      <Section
-        title="What they did"
-        aside={
-          <span className="text-sm tabular-nums text-gray-500">
-            {periodLabel(slots[shown].period, period)}
-            {slots[shown].partial && ' so far'}
-          </span>
-        }
-      >
-        <SmallMultiples
-          periods={slots}
-          series={kinds.map((k) => ({
-            key: k,
-            label: KIND_LABELS[k],
-            values: people.map((r) => r.byKind[k] ?? 0),
-          }))}
-          shown={shown}
-          setHover={setHover}
-        />
-      </Section>
+          <Section
+            title="What they did"
+            aside={
+              <span className="text-sm tabular-nums text-gray-500">
+                {periodLabel(slots[shown].period, period)}
+                {slots[shown].partial && ' so far'}
+              </span>
+            }
+          >
+            <SmallMultiples
+              periods={slots}
+              series={kinds.map((k) => ({
+                key: k,
+                label: KIND_LABELS[k],
+                values: people.map((r) => r.byKind[k] ?? 0),
+              }))}
+              shown={shown}
+              setHover={setHover}
+            />
+          </Section>
 
-      {lines.length > 0 && (
-        <Section title="Who comes back">
-          <p className="-mt-2 mb-4 max-w-[60ch] text-[15px] text-gray-600">
-            Share of each year’s newcomers who were active again, by months since their first time.
-          </p>
-          <RetentionCurves lines={lines} />
-        </Section>
+          {lines.length > 0 && (
+            <Section title="Who comes back">
+              <p className="-mt-2 mb-4 max-w-[60ch] text-[15px] text-gray-600">
+                Share of each year’s newcomers who were active again, by months since their first
+                time.
+              </p>
+              <RetentionCurves lines={lines} />
+            </Section>
+          )}
+
+          <details className="mt-14 text-sm">
+            <summary className="cursor-pointer text-gray-500 hover:text-gray-900">
+              Show the numbers
+            </summary>
+            <DataTable slots={slots} people={people} site={site} period={period} />
+          </details>
+        </>
       )}
-
-      <details className="mt-14 text-sm">
-        <summary className="cursor-pointer text-gray-500 hover:text-gray-900">
-          Show the numbers
-        </summary>
-        <DataTable slots={slots} people={people} site={site} period={period} />
-      </details>
     </>
   )
 }
