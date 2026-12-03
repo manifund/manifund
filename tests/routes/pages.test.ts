@@ -22,7 +22,7 @@ describe('pages render', () => {
   const pages = [
     '/',
     '/projects',
-    '/causes',
+    '/funds',
     '/people',
     '/about/regranting-data',
     '/donor-survey',

@@ -27,7 +27,7 @@ export async function BottomNavBar() {
     { name: 'Home', href: '/' },
     { name: 'About', href: '/about' },
     { name: 'People', href: '/people' },
-    { name: 'Categories', href: '/causes' },
+    { name: 'Funds', href: '/funds' },
     {
       name: user ? 'Profile' : 'Login',
       href: user ? `/${profile?.username}` : '/login',

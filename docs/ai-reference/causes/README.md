@@ -13,7 +13,7 @@ to confirm. Intent is marked as a draft where it appears.
 ## What they're for
 
 - **Finding projects by topic.** Topic causes ("AI governance", "Technical AI safety", "Biosecurity"…) tag projects so
-  people can browse a field (`/causes`, shown as "Categories" in the sidebar and bottom bar) and filter lists by it.
+  people can browse a field (listed on `/funds`, formerly `/causes`) and filter lists by it.
 - **Running programs.** A program is a funding call with its own page and terms: past prize rounds and contests
   (ACX Mini-Grants, OP AI Worldviews, ChinaTalk, Manifold Community Fund, ACX Grants 2024, EA Community Choice) and
   current or recent calls (a microgrants program, grantmaking.ai, Falcon Fund). Creators apply by choosing the program
@@ -40,7 +40,7 @@ matters.
 - **`rounds`** (keyed by `title`): slug, dates (proposal due, auction close, evaluation), pool (`retro_pool`),
   header image, description. `projects.round` names a round by title.
 - **Funds** are profiles with `type = 'fund'`; `/<username>` shows them with the fund page (`app/funds/[fundSlug]`).
-- **Pages**: `/causes` (`app/causes/page.tsx`), `/causes/<slug>` (`app/causes/[causeSlug]`), `/rounds/<slug>`
+- **Pages**: the list on `/funds` (`app/funds/cause-list.tsx`), `/causes/<slug>` (`app/causes/[causeSlug]`), `/rounds/<slug>`
   (`app/rounds/[roundSlug]`, stats in `components/round-data.tsx`), `/funds/<username>` (`app/funds/[fundSlug]`).
   Cause and round pages are cached for 60 seconds.
 - **Editing**: admins edit a cause's or round's description and header image from the page (`edit-cause.tsx`,
@@ -61,10 +61,8 @@ Ids are stable once merged: tests name them.
   projects) or closed. Everyone, signed in or not, can read causes, rounds, and which projects are in which cause.
 - **R2** Causes and rounds are set up in the database by the team, not in the app: no flow adds or
   deletes one, and other people can't change them.
-- **R3** `/causes` lists three groups: **Active programs** (open programs, outlined in orange; the group is left out
-  when there are none), **Past prize rounds** (closed programs) and **Causes** (every topic, open or closed). Each
-  card links to the cause's page and shows its image, title and number of projects, not counting hidden projects
-  and drafts.
+- **R3** The causes list is on `/funds`, below the funds (`/causes` redirects to `/funds#causes`); see
+  `docs/product/funds/README.md` F10.
 
 ### A cause's page
 

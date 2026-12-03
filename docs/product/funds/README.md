@@ -41,8 +41,12 @@ over later.
   (`/api/withdraw-fund-bid`, which checks `fund_admins`).
 - **F9** A donation to a fund, from a balance or by card, notifies each of its admins in-app and by email right away
   (`donation_to_your_fund`, essential like other money to you).
-- **F10** `/funds` lists every fund as a card: cover, name, mission, admins, raised, recommended and grant count, and
-  whether it's taking applications.
+- **F10** `/funds` lists every fund as a card, newest first, with no page title: cover, name, mission, admins, raised,
+  recommended and grant count, and whether it's taking applications. Below the funds (`/funds#causes`, where `/causes`
+  redirects) are the causes as small tiles (image, title, projects not counting hidden ones and drafts), each linking
+  to `/causes/<slug>`: **Open calls** (open programs), **Causes** (every topic, most projects first) and **Past
+  programs** (closed programs with any projects, most recent project first). Funds, not Categories, is in the sidebar
+  and the phone's bottom bar (2026-12-03, Austin: one place to find where to give).
 - **F11** A fund's comment on a grant is the first top-level comment by one of its admins on the project, from a day
   before the fund's first offer or donation there (nothing in the data links the two). On the fund page, the grant shows as that
   comment (F5); on the project page, the comment is tagged "donated $10k through <fund>" (or "offering $10k through

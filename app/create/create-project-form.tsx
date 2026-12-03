@@ -214,7 +214,7 @@ export function CreateProjectForm(props: { causesList: Cause[] }) {
           />
           <p className="text-xs text-gray-500">
             Learn more about different funding rounds{' '}
-            <SiteLink className="text-orange-500" followsLinkClass href="/causes">
+            <SiteLink className="text-orange-500" followsLinkClass href="/funds#causes">
               here
             </SiteLink>
             .

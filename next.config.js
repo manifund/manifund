@@ -84,6 +84,8 @@ const nextConfig = {
         destination: 'https://airtable.com/appaxqJfxht7OronH/pag4BXQJgRUkdb6lQ/form',
         permanent: false,
       },
+      // The causes list moved under the funds (F10); /causes/<slug> pages stay
+      { source: '/causes', destination: '/funds#causes', permanent: false },
     ]
   },
 }

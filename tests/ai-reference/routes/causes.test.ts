@@ -71,37 +71,30 @@ afterAll(async () => {
   await sql`delete from rounds where slug like ${RUN + '%'}`
 })
 
-describe('R3 /causes: active programs, past prize rounds, causes', () => {
+describe('R3 F10 the causes on /funds: open calls, causes, past programs', () => {
+  smoke('/causes redirects to the list on /funds', async () => {
+    expect((await visitor.get('/causes')).status).toBe(307)
+  })
   smoke(
     'each cause in its group, with its number of projects (no hidden projects or drafts)',
     async () => {
-      const r = await visitor.get('/causes')
+      const r = await visitor.get('/funds')
       expect(r.status).toBe(200)
       const at = (s: string) => r.text.indexOf(s)
-      const [active, past, causes] = [
-        at('>Active programs<'),
-        at('>Past prize rounds<'),
-        at('>Causes<'),
-      ]
-      expect(active).toBeGreaterThan(-1)
-      expect(active).toBeLessThan(past)
-      expect(past).toBeLessThan(causes)
-      const card = (c: { title: string }) => at(`>${c.title}</p>`)
-      expect(card(PROGRAM)).toBeGreaterThan(active)
-      expect(card(PROGRAM)).toBeLessThan(past)
-      expect(card(PAST)).toBeGreaterThan(past)
-      expect(card(PAST)).toBeLessThan(causes)
-      expect(card(TOPIC)).toBeGreaterThan(causes)
-      expect(card(CLOSED_TOPIC)).toBeGreaterThan(causes) // closed topics stay listed
-      const count = r.text.slice(card(TOPIC)).match(/>(\d+)(?:<!-- -->)? projects</)
+      const [open, causes, past] = [at('>Open calls<'), at('>Causes<'), at('>Past programs<')]
+      expect(open).toBeGreaterThan(-1)
+      expect(open).toBeLessThan(causes)
+      const tile = (c: { slug: string }) => at(`href="/causes/${c.slug}"`)
+      expect(tile(PROGRAM)).toBeGreaterThan(open)
+      expect(tile(PROGRAM)).toBeLessThan(causes)
+      expect(tile(TOPIC)).toBeGreaterThan(causes)
+      expect(tile(CLOSED_TOPIC)).toBeGreaterThan(causes) // closed topics stay listed
+      if (past > -1) {
+        expect(tile(TOPIC)).toBeLessThan(past)
+      }
+      expect(tile(PAST)).toBe(-1) // a closed program with no projects is left out
+      const count = r.text.slice(tile(TOPIC)).match(/>(\d+)(?:<!-- -->)? projects?</)
       expect(count?.[1]).toBe('1')
-      // Open programs are outlined.
-      expect(r.text).toMatch(
-        new RegExp(`class="[^"]*ring-orange-500[^"]*" href="/causes/${PROGRAM.slug}"`)
-      )
-      expect(r.text).not.toMatch(
-        new RegExp(`class="[^"]*ring-orange-500[^"]*" href="/causes/${PAST.slug}"`)
-      )
     }
   )
 })

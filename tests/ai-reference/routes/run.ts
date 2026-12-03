@@ -40,7 +40,7 @@ const WARM = {
   GET: [
     '/',
     '/projects',
-    '/causes',
+    '/funds',
     '/people',
     '/about/regranting-data',
     '/donor-survey',

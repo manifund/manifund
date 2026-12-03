@@ -74,13 +74,13 @@ export type FundSummary = {
   open: boolean
 }
 
-// Every fund, with its figures as its page counts them (F4), for /funds (F10).
+// Every fund, newest first, with its figures as its page counts them (F4), for /funds (F10).
 export async function listFundSummaries(supabase: SupabaseClient): Promise<FundSummary[]> {
   const { data: funds } = await supabase
     .from('profiles')
     .select('*')
     .eq('type', 'fund')
-    .order('created_at')
+    .order('created_at', { ascending: false })
     .throwOnError()
   return await Promise.all(
     (funds as Profile[]).map(async (fund) => {

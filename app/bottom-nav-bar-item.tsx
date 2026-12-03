@@ -11,7 +11,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, Fragment } from 'react'
 import { Item } from './bottom-nav-bar'
-import { HomeIcon, GlobeAltIcon, UserCircleIcon } from '@heroicons/react/24/outline'
+import { HomeIcon, BanknotesIcon, UserCircleIcon } from '@heroicons/react/24/outline'
 
 const itemClass =
   'sm:hover:bg-gray-200 block w-full py-1 px-2 text-center sm:hover:text-orange-600 transition-colors'
@@ -24,7 +24,7 @@ function findIcon(name: string) {
       Home: HomeIcon,
       People: UserGroupIcon,
       Profile: UserCircleIcon,
-      Categories: GlobeAltIcon,
+      Funds: BanknotesIcon,
       Create: PlusIcon,
       About: InformationCircleIcon,
     }[name] ?? UserCircleIcon
