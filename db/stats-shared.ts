@@ -10,11 +10,14 @@ export type SiteRow = {
   funded: number // projects posted this period that went on to be funded (active or complete)
   notFunded: number
   open: number // still taking offers
+  slop: number // likely AI-written and never funded: open or not funded
   comments: number
 }
 
 export type SiteStats = {
   month: SiteRow[]
+  quarter: SiteRow[]
   week: SiteRow[]
   projectRaised: number[] // dollars each funded project has received
+  donors: number // people and funds who have given to a project
 }

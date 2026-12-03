@@ -1,6 +1,7 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
-import { periodOf } from '@/app/stats/charts/theme'
+import { Period, periodOf } from '@/app/stats/charts/theme'
+import { isLikelyAiWritten } from '@/utils/slop'
 import { SiteRow, SiteStats } from './stats-shared'
 import { createPublicSupabaseClient } from './supabase-server'
 
@@ -27,6 +28,7 @@ const emptyRow = (period: string): SiteRow => ({
   funded: 0,
   notFunded: 0,
   open: 0,
+  slop: 0,
   comments: 0,
 })
 
@@ -36,7 +38,9 @@ async function getSiteStats(): Promise<SiteStats> {
     fetchAll((a, b) =>
       supabase
         .from('txns')
-        .select('amount, created_at, project, profiles!txns_from_id_fkey(regranter_status)')
+        .select(
+          'amount, created_at, project, from_id, profiles!txns_from_id_fkey(regranter_status)'
+        )
         .eq('type', 'project donation')
         .eq('token', 'USD')
         .order('id')
@@ -54,7 +58,7 @@ async function getSiteStats(): Promise<SiteStats> {
     fetchAll((a, b) =>
       supabase
         .from('projects')
-        .select('created_at, stage')
+        .select('created_at, stage, ai_fraction')
         .in('type', ['grant', 'cert'])
         .in('stage', ['proposal', 'active', 'complete', 'not funded'])
         .order('id')
@@ -63,7 +67,7 @@ async function getSiteStats(): Promise<SiteStats> {
     fetchAll((a, b) => supabase.from('comments').select('created_at').order('id').range(a, b)),
   ])
 
-  const build = (period: 'month' | 'week') => {
+  const build = (period: Period) => {
     const rows = new Map<string, SiteRow>()
     const row = (date: string) => {
       const key = periodOf(date.slice(0, 10), period)
@@ -80,7 +84,9 @@ async function getSiteStats(): Promise<SiteStats> {
     }
     for (const p of projects) {
       const r = row(p.created_at)
+      // Same rule as the feed's slop filter: AI-written and no real money behind it
       if (p.stage === 'active' || p.stage === 'complete') r.funded++
+      else if (isLikelyAiWritten(p.ai_fraction)) r.slop++
       else if (p.stage === 'proposal') r.open++
       else r.notFunded++
     }
@@ -95,10 +101,14 @@ async function getSiteStats(): Promise<SiteStats> {
 
   return {
     month: build('month'),
+    quarter: build('quarter'),
     week: build('week'),
     projectRaised: [...raised.values()].filter((v) => v > 0),
+    donors: new Set(donations.map((d) => d.from_id).filter(Boolean)).size,
   }
 }
 
 // An hour old at most, like the activity counts
-export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats'], { revalidate: 3600 })
+export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v2'], {
+  revalidate: 3600,
+})

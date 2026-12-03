@@ -10,10 +10,11 @@ import { SmallMultiples } from './charts/small-multiples'
 import { Moment, Series, Slot, StackedBars } from './charts/stacked-bars'
 import { COLORS, Period, fmt, money, periodEnd, periodLabel, periodOf } from './charts/theme'
 
-type Shown = 'month' | 'week'
+type Shown = 'week' | 'month' | 'quarter'
 const PERIODS: { value: Shown; label: string }[] = [
-  { value: 'month', label: 'Monthly' },
   { value: 'week', label: 'Weekly' },
+  { value: 'month', label: 'Monthly' },
+  { value: 'quarter', label: 'Quarterly' },
 ]
 
 const KIND_LABELS: Record<ActivityKind, string> = {
@@ -34,7 +35,14 @@ const ROUNDS = {
   acxMini: { date: '2023-03-01', label: 'ACX Mini-Grants' },
 }
 const PEOPLE_MOMENTS: Moment[] = [ROUNDS.eacc, ROUNDS.cc26, ROUNDS.acx, ROUNDS.acxMini]
-const MONEY_MOMENTS: Moment[] = [ROUNDS.acx, { date: '2023-08-01', label: 'First regrants' }]
+// The biggest givers, on their biggest month
+const MONEY_MOMENTS: Moment[] = [
+  { date: '2026-03-01', label: 'AISTOF' },
+  { date: '2025-11-01', label: 'ACX Grants 2025' },
+  { date: '2024-02-01', label: 'ACX Grants 2024' },
+  { date: '2026-08-01', label: 'grantmaking.ai' },
+  { date: '2023-08-01', label: 'First regrants' },
+]
 const PROJECT_MOMENTS: Moment[] = [
   ROUNDS.eacc,
   { date: '2026-11-01', label: 'Community Choice 2026' },
@@ -102,7 +110,7 @@ export function StatsView(props: {
           }}
         />
       </div>
-      <Lede people={props.activity.month} site={props.site} />
+      <Totals people={props.activity.month} site={props.site} />
 
       <Section title={`Money to projects each ${period}`}>
         <Legend
@@ -180,6 +188,7 @@ export function StatsView(props: {
             [COLORS.returning, 'Funded'],
             [COLORS.first, 'Still open'],
             [COLORS.muted, 'Not funded'],
+            [SLOP_GRAY, 'Likely AI-generated'],
           ]}
         />
         <StackedBars
@@ -199,10 +208,16 @@ export function StatsView(props: {
               color: COLORS.muted,
               values: col((r) => r.notFunded),
             },
+            {
+              key: 'slop',
+              label: 'Likely AI-generated',
+              color: SLOP_GRAY,
+              values: col((r) => r.slop),
+            },
           ]}
           total={{
             label: 'Posted',
-            value: (i) => site[i].funded + site[i].open + site[i].notFunded,
+            value: (i) => site[i].funded + site[i].open + site[i].notFunded + site[i].slop,
           }}
           format={fmt}
           unit=" projects"
@@ -304,6 +319,8 @@ export function StatsView(props: {
   )
 }
 
+const SLOP_GRAY = '#e5e7eb' // gray-200: lighter than not funded, so it reads as noise
+
 const emptySite = (period: string): SiteRow => ({
   period,
   fromRegrantors: 0,
@@ -313,43 +330,32 @@ const emptySite = (period: string): SiteRow => ({
   funded: 0,
   notFunded: 0,
   open: 0,
+  slop: 0,
   comments: 0,
 })
 
-// The page's opening: totals since the start, then last full month against a year before
-function Lede(props: { people: ActivityRow[]; site: SiteStats }) {
-  const now = Date.now()
-  const full = props.people.filter((r) => periodEnd(r.period, 'month') <= now)
-  const last = full[full.length - 1]
-  if (!last) return null
-  const [y, m] = last.period.split('-')
-  const yearAgo = full.find((r) => r.period === `${parseInt(y) - 1}-${m}-01`)
-  const change = yearAgo?.writers ? last.writers / yearAgo.writers - 1 : null
-  const month = new Date(`${last.period}T00:00:00Z`).toLocaleString('en-US', {
-    month: 'long',
-    timeZone: 'UTC',
-  })
-  const ever = props.people.reduce((s, r) => s + r.newWriters, 0)
+// The page's opening: all-time totals as a row of figures
+function Totals(props: { people: ActivityRow[]; site: SiteStats }) {
   const given = props.site.month.reduce((s, r) => s + r.fromRegrantors + r.fromDonors, 0)
-  const lastMoney = props.site.month.find((r) => r.period === last.period)
-  const trend =
-    change === null
-      ? ''
-      : Math.abs(change) < 0.05
-        ? ', about the same as a year before'
-        : `, ${change > 0 ? 'up' : 'down'} ${Math.round(Math.abs(change) * 100)}% from a year before`
-  const sentences = [
-    `Since 2023, ${money(given)} has gone to ${fmt(props.site.projectRaised.length)} projects through Manifund, and ${fmt(ever)} people have taken part.`,
-    `In ${month}, ${fmt(last.writers)} people were active${trend}${
-      lastMoney
-        ? `, and projects received ${money(lastMoney.fromRegrantors + lastMoney.fromDonors)}`
-        : ''
-    }.`,
+  const people = props.people.reduce((s, r) => s + r.newWriters, 0)
+  const figures: [string, string][] = [
+    ['Given to projects', money(given)],
+    ['Projects funded', fmt(props.site.projectRaised.length)],
+    ['Donors', fmt(props.site.donors)],
+    ['People taking part', fmt(people)],
   ]
   return (
-    <p className="mt-2.5 max-w-[62ch] text-pretty text-lg leading-normal text-gray-700">
-      {sentences.join(' ')}
-    </p>
+    <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {figures.map(([label, value]) => (
+        <div key={label} className="rounded-xl bg-white px-4 py-3.5 shadow-sm">
+          <dt className="text-[13px] text-gray-500">{label}</dt>
+          <dd className="mt-1 text-[28px] font-normal leading-tight tracking-tight tabular-nums text-gray-900">
+            {value}
+          </dd>
+        </div>
+      ))}
+      <p className="col-span-full text-[13px] text-gray-500">Since Manifund started in 2023.</p>
+    </dl>
   )
 }
 
@@ -418,7 +424,10 @@ function DataTable(props: {
     ['Withdrawn', (i) => money(props.site[i].withdrawals)],
     [
       'Projects posted',
-      (i) => fmt(props.site[i].funded + props.site[i].open + props.site[i].notFunded),
+      (i) =>
+        fmt(
+          props.site[i].funded + props.site[i].open + props.site[i].notFunded + props.site[i].slop
+        ),
     ],
     ['Funded', (i) => fmt(props.site[i].funded)],
     ['Comments', (i) => fmt(props.site[i].comments)],

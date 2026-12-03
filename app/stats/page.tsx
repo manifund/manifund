@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default async function StatsPage() {
-  const [month, week, retention, site] = await Promise.all([
+  const [month, quarter, week, retention, site] = await Promise.all([
     getActivityCached('month'),
+    getActivityCached('quarter'),
     getActivityCached('week'),
     getRetentionCached(),
     getSiteStatsCached(),
@@ -20,7 +21,7 @@ export default async function StatsPage() {
   return (
     <div className="px-4 pb-24 pt-10 font-light sm:px-6">
       <div className="max-w-4xl">
-        <StatsView activity={{ month, week }} retention={retention} site={site} />
+        <StatsView activity={{ month, quarter, week }} retention={retention} site={site} />
       </div>
     </div>
   )
