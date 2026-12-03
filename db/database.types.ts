@@ -2327,6 +2327,14 @@ export type Database = {
           writers: number
         }[]
       }
+      get_retention: {
+        Args: never
+        Returns: {
+          cohort: string
+          months_later: number
+          people: number
+        }[]
+      }
       id_text: {
         Args: { '': Database['public']['Tables']['profiles']['Row'] }
         Returns: {

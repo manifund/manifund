@@ -40,3 +40,34 @@ $$;
 
 revoke all on function public.get_activity(text) from public;
 grant execute on function public.get_activity(text) to anon, authenticated, service_role;
+
+-- Cohort retention for /stats: people grouped by the month of their first write, and how many of them wrote
+-- something again k months later (k = 0 is the cohort itself). Counts only.
+create or replace function public.get_retention()
+returns table (cohort date, months_later integer, people integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with active as (
+    select distinct w.user_id, (date_trunc('month', w.created_at at time zone 'UTC'))::date as month
+    from analytics.write_actions w
+    where w.user_id is not null
+  ),
+  firsts as (
+    select a.user_id, min(a.month) as cohort from active a group by a.user_id
+  )
+  select
+    f.cohort,
+    ((extract(year from a.month) - extract(year from f.cohort)) * 12
+      + extract(month from a.month) - extract(month from f.cohort))::integer as months_later,
+    count(*)::integer as people
+  from active a
+  join firsts f on f.user_id = a.user_id
+  group by 1, 2
+  order by 1, 2
+$$;
+
+revoke all on function public.get_retention() from public;
+grant execute on function public.get_retention() to anon, authenticated, service_role;

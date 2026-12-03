@@ -1,27 +1,10 @@
+import 'server-only'
 import { unstable_cache } from 'next/cache'
+import { ActivityKind, ActivityPeriod, ActivityRow, RetentionCohort } from './activity-shared'
 import { createPublicSupabaseClient } from './supabase-server'
 
 // How many people wrote something on Manifund per period (public.get_activity over analytics.write_actions,
 // the same rows PostHog's "Active users (writers)" dashboard reads). Counts only, no user ids.
-
-export type ActivityPeriod = 'month' | 'quarter' | 'week'
-export const ACTIVITY_KINDS = [
-  'comment',
-  'offer',
-  'donation',
-  'project',
-  'deposit',
-  'withdraw',
-  'follow',
-] as const
-export type ActivityKind = (typeof ACTIVITY_KINDS)[number]
-
-export type ActivityRow = {
-  period: string // yyyy-mm-dd, the period's first day (UTC)
-  writers: number
-  newWriters: number
-  byKind: Partial<Record<ActivityKind, number>>
-}
 
 async function getActivity(period: ActivityPeriod): Promise<ActivityRow[]> {
   const { data, error } = await createPublicSupabaseClient().rpc('get_activity', {
@@ -30,7 +13,12 @@ async function getActivity(period: ActivityPeriod): Promise<ActivityRow[]> {
   if (error) throw error
   const rows = new Map<string, ActivityRow>()
   for (const r of data ?? []) {
-    const row = rows.get(r.period) ?? { period: r.period, writers: 0, newWriters: 0, byKind: {} }
+    const row: ActivityRow = rows.get(r.period) ?? {
+      period: r.period,
+      writers: 0,
+      newWriters: 0,
+      byKind: {},
+    }
     if (r.kind === 'all') {
       row.writers = r.writers
       row.newWriters = r.new_writers
@@ -44,3 +32,19 @@ async function getActivity(period: ActivityPeriod): Promise<ActivityRow[]> {
 
 // An hour old at most: the page is a trend, not a live counter
 export const getActivityCached = unstable_cache(getActivity, ['activity'], { revalidate: 3600 })
+
+async function getRetention(): Promise<RetentionCohort[]> {
+  const { data, error } = await createPublicSupabaseClient().rpc('get_retention')
+  if (error) throw error
+  const cohorts = new Map<string, number[]>()
+  for (const r of data ?? []) {
+    const people = cohorts.get(r.cohort) ?? []
+    people[r.months_later] = r.people
+    cohorts.set(r.cohort, people)
+  }
+  return [...cohorts.entries()]
+    .map(([cohort, people]) => ({ cohort, people: Array.from(people, (p) => p ?? 0) }))
+    .sort((a, b) => a.cohort.localeCompare(b.cohort))
+}
+
+export const getRetentionCached = unstable_cache(getRetention, ['retention'], { revalidate: 3600 })
