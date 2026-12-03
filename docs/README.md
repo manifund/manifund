@@ -64,7 +64,7 @@ One Next.js app on Vercel, one Supabase project. More detail on what each part i
 | **Mercury**                           | The bank: ACH and wire payouts, each approved by a person                                                                                                                           |
 | **Postmark**                          | Email                                                                                                                                                                               |
 | **OpenRouter / OpenAI, Pangram**      | Spam filter, quality score for projects, embeddings for search and similar projects; AI-text detection                                                                              |
-| **PostHog**                           | Product analytics and error tracking                                                                                                                                                |
+| **PostHog**                           | Product analytics and error tracking. "Active users" there means people who wrote something (`analytics.write_actions`, synced from Supabase), not page viewers                     |
 | **Public API and MCP server**         | `app/api/v0` (projects, users, comments) and `app/api/mcp`, for anyone and their agents. Reference: `/docs` on the site                                                             |
 
 ## What's where
