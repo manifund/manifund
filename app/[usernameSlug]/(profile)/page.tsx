@@ -39,7 +39,7 @@ export default async function UserProfilePage(props: {
   const { usernameSlug } = await props.params
   const [profile, viewer] = await Promise.all([getProfile(usernameSlug), getViewer()])
   if (!profile) {
-    // Accounts made before June 2026 had their id as username, so /<id> links are out there; they follow a rename (U9)
+    // Accounts made before June 2026 had their id as username, so /<id> links are out there; they follow a rename (U9). Sunset in Jan 2027
     const byId = UUID.test(usernameSlug)
       ? await getProfileById(createPublicSupabaseClient(), usernameSlug)
       : undefined

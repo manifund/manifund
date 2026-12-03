@@ -30,7 +30,8 @@ Until then: the overview is in `../intent.md` ("People"); comments on profiles a
   read every txn and bid, past PostgREST's 1,000-row cap.
 - **U9** A new account's username is its email's local part (with a number added if taken), and its display name
   is the Google name, else that same local part (the `handle_new_user` trigger, since June 2026). Before that, the
-  username defaulted to the account's id. `/<id>` redirects to the person's current username.
+  username defaulted to the account's id; those were renamed by the same rule on 2026-12-03. `/<id>` redirects to
+  the person's current username, for old links; we plan to sunset this redirect in January 2027.
 
 ### Account holds
 
