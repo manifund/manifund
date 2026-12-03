@@ -2318,6 +2318,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      get_activity: {
+        Args: { p_period?: string }
+        Returns: {
+          kind: string
+          new_writers: number
+          period: string
+          writers: number
+        }[]
+      }
+      get_retention: {
+        Args: never
+        Returns: {
+          cohort: string
+          months_later: number
+          people: number
+        }[]
+      }
       id_text: {
         Args: { '': Database['public']['Tables']['profiles']['Row'] }
         Returns: {
