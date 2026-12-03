@@ -27,7 +27,13 @@ export type SiteRow = {
 }
 
 // Money given to projects as a two-level tree for the treemap: groups (a cause area or a source), then projects
-export type TreeLeaf = { key: string; name: string; slug: string | null; value: number }
+export type TreeLeaf = {
+  key: string
+  name: string
+  slug: string | null
+  value: number
+  byYear: Record<number, number> // the same dollars by the year they were given, for the year filter
+}
 export type TreeGroup = { key: string; name: string; value: number; children: TreeLeaf[] }
 
 export type SiteStats = {

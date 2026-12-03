@@ -129,20 +129,27 @@ async function getSiteStats(): Promise<SiteStats> {
     if (c && (!prev || c.sort < prev.sort)) causeOf.set(pc.project_id, c)
   }
   const tree = (groupOf: (d: (typeof donations)[number]) => { key: string; name: string }) => {
-    const groups = new Map<string, { name: string; projects: Map<string, number> }>()
+    const groups = new Map<
+      string,
+      { name: string; projects: Map<string, { value: number; byYear: Record<number, number> }> }
+    >()
     for (const d of donations) {
       if (!d.project) continue
       const g = groupOf(d)
       const group = groups.get(g.key) ?? { name: g.name, projects: new Map() }
-      group.projects.set(d.project, (group.projects.get(d.project) ?? 0) + d.amount)
+      const leaf = group.projects.get(d.project) ?? { value: 0, byYear: {} }
+      const year = parseInt(d.created_at.slice(0, 4))
+      leaf.value += d.amount
+      leaf.byYear[year] = (leaf.byYear[year] ?? 0) + d.amount
+      group.projects.set(d.project, leaf)
       groups.set(g.key, group)
     }
     return [...groups.entries()]
       .map(([key, g]): TreeGroup => {
         const leaves = [...g.projects.entries()]
-          .filter(([, v]) => v > 0)
-          .sort((a, b) => b[1] - a[1])
-          .map(([id, value]) => {
+          .filter(([, v]) => v.value > 0)
+          .sort((a, b) => b[1].value - a[1].value)
+          .map(([id, { value, byYear }]) => {
             const p = projectInfo.get(id)
             // Hidden projects keep their money in the totals but not their name or link
             const visible = p && p.stage !== 'hidden'
@@ -151,6 +158,7 @@ async function getSiteStats(): Promise<SiteStats> {
               name: visible ? p.title : 'Hidden project',
               slug: visible ? p.slug : null,
               value,
+              byYear,
             }
           })
         return {
@@ -181,6 +189,6 @@ async function getSiteStats(): Promise<SiteStats> {
 }
 
 // An hour old at most, like the activity counts
-export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v5'], {
+export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v6'], {
   revalidate: 3600,
 })

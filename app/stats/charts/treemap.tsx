@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useParentSize } from '@visx/responsive'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { TreeGroup } from '@/db/stats-shared'
 import { COLORS, money } from './theme'
 
@@ -68,23 +68,189 @@ const tint = (color: string, rank: number, count: number) => {
   return `color-mix(in oklab, ${color} ${strength.toFixed(0)}%, white)`
 }
 
-export function Treemap(props: { groups: TreeGroup[]; colorOf: (key: string) => string }) {
+type Props = { groups: TreeGroup[]; colorOf: (key: string) => string }
+
+// Keep only the money given in [from, to]; groups and projects with nothing left drop out
+function inYears(groups: TreeGroup[], from: number, to: number): TreeGroup[] {
+  return groups
+    .map((g) => {
+      const children = g.children
+        .map((c) => {
+          let value = 0
+          for (const [y, v] of Object.entries(c.byYear)) if (+y >= from && +y <= to) value += v
+          return { ...c, value }
+        })
+        .filter((c) => c.value > 0)
+        .sort((a, b) => b.value - a.value)
+      return { ...g, children, value: children.reduce((s, c) => s + c.value, 0) }
+    })
+    .filter((g) => g.value > 0)
+    .sort((a, b) => b.value - a.value)
+}
+
+const SELECT =
+  'cursor-pointer appearance-none rounded border-0 bg-transparent bg-none px-1 py-0 text-[13px] leading-5 tabular-nums shadow-none focus:ring-0 text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500'
+
+export function Treemap(props: Props) {
+  const years = useMemo(() => {
+    const all = props.groups.flatMap((g) => g.children.flatMap((c) => Object.keys(c.byYear)))
+    const nums = all.map(Number)
+    const lo = Math.min(...nums)
+    const hi = Math.max(...nums)
+    return Number.isFinite(lo) ? Array.from({ length: hi - lo + 1 }, (_, i) => lo + i) : []
+  }, [props.groups])
+  const [from, setFrom] = useState(years[0] ?? 0)
+  const [to, setTo] = useState(years[years.length - 1] ?? 0)
   const [zoom, setZoom] = useState<string | null>(null)
+  const [full, setFull] = useState(false)
+  const groups = useMemo(() => inYears(props.groups, from, to), [props.groups, from, to])
+  const total = groups.reduce((s, g) => s + g.value, 0)
+  const zoomed = zoom ? groups.find((g) => g.key === zoom) : undefined
+  const share = (v: number) => (total ? `${((v / total) * 100).toFixed(1)}%` : '')
+
+  useEffect(() => {
+    if (!full) return
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', close)
+    return () => {
+      document.body.style.overflow = overflow
+      window.removeEventListener('keydown', close)
+    }
+  }, [full])
+
+  const controls = (
+    <div className="mb-2 flex min-h-5 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px]">
+      <div className="flex min-w-0 items-baseline gap-1.5">
+        <button
+          type="button"
+          onClick={() => setZoom(null)}
+          disabled={!zoomed}
+          className={zoomed ? 'text-orange-600 hover:underline' : 'text-gray-500'}
+        >
+          All
+        </button>
+        {zoomed && (
+          <>
+            <span className="text-gray-400">›</span>
+            <span className="truncate text-gray-900">{zoomed.name}</span>
+            <span className="shrink-0 tabular-nums text-gray-500">
+              {money(zoomed.value)}, {share(zoomed.value)}
+            </span>
+          </>
+        )}
+      </div>
+      <div className="flex items-baseline gap-3 text-gray-500">
+        {years.length > 1 && (
+          <span className="flex items-baseline">
+            <select
+              aria-label="From year"
+              className={SELECT}
+              value={from}
+              onChange={(e) => {
+                const y = +e.target.value
+                setFrom(y)
+                if (y > to) setTo(y)
+              }}
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+            <span>–</span>
+            <select
+              aria-label="To year"
+              className={SELECT}
+              value={to}
+              onChange={(e) => {
+                const y = +e.target.value
+                setTo(y)
+                if (y < from) setFrom(y)
+              }}
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setFull(!full)}
+          className="text-orange-600 hover:underline"
+        >
+          {full ? 'Close' : 'Expand to fullscreen'}
+        </button>
+      </div>
+    </div>
+  )
+  const note = (
+    <p className="mt-2 text-[13px] text-gray-500">
+      {zoomed
+        ? 'Click a project to open it.'
+        : 'Click a block to zoom in; projects are counted in their first tag.'}
+    </p>
+  )
+  const canvas = (fill: boolean) => (
+    <Canvas
+      groups={groups}
+      zoomed={zoomed}
+      total={total}
+      setZoom={setZoom}
+      colorOf={props.colorOf}
+      fill={fill}
+    />
+  )
+
+  return (
+    <div>
+      {controls}
+      {full ? <div className="aspect-[1000/560] w-full rounded-lg bg-white" /> : canvas(false)}
+      {note}
+      {full && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Where the money went"
+          className="fixed inset-0 z-50 flex flex-col bg-gray-50 px-4 py-4 font-light sm:px-8 sm:py-6"
+        >
+          {controls}
+          <div className="min-h-0 grow">{canvas(true)}</div>
+          {note}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// The tiles themselves. fill: take the parent's height too (fullscreen), instead of a fixed aspect ratio.
+function Canvas(props: {
+  groups: TreeGroup[]
+  zoomed: TreeGroup | undefined
+  total: number
+  setZoom: (key: string | null) => void
+  colorOf: (key: string) => string
+  fill: boolean
+}) {
+  const { groups, zoomed, total, setZoom } = props
   const [tip, setTip] = useState<{ x: number; y: number; title: string; detail: string } | null>(
     null
   )
   const wrap = useRef<HTMLDivElement>(null)
   // Taller on a phone, so tiles stay big enough to name; px converts layout units to screen pixels
-  const { parentRef, width } = useParentSize({ initialSize: { width: 800 }, debounceTime: 50 })
-  const H = width < 520 ? 1400 : 560
+  const { parentRef, width, height } = useParentSize({
+    initialSize: { width: 800, height: 448 },
+    debounceTime: 50,
+  })
+  const H = props.fill && width > 0 && height > 0 ? (W * height) / width : width < 520 ? 1400 : 560
   const px = width / W
   const HEADER = HEADER_PX / px
-  const total = props.groups.reduce((s, g) => s + g.value, 0)
-  const zoomed = zoom ? props.groups.find((g) => g.key === zoom) : undefined
-  const blocks = useMemo(
-    () => squarify(props.groups, { x: 0, y: 0, w: W, h: H }),
-    [props.groups, H]
-  )
+  const blocks = useMemo(() => squarify(groups, { x: 0, y: 0, w: W, h: H }), [groups, H])
   const share = (v: number) => (total ? `${((v / total) * 100).toFixed(1)}%` : '')
 
   const point = (e: React.MouseEvent, title: string, detail: string) => {
@@ -141,30 +307,11 @@ export function Treemap(props: { groups: TreeGroup[]; colorOf: (key: string) => 
     })
 
   return (
-    <div ref={parentRef}>
-      <div className="mb-2 flex h-5 items-baseline gap-1.5 text-[13px]">
-        <button
-          type="button"
-          onClick={() => setZoom(null)}
-          disabled={!zoomed}
-          className={zoomed ? 'text-orange-600 hover:underline' : 'text-gray-500'}
-        >
-          All
-        </button>
-        {zoomed && (
-          <>
-            <span className="text-gray-400">›</span>
-            <span className="text-gray-900">{zoomed.name}</span>
-            <span className="tabular-nums text-gray-500">
-              {money(zoomed.value)}, {share(zoomed.value)}
-            </span>
-          </>
-        )}
-      </div>
+    <div ref={parentRef} className={props.fill ? 'h-full' : undefined}>
       <div
         ref={wrap}
         className="relative w-full overflow-hidden rounded-lg bg-white"
-        style={{ aspectRatio: `${W} / ${H}` }}
+        style={props.fill ? { height: '100%' } : { aspectRatio: `${W} / ${H}` }}
         onMouseLeave={() => setTip(null)}
       >
         {zoomed
@@ -233,9 +380,6 @@ export function Treemap(props: { groups: TreeGroup[]; colorOf: (key: string) => 
           </div>
         )}
       </div>
-      <p className="mt-2 text-[13px] text-gray-500">
-        {zoomed ? 'Click a project to open it.' : 'Click a block to zoom in.'}
-      </p>
     </div>
   )
 }
