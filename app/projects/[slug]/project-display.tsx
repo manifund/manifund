@@ -197,8 +197,12 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
                 </p>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                <StagePill stage={project.stage} />
-                {project.report_overdue_at && <ReportOverdueTag />}
+                {/* An overdue report replaces the stage: the project is active, but can't take money. */}
+                {project.report_overdue_at ? (
+                  <ReportOverdueTag />
+                ) : (
+                  <StagePill stage={project.stage} />
+                )}
                 {isCert && (
                   <Link
                     href="/about/impact-certificates"

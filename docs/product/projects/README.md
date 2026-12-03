@@ -132,7 +132,7 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
 - **P29** If someone other than the creator signed the agreement (`grant_agreement_private.signatory_email`), they
   get the same reminder and overdue emails.
 - **P30** A project marked _report overdue_ (`projects.report_overdue_at`) shows a red "Report overdue" pill on its
-  page and card, and an admin note says why. While any of a person's projects is marked: that project takes no
+  page (in place of its stage pill) and card. The admin who marks it writes a note, posted on the project, saying why. While any of a person's projects is marked: that project takes no
   donations or offers (admins' manual transfers still work), and the person can't withdraw (Stripe or bank) or
   create or publish projects. Only the server sets or clears these columns (trigger
   `protect_project_update_columns`).

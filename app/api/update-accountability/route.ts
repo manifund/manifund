@@ -14,7 +14,8 @@ type Action = 'followed_up' | 'mark_overdue' | 'clear' | 'updates_optional' | 'm
 
 // Admin actions on progress-update accountability (P27-P32):
 //   followed_up       an admin emailed the project about its missed update
-//   mark_overdue      mark the report overdue (public; blocks donations, withdrawals, new projects)
+//   mark_overdue      mark the report overdue (public; blocks donations, withdrawals, new projects),
+//                     with the admin's own note posted on the project (note)
 //   clear             clear the follow-up and the overdue mark
 //   updates_optional  the recipient turns out to be a 501(c)(3): updates become optional
 //   mark_seen         an admin has read this progress update (commentId)
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
     action?: Action
     projectId?: string
     commentId?: string
+    note?: string
   } | null
   const admin = createAdminClient()
   const now = new Date().toISOString()
@@ -75,6 +77,10 @@ export async function POST(req: Request) {
 
     case 'mark_overdue': {
       if (project.report_overdue_at) return NextResponse.json({ ok: true })
+      const noteText = body?.note?.trim()
+      if (!noteText) {
+        return NextResponse.json({ error: 'Write a note to post on the project.' }, { status: 400 })
+      }
       await admin
         .from('projects')
         .update({ report_overdue_at: now })
@@ -82,30 +88,13 @@ export async function POST(req: Request) {
         .throwOnError()
       log.info('project.report_overdue', { project_id: projectId, admin_id: user.id })
 
-      // The public record of why the project is marked (P30).
+      // The public record of why the project is marked (P30), in the admin's words.
       const adminProfile = await getProfileById(admin, user.id)
       let noteError: string | undefined
       if (adminProfile) {
         const note = await post(
           adminProfile,
-          {
-            target: { project: projectId },
-            content: {
-              type: 'doc',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: 'This project’s progress report is overdue: we sent several reminders and followed up, but haven’t received an update. Under the grant agreement, the project can’t receive donations and its creator can’t withdraw funds or start new projects until an update is posted.',
-                    },
-                  ],
-                },
-              ],
-            },
-            type: 'admin note',
-          },
+          { target: { project: projectId }, content: noteDoc(noteText), type: 'admin note' },
           'server'
         )
         if (!note.ok) noteError = note.message
@@ -144,5 +133,22 @@ export async function POST(req: Request) {
 
     default:
       return NextResponse.json({ error: 'unknown action' }, { status: 400 })
+  }
+}
+
+// Plain text to a comment document: blank lines separate paragraphs, single newlines break lines.
+function noteDoc(text: string) {
+  return {
+    type: 'doc',
+    content: text.split(/\n\s*\n/).map((para) => ({
+      type: 'paragraph',
+      content: para
+        .trim()
+        .split('\n')
+        .flatMap((line, i) => [
+          ...(i > 0 ? [{ type: 'hardBreak' }] : []),
+          ...(line ? [{ type: 'text', text: line }] : []),
+        ]),
+    })),
   }
 }

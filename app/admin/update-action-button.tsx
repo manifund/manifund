@@ -6,7 +6,7 @@ import { Button } from '@/components/button'
 
 // One admin action on progress-update accountability (app/api/update-accountability).
 export function UpdateActionButton(props: {
-  action: 'followed_up' | 'mark_overdue' | 'clear' | 'updates_optional' | 'mark_seen'
+  action: 'followed_up' | 'clear' | 'updates_optional' | 'mark_seen'
   projectId?: string
   commentId?: string
   label: string
@@ -35,7 +35,6 @@ export function UpdateActionButton(props: {
           toast.error(body.error ?? 'Failed')
           return
         }
-        if (body.noteError) toast.error(`Marked, but the admin note failed: ${body.noteError}`)
         router.refresh()
       }}
     >
