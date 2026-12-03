@@ -63,6 +63,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Falcon Fund's profile was @falcon-fund until it became a fund (F1)
+      { source: '/falcon-fund', destination: '/funds/falcon', permanent: true },
       {
         source: '/essay',
         destination:

@@ -27,6 +27,18 @@ export const FUND_PAGES: Record<string, FundPageExtras> = {
     ],
     hideApplications: true,
   },
+  // Its About is the falcon-fund cause's description, copied to the profile when it became a fund
+  falcon: {
+    cover:
+      'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/round-header-images/falcon-fund/erik-van-dijk-falcon-3x1.jpg',
+    mission: 'A new fund for animal welfare, AI-pilled',
+    facts: [
+      { label: 'Grant sizes', value: '$25k to $150k' },
+      { label: 'Decisions', value: 'Within a week' },
+      { label: 'Focus', value: 'Animal welfare and AI' },
+      { label: 'Fee', value: '5% of donations' },
+    ],
+  },
   // Community Choice 2026 (F30)
   [CC_FUND_USERNAME]: {
     // Rehosted from Midjourney, like Sunlight's

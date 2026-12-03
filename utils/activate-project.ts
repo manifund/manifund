@@ -14,6 +14,7 @@ import { TEMPLATE_IDS } from './email'
 import { notify, templateEmail } from '@/lib/notifications/notify'
 import { calculateCharityBalance, getProposalValuation } from './math'
 import { resolveAuction } from './resolve-auction'
+import { BALANCE_CHECKED_FUNDS } from './funds'
 
 export async function maybeActivateProject(supabase: SupabaseClient, projectId: string) {
   const project = await getProjectBidsAndFollowsById(supabase, projectId)
@@ -89,8 +90,8 @@ async function findUncoveredOffers(project: ProjectAndBids) {
       getTxnAndProjectsByUser(supabase, bidder),
       getBidsByUser(supabase, bidder),
     ])
-    // Fund accounts are run by the Manifund team and may hold a negative balance until they're topped up
-    if (profile?.type === 'fund') {
+    // Team-run funds may hold a negative balance until they're topped up; donor-only funds may not
+    if (profile?.type === 'fund' && !BALANCE_CHECKED_FUNDS.includes(profile.username)) {
       availableByBidder.set(bidder, Infinity)
       continue
     }

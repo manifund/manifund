@@ -9,6 +9,8 @@ import { FullProject } from '@/db/project'
 import { TxnAndProfiles } from '@/db/txn'
 import { fundingLeft, usd } from '@/utils/donation-limits'
 import { formatMoneyPrecise } from '@/utils/formatting'
+import { FUND_LEGACY_PROJECTS, fundPath } from '@/utils/funds'
+import Link from 'next/link'
 
 // The page's one loud element: where the project stands and how to give to it. Sits in the right
 // rail on wide screens and right under the header on narrow ones.
@@ -34,6 +36,7 @@ export function FundingCard(props: {
   const donors = countDonors(props)
   const left = fundingLeft(goal, raised)
   const reportOverdue = !!project.report_overdue_at
+  const movedTo = FUND_LEGACY_PROJECTS[project.slug]
   const canGive =
     project.type === 'grant' && isOpen && !pendingTransfer && !reportOverdue && raised < goal
 
@@ -92,6 +95,16 @@ export function FundingCard(props: {
             setCommentPrompt={props.setCommentPrompt}
             givingFunds={givingFunds}
           />
+        </div>
+      ) : movedTo ? (
+        <div className="mt-4 border-t border-gray-100 pt-4 text-sm text-gray-500">
+          {movedTo.name} now raises on its fund page.{' '}
+          <Link
+            href={fundPath(movedTo.username)}
+            className="font-medium text-orange-600 hover:underline"
+          >
+            Donate to {movedTo.name}
+          </Link>
         </div>
       ) : (
         project.type === 'grant' && (
