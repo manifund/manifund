@@ -1,11 +1,14 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { orderBy } from 'es-toolkit'
 import { countVisibleProjects, FullCause } from '@/db/cause'
+import type { FundSummary } from '@/db/fund'
+import { fundPath } from '@/utils/funds'
+import { FUND_PAGES } from './fund-pages'
 
-// F10: the causes under the funds on /funds (formerly /causes): open calls, topics, then past programs
-export function CauseList(props: { causes: FullCause[] }) {
-  const { causes } = props
+// F10: the causes under the funds on /funds (formerly /causes): open calls, topics, then past programs,
+// which also hold the funds marked `past` in fund-pages.ts
+export function CauseList(props: { causes: FullCause[]; pastFunds: FundSummary[] }) {
+  const { causes, pastFunds } = props
   const withProjects = causes.filter((c) => !c.prize || countVisibleProjects(c) > 0)
   const openCalls = withProjects.filter((c) => c.prize && c.open)
   const topics = withProjects.filter((c) => !c.prize)
@@ -29,8 +32,17 @@ export function CauseList(props: { causes: FullCause[] }) {
           <CauseTile key={cause.slug} cause={cause} />
         ))}
       </CauseGroup>
-      {past.length > 0 && (
+      {past.length + pastFunds.length > 0 && (
         <CauseGroup title="Past programs">
+          {pastFunds.map(({ fund, grantCount }) => (
+            <Tile
+              key={fund.id}
+              href={fundPath(fund.username)}
+              image={FUND_PAGES[fund.username]?.cover ?? fund.avatar_url}
+              title={fund.full_name}
+              meta={`${grantCount.toLocaleString('en-US')} ${grantCount === 1 ? 'grant' : 'grants'}`}
+            />
+          ))}
           {past.map((cause) => (
             <CauseTile key={cause.slug} cause={cause} />
           ))}
@@ -55,28 +67,46 @@ function CauseTile(props: { cause: FullCause; open?: boolean }) {
   const { cause, open } = props
   const count = countVisibleProjects(cause)
   return (
-    <Link
+    <Tile
       href={`/causes/${cause.slug}`}
+      image={cause.header_image_url}
+      title={cause.title}
+      open={open}
+      meta={`${count.toLocaleString('en-US')} ${count === 1 ? 'project' : 'projects'}`}
+    />
+  )
+}
+
+function Tile(props: {
+  href: string
+  image?: string | null
+  title: string
+  meta: string
+  open?: boolean
+}) {
+  const { href, image, title, meta, open } = props
+  return (
+    <Link
+      href={href}
       className="group flex items-center gap-3.5 rounded-xl bg-white p-2.5 pr-4 font-light shadow-sm transition-shadow duration-150 hover:shadow-[0_4px_12px_rgba(17,24,39,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
     >
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-amber-200 via-orange-300 to-rose-400">
-        {cause.header_image_url && (
-          <Image
-            src={cause.header_image_url}
+        {image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
             alt=""
-            fill
-            sizes="56px"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         )}
       </div>
       <div className="min-w-0">
-        <div className="truncate font-normal leading-snug text-gray-900">{cause.title}</div>
+        <div className="truncate font-normal leading-snug text-gray-900">{title}</div>
         <div className="mt-0.5 flex gap-2.5 text-[13px] text-gray-500">
           {open && <span className="text-emerald-700">Taking applications</span>}
-          <span>
-            {count.toLocaleString('en-US')} {count === 1 ? 'project' : 'projects'}
-          </span>
+          <span>{meta}</span>
         </div>
       </div>
     </Link>

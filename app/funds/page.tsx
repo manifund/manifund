@@ -3,6 +3,7 @@ import { listFundSummaries } from '@/db/fund'
 import { listFullCauses } from '@/db/cause'
 import { FundCard } from './fund-card'
 import { CauseList } from './cause-list'
+import { FUND_PAGES } from './fund-pages'
 
 export const revalidate = 60
 export const metadata = {
@@ -14,10 +15,13 @@ export const metadata = {
 export default async function FundsPage() {
   const supabase = await createServerSupabaseClient()
   const [funds, causes] = await Promise.all([listFundSummaries(supabase), listFullCauses(supabase)])
+  // F10: a fund marked past in fund-pages.ts sits with the past programs instead
+  const current = funds.filter((s) => !FUND_PAGES[s.fund.username]?.past)
+  const past = funds.filter((s) => FUND_PAGES[s.fund.username]?.past)
   return (
     <div className="px-4 pb-24 pt-10 font-light sm:px-6">
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-5">
-        {funds.map((summary) => (
+        {current.map((summary) => (
           <FundCard key={summary.fund.id} summary={summary} />
         ))}
       </div>
@@ -32,7 +36,7 @@ export default async function FundsPage() {
         </a>
         .
       </p>
-      <CauseList causes={causes} />
+      <CauseList causes={causes} pastFunds={past} />
     </div>
   )
 }

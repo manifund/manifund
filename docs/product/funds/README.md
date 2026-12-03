@@ -45,7 +45,8 @@ became a fund (`@falcon`, at `/funds/falcon`) with Marcus Abramovitch as its adm
   recommended and grant count, and whether it's taking applications. Below the funds (`/funds#causes`, where `/causes`
   redirects) are the causes as small tiles (image, title, projects not counting hidden ones and drafts), each linking
   to `/causes/<slug>`: **Open calls** (open programs), **Causes** (every topic, most projects first) and **Past
-  programs** (closed programs with any projects, most recent project first). Funds, not Categories, is in the sidebar
+  programs** (funds marked `past` in `fund-pages.ts`, like the Regranting Fund, then closed programs with any projects,
+  most recent project first). Funds, not Categories, is in the sidebar
   and the phone's bottom bar (2026-12-03, Austin: one place to find where to give).
 - **F11** A fund's comment on a grant is the first top-level comment by one of its admins on the project, from a day
   before the fund's first offer or donation there (nothing in the data links the two). On the fund page, the grant shows as that

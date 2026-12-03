@@ -11,9 +11,15 @@ export type FundPageExtras = {
   hideApplications?: boolean
   // Leave out "Run by" (cover, index card, preview card); the admins can still give from and withdraw for the fund
   hideAdmins?: boolean
+  // List it with the past programs on /funds (F10), not as a card with the funds
+  past?: boolean
 }
 
 export const FUND_PAGES: Record<string, FundPageExtras> = {
+  'acx-grants': {
+    mission: "Microgrants for ACX reader's charity & science projects",
+  },
+  GeneralRegranting: { past: true },
   sunlight: {
     // Rehosted from Midjourney, whose CDN refuses server fetches (the preview card needs one)
     cover:
@@ -31,7 +37,7 @@ export const FUND_PAGES: Record<string, FundPageExtras> = {
   falcon: {
     cover:
       'https://fkousziwzbnkdkldjper.supabase.co/storage/v1/object/public/round-header-images/falcon-fund/erik-van-dijk-falcon-3x1.jpg',
-    mission: 'A new fund for animal welfare, AI-pilled',
+    mission: 'AI-pilled grants for Animal Welfare',
     facts: [
       { label: 'Grant sizes', value: '$25k to $150k' },
       { label: 'Decisions', value: 'Within a week' },
