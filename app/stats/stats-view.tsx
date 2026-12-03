@@ -3,10 +3,10 @@ import clsx from 'clsx'
 import { ReactNode, useMemo, useState } from 'react'
 import { ACTIVITY_KINDS, ActivityKind, ActivityRow, RetentionCohort } from '@/db/activity-shared'
 import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats, totalGiven } from '@/db/stats-shared'
-import { LegendItem } from './charts/chart-tooltip'
 import { ProjectSizes } from './charts/project-sizes'
 import { RetentionCurves, retentionLines } from './charts/retention-curves'
 import { SmallMultiples } from './charts/small-multiples'
+import { CATEGORICAL, OTHER_COLOR, Treemap } from './charts/treemap'
 import { Moment, Series, Slot, StackedBars } from './charts/stacked-bars'
 import { COLORS, Period, fmt, money, periodEnd, periodLabel, periodOf } from './charts/theme'
 
@@ -93,6 +93,16 @@ export function StatsView(props: {
   }, [props.activity, props.site, period])
   const lines = useMemo(() => retentionLines(props.retention), [props.retention])
 
+  const [treeBy, setTreeBy] = useState<'cause' | 'source'>('cause')
+  const causeColor = useMemo(() => {
+    // Biggest causes take the categorical slots in order; the rest, and "Other", are gray
+    const ranked = props.site.byCause.filter((g) => g.key !== '~other').map((g) => g.key)
+    return (key: string) => {
+      const i = ranked.indexOf(key)
+      return i >= 0 && i < CATEGORICAL.length ? CATEGORICAL[i] : OTHER_COLOR
+    }
+  }, [props.site.byCause])
+
   const lastFull = slots.findLastIndex((p) => !p.partial)
   if (lastFull < 0) return null
   const shown = hover ?? lastFull
@@ -120,7 +130,6 @@ export function StatsView(props: {
       <Totals people={props.activity.month} site={props.site} />
 
       <Section title={`Money to projects each ${period}`}>
-        <Legend items={MONEY_SOURCES.map((m) => [SOURCE_COLORS[m.key], m.label])} />
         <StackedBars
           {...shared}
           label={`Dollars given to projects each ${period}, by who gave them`}
@@ -134,42 +143,26 @@ export function StatsView(props: {
           format={money}
           moments={MONEY_MOMENTS}
         />
-        <Note>
-          Dated when the money reached the project. An offer on a proposal counts once the project
-          is funded.
-        </Note>
       </Section>
 
-      <Section title={`Money in and out each ${period}`}>
-        <Legend
-          items={[
-            [COLORS.moneyDark, 'Added'],
-            [COLORS.moneyLight, 'Withdrawn'],
-          ]}
+      <Section
+        title="Where the money went"
+        aside={
+          <Toggle
+            options={[
+              { value: 'cause', label: 'By cause' },
+              { value: 'source', label: 'By source' },
+            ]}
+            value={treeBy}
+            onChange={setTreeBy}
+          />
+        }
+      >
+        <Treemap
+          key={treeBy}
+          groups={treeBy === 'cause' ? props.site.byCause : props.site.bySource}
+          colorOf={treeBy === 'cause' ? causeColor : (k) => SOURCE_COLORS[k as MoneySource]}
         />
-        <StackedBars
-          {...shared}
-          label={`Dollars added to and withdrawn from Manifund each ${period}`}
-          series={[
-            {
-              key: 'in',
-              label: 'Added',
-              color: COLORS.moneyDark,
-              values: col((r) => r.deposits),
-            },
-            {
-              key: 'out',
-              label: 'Withdrawn',
-              color: COLORS.moneyLight,
-              values: col((r) => r.withdrawals),
-              below: true,
-            },
-          ]}
-          total={{ label: 'Net', value: (i) => site[i].deposits - site[i].withdrawals }}
-          format={money}
-          height={280}
-        />
-        <Note>Donors add money before they give it; projects withdraw what they raise.</Note>
       </Section>
 
       <Section title="What funded projects raised">
@@ -177,14 +170,6 @@ export function StatsView(props: {
       </Section>
 
       <Section title={`Projects posted each ${period}`}>
-        <Legend
-          items={[
-            [COLORS.returning, 'Funded'],
-            [COLORS.first, 'Still open'],
-            [COLORS.muted, 'Not funded'],
-            [SLOP_GRAY, 'Likely AI-generated'],
-          ]}
-        />
         <StackedBars
           {...shared}
           label={`Projects posted each ${period}, by whether they were funded`}
@@ -239,12 +224,6 @@ export function StatsView(props: {
       </Section>
 
       <Section title={`People active each ${period}`}>
-        <Legend
-          items={[
-            [COLORS.returning, 'Returning'],
-            [COLORS.first, 'First time'],
-          ]}
-        />
         <StackedBars
           {...shared}
           label={`People active each ${period}, split into returning and first-time`}
@@ -361,16 +340,6 @@ function Section(props: { title: string; aside?: ReactNode; children: ReactNode 
       </div>
       {props.children}
     </section>
-  )
-}
-
-function Legend(props: { items: [string, string][] }) {
-  return (
-    <div className="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-gray-600">
-      {props.items.map(([color, label]) => (
-        <LegendItem key={label} color={color} label={label} />
-      ))}
-    </div>
   )
 }
 

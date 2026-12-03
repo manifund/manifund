@@ -3,7 +3,8 @@ import { localPoint } from '@visx/event'
 import { useParentSize } from '@visx/responsive'
 import { scaleBand, scaleLinear } from '@visx/scale'
 import { TooltipWithBounds, useTooltip } from '@visx/tooltip'
-import { PointerEvent } from 'react'
+import clsx from 'clsx'
+import { PointerEvent, useState } from 'react'
 import { TooltipCard, TooltipRow } from './chart-tooltip'
 import { COLORS, FONT, Period, isYearStart, periodLabel, periodOf } from './theme'
 
@@ -51,8 +52,20 @@ export function StackedBars(props: {
   const innerH = height - MARGIN.top - MARGIN.bottom
   const tooltip = useTooltip<number>()
 
+  // Legend focus: hovering a name previews it, clicking pins it; pinned names add up. Focused series sit on the
+  // baseline in their usual order, so their own trend reads directly; the rest go gray on top.
+  const [pinned, setPinned] = useState<Set<string>>(new Set())
+  const [peek, setPeek] = useState<string | null>(null)
+  const chosen = new Set(pinned)
+  if (peek) chosen.add(peek)
+  const focus = chosen.size ? chosen : null
   const up = series.filter((s) => !s.below)
   const down = series.filter((s) => s.below)
+  // In focus, the chosen series sit on the baseline in their usual order, so their own trend reads directly
+  const drawUp = focus
+    ? [...up.filter((s) => focus.has(s.key)), ...up.filter((s) => !focus.has(s.key))]
+    : up
+  const fillOf = (s: Series) => (!focus || focus.has(s.key) ? s.color : COLORS.faded)
   const sum = (ss: Series[], i: number) => ss.reduce((t, s) => t + (s.values[i] ?? 0), 0)
   const x = timeScale(slots, innerW)
   const top = Math.max(1, ...slots.map((_, i) => sum(up, i)))
@@ -139,135 +152,181 @@ export function StackedBars(props: {
               ? roundedEnd(bx, start - len, barW, len, outer, 'top')
               : roundedEnd(bx, start, barW, len, outer, 'bottom')
           }
-          fill={s.color}
+          fill={fillOf(s)}
         />
       )
     })
   }
 
   return (
-    <div ref={parentRef} className="relative w-full">
-      <svg
-        width={width}
-        height={height}
-        role="img"
-        aria-label={props.label}
-        style={{ fontFamily: FONT }}
-      >
-        <g transform={`translate(0,${MARGIN.top})`}>
-          {ticks.map((t) => (
-            <line key={t} x1={0} x2={innerW} y1={y(t)} y2={y(t)} stroke={COLORS.grid} />
-          ))}
-          {hovered && (
-            <rect
-              x={(x(hovered.period) ?? 0) - (x.step() - barW) / 2}
-              y={0}
-              width={x.step()}
-              height={innerH}
-              fill={COLORS.hoverBand}
-            />
-          )}
-          {slots.map((p, i) => (
-            <g key={`${period}-${p.period}`} opacity={p.partial ? 0.35 : 1}>
-              {stack(up, i, 1)}
-              {stack(down, i, -1)}
-            </g>
-          ))}
-          <line x1={0} x2={innerW} y1={zero + 0.5} y2={zero + 0.5} stroke="#9ca3af" />
-          {ticks.map((t) => (
-            <text
-              key={t}
-              x={0}
-              y={y(t) - 5}
-              fontSize={11}
-              fill={COLORS.axisText}
-              stroke={COLORS.surface}
-              strokeWidth={3}
-              paintOrder="stroke"
-            >
-              {format(Math.abs(t))}
-              {t === topTick && props.unit}
-            </text>
-          ))}
-          {labels.map((l) => (
-            <text
-              key={l.key}
-              x={l.x}
-              y={l.y}
-              textAnchor={l.anchor}
-              fontSize={11}
-              fill={COLORS.label}
-              stroke={COLORS.surface}
-              strokeWidth={3}
-              paintOrder="stroke"
-            >
-              {l.label}
-            </text>
-          ))}
-          {slots
-            .filter((p) => isYearStart(p.period, period))
-            .map((p) => (
-              <g key={p.period} transform={`translate(${x(p.period) ?? 0},${innerH})`}>
-                <line y1={0} y2={4} stroke="#9ca3af" />
-                <text x={0} y={17} fontSize={11} fill={COLORS.axisText}>
-                  {p.period.slice(0, 4)}
-                </text>
-              </g>
-            ))}
-          <rect
-            width={innerW}
-            height={innerH}
-            fill="transparent"
-            style={{ touchAction: 'pan-y' }}
-            onPointerMove={onPointer}
-            onPointerDown={onPointer}
-            onPointerLeave={() => {
-              setHover(null)
-              tooltip.hideTooltip()
-            }}
-          />
-        </g>
-      </svg>
-      {shownTip && hover !== null && (
-        <TooltipWithBounds
-          left={tooltip.tooltipLeft}
-          top={tooltip.tooltipTop}
-          unstyled
-          applyPositionStyle
-          className="pointer-events-none z-10"
-        >
-          <TooltipCard
-            title={
-              <>
-                {periodLabel(hovered.period, period)}
-                {hovered.partial && <span className="text-gray-400"> so far</span>}
-              </>
-            }
-          >
-            {[...up]
-              .reverse()
-              .concat(down)
-              // With many series, leave out the empty ones; the total still adds up
-              .filter((s) => series.length <= 3 || (s.values[hover] ?? 0) > 0)
-              .map((s) => (
-                <TooltipRow
-                  key={s.key}
-                  label={s.label}
-                  value={format(s.values[hover] ?? 0)}
-                  swatch={series.length > 1 ? s.color : undefined}
-                  strong={series.length === 1}
+    <div ref={parentRef} className="w-full">
+      {series.length > 1 && (
+        <div className="mb-1 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]">
+          {series.map((s) => {
+            const on = !focus || focus.has(s.key)
+            return (
+              <button
+                key={s.key}
+                type="button"
+                aria-pressed={pinned.has(s.key)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(s.key)}
+                onPointerLeave={() => setPeek(null)}
+                onClick={() => {
+                  const next = new Set(pinned)
+                  if (next.has(s.key)) next.delete(s.key)
+                  else next.add(s.key)
+                  setPinned(next)
+                }}
+                className={clsx(
+                  'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors',
+                  pinned.has(s.key)
+                    ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
+                    : 'hover:bg-gray-100',
+                  on ? 'text-gray-700' : 'text-gray-400'
+                )}
+              >
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-sm"
+                  style={{ background: on ? s.color : COLORS.faded }}
                 />
-              ))}
-            {props.total && (
-              <TooltipRow
-                label={props.total.label}
-                value={format(props.total.value(hover))}
-                strong
+                {s.label}
+              </button>
+            )
+          })}
+          {pinned.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setPinned(new Set())}
+              className="px-2 py-0.5 text-gray-500 hover:text-gray-900"
+            >
+              Show all
+            </button>
+          )}
+        </div>
+      )}
+      <div className="relative">
+        <svg
+          width={width}
+          height={height}
+          role="img"
+          aria-label={props.label}
+          style={{ fontFamily: FONT }}
+        >
+          <g transform={`translate(0,${MARGIN.top})`}>
+            {ticks.map((t) => (
+              <line key={t} x1={0} x2={innerW} y1={y(t)} y2={y(t)} stroke={COLORS.grid} />
+            ))}
+            {hovered && (
+              <rect
+                x={(x(hovered.period) ?? 0) - (x.step() - barW) / 2}
+                y={0}
+                width={x.step()}
+                height={innerH}
+                fill={COLORS.hoverBand}
               />
             )}
-          </TooltipCard>
-        </TooltipWithBounds>
-      )}
+            {slots.map((p, i) => (
+              <g key={`${period}-${p.period}`} opacity={p.partial ? 0.35 : 1}>
+                {stack(drawUp, i, 1)}
+                {stack(down, i, -1)}
+              </g>
+            ))}
+            <line x1={0} x2={innerW} y1={zero + 0.5} y2={zero + 0.5} stroke="#9ca3af" />
+            {ticks.map((t) => (
+              <text
+                key={t}
+                x={0}
+                y={y(t) - 5}
+                fontSize={11}
+                fill={COLORS.axisText}
+                stroke={COLORS.surface}
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
+                {format(Math.abs(t))}
+                {t === topTick && props.unit}
+              </text>
+            ))}
+            {labels.map((l) => (
+              <text
+                key={l.key}
+                x={l.x}
+                y={l.y}
+                textAnchor={l.anchor}
+                fontSize={11}
+                fill={COLORS.label}
+                stroke={COLORS.surface}
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
+                {l.label}
+              </text>
+            ))}
+            {slots
+              .filter((p) => isYearStart(p.period, period))
+              .map((p) => (
+                <g key={p.period} transform={`translate(${x(p.period) ?? 0},${innerH})`}>
+                  <line y1={0} y2={4} stroke="#9ca3af" />
+                  <text x={0} y={17} fontSize={11} fill={COLORS.axisText}>
+                    {p.period.slice(0, 4)}
+                  </text>
+                </g>
+              ))}
+            <rect
+              width={innerW}
+              height={innerH}
+              fill="transparent"
+              style={{ touchAction: 'pan-y' }}
+              onPointerMove={onPointer}
+              onPointerDown={onPointer}
+              onPointerLeave={() => {
+                setHover(null)
+                tooltip.hideTooltip()
+              }}
+            />
+          </g>
+        </svg>
+        {shownTip && hover !== null && (
+          <TooltipWithBounds
+            left={tooltip.tooltipLeft}
+            top={tooltip.tooltipTop}
+            unstyled
+            applyPositionStyle
+            className="pointer-events-none z-10"
+          >
+            <TooltipCard
+              title={
+                <>
+                  {periodLabel(hovered.period, period)}
+                  {hovered.partial && <span className="text-gray-400"> so far</span>}
+                </>
+              }
+            >
+              {[...up]
+                .reverse()
+                .concat(down)
+                // With many series, leave out the empty ones; the total still adds up
+                .filter((s) => series.length <= 3 || (s.values[hover] ?? 0) > 0)
+                .map((s) => (
+                  <TooltipRow
+                    key={s.key}
+                    label={s.label}
+                    value={format(s.values[hover] ?? 0)}
+                    swatch={series.length > 1 ? s.color : undefined}
+                    strong={series.length === 1}
+                  />
+                ))}
+              {props.total && (
+                <TooltipRow
+                  label={props.total.label}
+                  value={format(props.total.value(hover))}
+                  strong
+                />
+              )}
+            </TooltipCard>
+          </TooltipWithBounds>
+        )}
+      </div>
     </div>
   )
 }

@@ -7,7 +7,8 @@ const BINS: [number, number, string][] = [
   [10e3, 25e3, '$10k–25k'],
   [25e3, 50e3, '$25k–50k'],
   [50e3, 100e3, '$50k–100k'],
-  [100e3, Infinity, '$100k or more'],
+  [100e3, 250e3, '$100k–250k'],
+  [250e3, Infinity, '$250k or more'],
 ]
 
 // How many funded projects raised each amount, as a horizontal histogram. Plain HTML: seven rows need no axis.
@@ -20,12 +21,13 @@ export function ProjectSizes(props: { raised: number[] }) {
   )
   const total = sums.reduce((s, v) => s + v, 0)
   const max = Math.max(1, ...counts)
+  const big = sorted.filter((v) => v >= 100e3).length
+  const bigSum = sorted.filter((v) => v >= 100e3).reduce((s, v) => s + v, 0)
   return (
     <div>
       <p className="-mt-1 mb-4 max-w-[62ch] text-[15px] text-gray-600">
-        The median project raised {money(median)}. The {fmt(counts[counts.length - 1])} that raised
-        $100k or more account for {Math.round((sums[sums.length - 1] / (total || 1)) * 100)}% of all
-        money given.
+        The median project raised {money(median)}. The {fmt(big)} that raised $100k or more account
+        for {Math.round((bigSum / (total || 1)) * 100)}% of all money given.
       </p>
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 text-sm">
         <span className="text-[13px] text-gray-400">Raised</span>

@@ -8,6 +8,7 @@ export const COLORS = {
   moneyDark: '#047857', // emerald-700
   moneyLight: '#34d399', // emerald-400
   highlight: '#ea580c', // orange-600: the one line or bar a chart is about
+  faded: '#e5e7eb', // gray-200: series set aside while others are in focus
   muted: '#d1d5db', // gray-300: the context marks around it
   surface: '#f9fafb', // gray-50, the page behind every chart: text halos and gaps use it
   hoverBand: '#eef0f3',

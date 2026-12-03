@@ -2,7 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { Period, periodOf } from '@/app/stats/charts/theme'
 import { isLikelyAiWritten } from '@/utils/slop'
-import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats } from './stats-shared'
+import { MONEY_SOURCES, MoneySource, SiteRow, SiteStats, TreeGroup } from './stats-shared'
 import { createPublicSupabaseClient } from './supabase-server'
 
 // Money, projects and comments per period for /stats, summed here from public tables (a few thousand rows each)
@@ -39,7 +39,7 @@ function sourceOf(from: { regranter_status: boolean; username: string } | null):
 
 async function getSiteStats(): Promise<SiteStats> {
   const supabase = createPublicSupabaseClient()
-  const [donations, flows, projects, comments] = await Promise.all([
+  const [donations, flows, projects, comments, projectCauses, titles, causes] = await Promise.all([
     fetchAll((a, b) =>
       supabase
         .from('txns')
@@ -63,13 +63,27 @@ async function getSiteStats(): Promise<SiteStats> {
     fetchAll((a, b) =>
       supabase
         .from('projects')
-        .select('created_at, stage, ai_fraction')
+        .select('id, title, slug, created_at, stage, ai_fraction')
         .in('type', ['grant', 'cert'])
         .in('stage', ['proposal', 'active', 'complete', 'not funded'])
         .order('id')
         .range(a, b)
     ),
     fetchAll((a, b) => supabase.from('comments').select('created_at').order('id').range(a, b)),
+    fetchAll((a, b) =>
+      supabase
+        .from('project_causes')
+        .select('project_id, cause_slug')
+        .order('project_id')
+        .order('cause_slug')
+        .range(a, b)
+    ),
+    fetchAll((a, b) =>
+      supabase.from('projects').select('id, title, slug, stage').order('id').range(a, b)
+    ),
+    fetchAll((a, b) =>
+      supabase.from('causes').select('slug, title, prize, sort').order('slug').range(a, b)
+    ),
   ])
 
   const build = (period: Period) => {
@@ -104,7 +118,60 @@ async function getSiteStats(): Promise<SiteStats> {
     if (d.project) raised.set(d.project, (raised.get(d.project) ?? 0) + d.amount)
   }
 
+  // Treemap: each project under its first topical cause (rounds and funds are causes too, but not topics), or
+  // under who gave its money
+  const projectInfo = new Map(titles.map((p) => [p.id, p]))
+  const topics = new Map(causes.filter((c) => !c.prize).map((c) => [c.slug, c]))
+  const causeOf = new Map<string, { slug: string; title: string; sort: number }>()
+  for (const pc of projectCauses) {
+    const c = topics.get(pc.cause_slug)
+    const prev = causeOf.get(pc.project_id)
+    if (c && (!prev || c.sort < prev.sort)) causeOf.set(pc.project_id, c)
+  }
+  const tree = (groupOf: (d: (typeof donations)[number]) => { key: string; name: string }) => {
+    const groups = new Map<string, { name: string; projects: Map<string, number> }>()
+    for (const d of donations) {
+      if (!d.project) continue
+      const g = groupOf(d)
+      const group = groups.get(g.key) ?? { name: g.name, projects: new Map() }
+      group.projects.set(d.project, (group.projects.get(d.project) ?? 0) + d.amount)
+      groups.set(g.key, group)
+    }
+    return [...groups.entries()]
+      .map(([key, g]): TreeGroup => {
+        const leaves = [...g.projects.entries()]
+          .filter(([, v]) => v > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map(([id, value]) => {
+            const p = projectInfo.get(id)
+            // Hidden projects keep their money in the totals but not their name or link
+            const visible = p && p.stage !== 'hidden'
+            return {
+              key: id,
+              name: visible ? p.title : 'Hidden project',
+              slug: visible ? p.slug : null,
+              value,
+            }
+          })
+        return {
+          key,
+          name: g.name,
+          value: leaves.reduce((s, l) => s + l.value, 0),
+          children: leaves,
+        }
+      })
+      .sort((a, b) => b.value - a.value)
+  }
+
   return {
+    byCause: tree((d) => {
+      const c = d.project ? causeOf.get(d.project) : undefined
+      return c ? { key: c.slug, name: c.title } : { key: '~other', name: 'No cause area' }
+    }),
+    bySource: tree((d) => {
+      const key = sourceOf(d.profiles as { regranter_status: boolean; username: string } | null)
+      return { key, name: MONEY_SOURCES.find((m) => m.key === key)!.label }
+    }),
     month: build('month'),
     quarter: build('quarter'),
     week: build('week'),
@@ -114,6 +181,6 @@ async function getSiteStats(): Promise<SiteStats> {
 }
 
 // An hour old at most, like the activity counts
-export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v3'], {
+export const getSiteStatsCached = unstable_cache(getSiteStats, ['site-stats-v5'], {
   revalidate: 3600,
 })
