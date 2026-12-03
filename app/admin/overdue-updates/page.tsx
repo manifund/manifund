@@ -3,6 +3,7 @@ import { format, formatDistanceToNowStrict } from 'date-fns'
 import { requireAdmin } from '@/lib/require-admin'
 import { listOverdueProjects } from '@/lib/update-accountability'
 import { UpdateActionButton } from '../update-action-button'
+import { MarkOverdueButton } from '../mark-overdue-button'
 import { formatMoney } from '@/utils/formatting'
 
 export const dynamic = 'force-dynamic'
@@ -140,13 +141,7 @@ function OverdueTable(props: { projects: Awaited<ReturnType<typeof listOverduePr
                       />
                     )}
                     {!p.reportOverdueAt && !p.hidden && (
-                      <UpdateActionButton
-                        action="mark_overdue"
-                        projectId={p.id}
-                        label="Mark report overdue"
-                        color="rose"
-                        confirm={`Mark "${p.title}" as report overdue? This is public, posts an admin note, and blocks donations to it and withdrawals and new projects by its creator until they post an update.`}
-                      />
+                      <MarkOverdueButton projectId={p.id} title={p.title} />
                     )}
                     {!p.reportOverdueAt && (
                       <UpdateActionButton
