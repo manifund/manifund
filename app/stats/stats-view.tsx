@@ -145,23 +145,20 @@ export function StatsView(props: {
         />
       </Section>
 
-      <Section
-        title="Where the money went"
-        aside={
-          <Toggle
-            options={[
-              { value: 'cause', label: 'By cause' },
-              { value: 'source', label: 'By source' },
-            ]}
-            value={treeBy}
-            onChange={setTreeBy}
-          />
-        }
-      >
+      <Section title="Where the money went">
         <Treemap
-          key={treeBy}
           groups={treeBy === 'cause' ? props.site.byCause : props.site.bySource}
           colorOf={treeBy === 'cause' ? causeColor : (k) => SOURCE_COLORS[k as MoneySource]}
+          toolbar={
+            <Toggle
+              options={[
+                { value: 'cause', label: 'By cause' },
+                { value: 'source', label: 'By source' },
+              ]}
+              value={treeBy}
+              onChange={setTreeBy}
+            />
+          }
         />
       </Section>
 

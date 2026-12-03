@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useParentSize } from '@visx/responsive'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowsPointingInIcon, ArrowsPointingOutIcon } from '@heroicons/react/24/outline'
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { TreeGroup } from '@/db/stats-shared'
 import { COLORS, money } from './theme'
 
@@ -68,7 +69,7 @@ const tint = (color: string, rank: number, count: number) => {
   return `color-mix(in oklab, ${color} ${strength.toFixed(0)}%, white)`
 }
 
-type Props = { groups: TreeGroup[]; colorOf: (key: string) => string }
+type Props = { groups: TreeGroup[]; colorOf: (key: string) => string; toolbar?: ReactNode }
 
 // Keep only the money given in [from, to]; groups and projects with nothing left drop out
 function inYears(groups: TreeGroup[], from: number, to: number): TreeGroup[] {
@@ -88,8 +89,54 @@ function inYears(groups: TreeGroup[], from: number, to: number): TreeGroup[] {
     .sort((a, b) => b.value - a.value)
 }
 
-const SELECT =
-  'cursor-pointer appearance-none rounded border-0 bg-transparent bg-none px-1 py-0 text-[13px] leading-5 tabular-nums shadow-none focus:ring-0 text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500'
+// Two thumbs on one track; each input only catches clicks on its own thumb
+const THUMB =
+  'pointer-events-none absolute inset-0 h-4 w-full appearance-none bg-transparent focus:outline-none [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-orange-500 [&::-moz-range-thumb]:shadow [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-orange-500 [&::-webkit-slider-thumb]:shadow focus-visible:[&::-webkit-slider-thumb]:ring-2 focus-visible:[&::-webkit-slider-thumb]:ring-orange-200'
+
+function YearRange(props: {
+  years: number[]
+  from: number
+  to: number
+  onChange: (from: number, to: number) => void
+}) {
+  const lo = props.years[0]
+  const hi = props.years[props.years.length - 1]
+  const at = (y: number) => `${((y - lo) / (hi - lo)) * 100}%`
+  return (
+    <div className="flex items-center gap-2 tabular-nums text-gray-500">
+      <span className="w-8 text-right">{props.from}</span>
+      <div className="relative h-4 w-28">
+        <div className="absolute inset-x-[7px] top-1/2 h-0.5 -translate-y-1/2 rounded bg-gray-200">
+          <div
+            className="absolute h-full rounded bg-orange-500"
+            style={{ left: at(props.from), right: `calc(100% - ${at(props.to)})` }}
+          />
+        </div>
+        <input
+          type="range"
+          aria-label="From year"
+          min={lo}
+          max={hi}
+          value={props.from}
+          onChange={(e) => props.onChange(Math.min(+e.target.value, props.to), props.to)}
+          className={THUMB}
+          // Both thumbs at the far end: keep this one on top so it can still move left
+          style={{ zIndex: props.from === hi ? 1 : undefined }}
+        />
+        <input
+          type="range"
+          aria-label="To year"
+          min={lo}
+          max={hi}
+          value={props.to}
+          onChange={(e) => props.onChange(props.from, Math.max(+e.target.value, props.from))}
+          className={THUMB}
+        />
+      </div>
+      <span className="w-8">{props.to}</span>
+    </div>
+  )
+}
 
 export function Treemap(props: Props) {
   const years = useMemo(() => {
@@ -102,6 +149,12 @@ export function Treemap(props: Props) {
   const [from, setFrom] = useState(years[0] ?? 0)
   const [to, setTo] = useState(years[years.length - 1] ?? 0)
   const [zoom, setZoom] = useState<string | null>(null)
+  // Switching cause/source keeps the years and fullscreen but leaves any zoom
+  const [seen, setSeen] = useState(props.groups)
+  if (seen !== props.groups) {
+    setSeen(props.groups)
+    setZoom(null)
+  }
   const [full, setFull] = useState(false)
   const groups = useMemo(() => inYears(props.groups, from, to), [props.groups, from, to])
   const total = groups.reduce((s, g) => s + g.value, 0)
@@ -121,18 +174,18 @@ export function Treemap(props: Props) {
   }, [full])
 
   const controls = (
-    <div className="mb-2 flex min-h-5 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px]">
-      <div className="flex min-w-0 items-baseline gap-1.5">
-        <button
-          type="button"
-          onClick={() => setZoom(null)}
-          disabled={!zoomed}
-          className={zoomed ? 'text-orange-600 hover:underline' : 'text-gray-500'}
-        >
-          All
-        </button>
+    <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+      {props.toolbar}
+      <div className="flex min-w-0 grow items-baseline gap-1.5">
         {zoomed && (
           <>
+            <button
+              type="button"
+              onClick={() => setZoom(null)}
+              className="text-orange-600 hover:underline"
+            >
+              All
+            </button>
             <span className="text-gray-400">›</span>
             <span className="truncate text-gray-900">{zoomed.name}</span>
             <span className="shrink-0 tabular-nums text-gray-500">
@@ -141,52 +194,30 @@ export function Treemap(props: Props) {
           </>
         )}
       </div>
-      <div className="flex items-baseline gap-3 text-gray-500">
-        {years.length > 1 && (
-          <span className="flex items-baseline">
-            <select
-              aria-label="From year"
-              className={SELECT}
-              value={from}
-              onChange={(e) => {
-                const y = +e.target.value
-                setFrom(y)
-                if (y > to) setTo(y)
-              }}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <span>–</span>
-            <select
-              aria-label="To year"
-              className={SELECT}
-              value={to}
-              onChange={(e) => {
-                const y = +e.target.value
-                setTo(y)
-                if (y < from) setFrom(y)
-              }}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </span>
+      {years.length > 1 && (
+        <YearRange
+          years={years}
+          from={from}
+          to={to}
+          onChange={(f, t) => {
+            setFrom(f)
+            setTo(t)
+          }}
+        />
+      )}
+      <button
+        type="button"
+        onClick={() => setFull(!full)}
+        aria-label={full ? 'Exit fullscreen' : 'Expand to fullscreen'}
+        title={full ? 'Exit fullscreen (Esc)' : 'Expand to fullscreen'}
+        className="-m-1 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+      >
+        {full ? (
+          <ArrowsPointingInIcon className="h-4 w-4" />
+        ) : (
+          <ArrowsPointingOutIcon className="h-4 w-4" />
         )}
-        <button
-          type="button"
-          onClick={() => setFull(!full)}
-          className="text-orange-600 hover:underline"
-        >
-          {full ? 'Close' : 'Expand to fullscreen'}
-        </button>
-      </div>
+      </button>
     </div>
   )
   const note = (
