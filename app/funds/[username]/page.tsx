@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { canOptimizeImage } from '@/utils/images'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { orderBy, uniqBy } from 'es-toolkit'
@@ -260,12 +262,14 @@ export default async function FundPage(props: { params: Promise<{ username: stri
       {/* The cover carries the name and mission; the gradient behind it shows if the image doesn't load. */}
       <header className="relative mt-5 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-200 via-orange-300 to-rose-400">
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={cover}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            referrerPolicy="no-referrer"
+            fill
+            preload
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            unoptimized={!canOptimizeImage(cover)}
+            className="object-cover"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />

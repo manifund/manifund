@@ -15,21 +15,15 @@ const nextConfig = {
   // PostHog API paths end in '/'; the trailing-slash redirect is re-implemented in proxy.ts
   skipTrailingSlashRedirect: true,
   images: {
+    // Supabase storage answers `cache-control: private, no-cache`, so Next's 4-hour default would re-transform
+    // (and bill) every image six times a day. Uploads get fresh UUID paths, so a month is safe; a file replaced
+    // in place can be refreshed with Vercel's invalidate-by-source-image.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'fkousziwzbnkdkldjper.supabase.co',
-        pathname: '/storage/v1/object/public/avatars/*/*',
-      },
-      {
-        protocol: 'https',
-        hostname: 'fkousziwzbnkdkldjper.supabase.co',
-        pathname: '/storage/v1/object/public/round-header-images/*',
-      },
-      {
-        protocol: 'https',
-        hostname: 'fkousziwzbnkdkldjper.supabase.co',
-        pathname: '/storage/v1/object/public/round-header-images/*/*',
+        pathname: '/storage/v1/object/public/**',
       },
       {
         protocol: 'https',

@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { canOptimizeImage } from '@/utils/images'
 import Link from 'next/link'
 import { orderBy } from 'es-toolkit'
 import { countVisibleProjects, FullCause } from '@/db/cause'
@@ -92,13 +94,13 @@ function Tile(props: {
     >
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-amber-200 via-orange-300 to-rose-400">
         {image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={image}
             alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            fill
+            sizes="56px"
+            unoptimized={!canOptimizeImage(image)}
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         )}
       </div>

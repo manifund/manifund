@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { canOptimizeImage } from '@/utils/images'
 import Link from 'next/link'
 import type { FundSummary } from '@/db/fund'
 import { formatCompactMoney } from '@/utils/org-funding'
@@ -16,12 +18,13 @@ export function FundCard(props: { summary: FundSummary }) {
     >
       <div className="relative aspect-[5/2] bg-gradient-to-br from-amber-200 via-orange-300 to-rose-400">
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={cover}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            referrerPolicy="no-referrer"
+            fill
+            sizes="(max-width: 768px) 100vw, 560px"
+            unoptimized={!canOptimizeImage(cover)}
+            className="object-cover"
           />
         )}
         {open && (
