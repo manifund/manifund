@@ -16,6 +16,7 @@ import { useTextEditor } from '@/hooks/use-text-editor'
 import { Row } from '@/components/layout/row'
 import { Col } from '@/components/layout/col'
 import { RequiredStar } from '@/components/tags'
+import { StaffNameWarning } from '@/components/staff-name-warning'
 import { UpdatePasswordForm } from '@/app/edit-profile/update-password-form'
 
 export function EditProfileForm(props: { profile: Profile }) {
@@ -142,6 +143,7 @@ export function EditProfileForm(props: { profile: Profile }) {
           value={username ? username : ''}
           onChange={(event) => setUsername(event.target.value)}
         />
+        <StaffNameWarning value={username} subject="A username" />
       </Col>
       <Col className="gap-1">
         <label htmlFor="full_name">
@@ -155,6 +157,7 @@ export function EditProfileForm(props: { profile: Profile }) {
           value={fullName ? fullName : ''}
           onChange={(event) => setFullName(event.target.value)}
         />
+        <StaffNameWarning value={fullName} subject="A name" />
       </Col>
       <Col className="gap-1">
         <label htmlFor="bio">Short bio</label>

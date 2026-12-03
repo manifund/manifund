@@ -37,6 +37,8 @@ Until then: the overview is in `../intent.md` ("People"); comments on profiles a
   decides. A role word like "admin" or "moderator" alone isn't impersonation; it is only when the name presents as
   Manifund's or the site's staff ("Site Admin", "Manifund Support"). If the check can't run, the account isn't held.
   Admins' accounts aren't checked.
+  The sign-up form (email, since a new username is made from it) and the profile form (username, display name)
+  warn inline, in the browser only, when a value matches that "Manifund" / "Trust & Safety" rule.
 - **U3** The check runs right after sign-up, again after a rename on the profile form, and again on the next post
   if the names changed since the last check (the profile is saved from the browser, so the post is where a rename is
   always caught).

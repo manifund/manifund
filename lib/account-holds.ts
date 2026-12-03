@@ -5,6 +5,7 @@ import { classifyAccount, CATEGORY_LABELS, hasModerationKeys } from '@/app/utils
 import { sendDiscordAlert } from '@/utils/discord'
 import { ACCOUNT_MODERATION_ENABLED } from '@/utils/constants'
 import { log } from '@/lib/log'
+import { STAFF_NAME } from '@/utils/staff-name'
 import { denied, type Denied } from '@/lib/comments/types'
 import { HELD_MESSAGE, isOpenHold as isOpen, isStale } from '@/lib/account-hold-status'
 
@@ -12,10 +13,6 @@ export { HELD_MESSAGE, isHeld } from '@/lib/account-hold-status'
 
 // Account holds (docs/product/people U2-U6): a new account whose username or display name looks like
 // impersonation or is offensive can't post projects or comments until an admin clears or bans it.
-
-// "Manifund" in a name that isn't the team's is held without asking the model (the 2026-11-04
-// "Manifund_Support" phishing account).
-const STAFF_NAME = /manifund|trust\s*(&|and)?\s*safety/i
 
 type Hold = {
   checked_username: string

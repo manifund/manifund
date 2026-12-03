@@ -3,6 +3,7 @@
 import { useState, useTransition, useEffect } from 'react'
 import { signInWithGoogle, signIn, signUp, resetPassword, AuthResult } from '@/lib/auth-actions'
 import { PasswordInput } from '@/components/password-input'
+import { StaffNameWarning } from '@/components/staff-name-warning'
 
 interface AuthError {
   error: string
@@ -49,6 +50,7 @@ export default function AuthModal({
   const [isPending, startTransition] = useTransition()
   const [message, setMessage] = useState<AuthResult | null>(null)
   const [isReturning, setIsReturning] = useState(false)
+  const [email, setEmail] = useState('')
 
   // Check if user is returning when component mounts
   useEffect(() => {
@@ -158,7 +160,18 @@ export default function AuthModal({
           autoComplete="email"
           className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500"
           placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
+        {/* New accounts get a username made from their email (edit-profile-form.tsx). */}
+        {mode === 'signup' && (
+          <div className="mt-1">
+            <StaffNameWarning
+              value={email}
+              subject="Your username is made from your email, so an address"
+            />
+          </div>
+        )}
       </div>
 
       {mode !== 'forgot-password' && (
