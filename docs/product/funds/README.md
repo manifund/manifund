@@ -4,8 +4,8 @@ A fund is a pot of money on Manifund that a few people grant from together: dono
 from it to projects. One page (`/funds/<username>`) shows what it is, what it has raised and
 given, and how to donate.
 
-Falcon Fund predates this and is still built from an individual profile, a fundraising project and a cause; it moves
-over later.
+Falcon Fund predates this: it raised through a project owned by a shared login until December 2026, when its profile
+became a fund (`@falcon`, at `/funds/falcon`) with Marcus Abramovitch as its admin (F17).
 
 ## How it's built
 
@@ -53,6 +53,11 @@ over later.
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
+- **F17** Falcon Fund's old fundraising project (`/projects/falcon-fund`) is complete; its donors, comments and
+  donations stay, and what it raised counts as the fund's (F4). Its funding card sends donors to the fund page
+  (`FUND_LEGACY_PROJECTS` in `utils/funds.ts`), and `/falcon-fund` redirects there. Falcon holds only donors' money, so
+  its offers must be covered by its balance when a proposal activates, unlike the team-run funds that may go negative
+  (`BALANCE_CHECKED_FUNDS`).
 - **F43** `/finances` lists funds in the user balances table and counts them in its total: money a fund holds is owed
   to grantees like a user's balance, though funds have no login and so aren't users. ACX Grants is left out; its
   balance is negative (F4).
@@ -162,22 +167,23 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 
 ## Decisions
 
-| Date       | Decided by | Decision                                                                                                                                         | Why                                                        |
-| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| 2026-11-25 | Caroline   | No Applications section for Sunlight Fund (F5)                                                                                                   | It considers any public proposal; no cause to apply to     |
-| 2026-11-11 | Caroline   | Build on the existing `fund` profile type, with `fund_admins`, for the new fund                                                                  | One page instead of a profile, a project and a cause       |
-| 2026-11-11 | Caroline   | Falcon Fund stays as it is for now                                                                                                               | Prove the model on the new fund before moving a live fund  |
-| 2026-11-11 | Caroline   | Applications through a cause, as Falcon does (F6)                                                                                                | The create form already handles it                         |
-| 2026-11-11 | Caroline   | Either admin gives alone; no approval step (F2)                                                                                                  |                                                            |
-| 2026-11-11 | Caroline   | Admins withdraw fund offers and hear about donations (F8, F9); regrantor-style grants wait                                                       |                                                            |
-| 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                           | A fund page is shared to raise money                       |
-| 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                | Each Sunlight grant so far has its comment within an hour  |
-| 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)          | Money stays in one place; unspent allowances simply expire |
-| 2026-12-02 | Caroline   | Reviewer bonus only for reviews Pangram reads as under half AI-written or AI-assisted; fails closed (F40)                                        | 13 of the first 17 bonuses went to AI-written reviews      |
-| 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                           |                                                            |
-| 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged           |                                                            |
-| 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10) | A home for funds, and a page fit to raise money on         |
-| 2026-12-02 | Austin     | `/funds` in the desktop sidebar, after Orgs; not in the phone's bottom bar, which is full                                                        | Funds are worth finding without a direct link              |
+| Date       | Decided by | Decision                                                                                                                                                                                     | Why                                                        |
+| ---------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 2026-11-25 | Caroline   | No Applications section for Sunlight Fund (F5)                                                                                                                                               | It considers any public proposal; no cause to apply to     |
+| 2026-11-11 | Caroline   | Build on the existing `fund` profile type, with `fund_admins`, for the new fund                                                                                                              | One page instead of a profile, a project and a cause       |
+| 2026-11-11 | Caroline   | Falcon Fund stays as it is for now                                                                                                                                                           | Prove the model on the new fund before moving a live fund  |
+| 2026-11-11 | Caroline   | Applications through a cause, as Falcon does (F6)                                                                                                                                            | The create form already handles it                         |
+| 2026-11-11 | Caroline   | Either admin gives alone; no approval step (F2)                                                                                                                                              |                                                            |
+| 2026-11-11 | Caroline   | Admins withdraw fund offers and hear about donations (F8, F9); regrantor-style grants wait                                                                                                   |                                                            |
+| 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                                                                       | A fund page is shared to raise money                       |
+| 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                                                            | Each Sunlight grant so far has its comment within an hour  |
+| 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)                                                      | Money stays in one place; unspent allowances simply expire |
+| 2026-12-02 | Caroline   | Reviewer bonus only for reviews Pangram reads as under half AI-written or AI-assisted; fails closed (F40)                                                                                    | 13 of the first 17 bonuses went to AI-written reviews      |
+| 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                                                                       |                                                            |
+| 2026-12-01 | Austin     | 2024 matching account renamed @community-choice-2024 so the new fund takes `/funds/community-choice`; the 2024 cause page is unchanged                                                       |                                                            |
+| 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10)                                             | A home for funds, and a page fit to raise money on         |
+| 2026-12-03 | Austin     | Falcon Fund becomes a fund at `/funds/falcon`, Marcus its only admin; the shared falcon@manifund.org login's comments, grants and offers move to Marcus (F16); the login stays for now (F17) | One page for the fund, like Sunlight's                     |
+| 2026-12-02 | Austin     | `/funds` in the desktop sidebar, after Orgs; not in the phone's bottom bar, which is full                                                                                                    | Funds are worth finding without a direct link              |
 
 ## Open questions
 
