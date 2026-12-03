@@ -1,28 +1,22 @@
-// Chart colors and shared helpers for /stats. Brand orange for the main series, teal as the second categorical
-// color (checked together for colorblind separation and 3:1 contrast on white). Text never wears series colors.
+// Chart colors and shared helpers for /stats. One hue, two steps: dark orange for people coming back, light orange
+// for first-timers (validated together for colorblind separation; the light step is under 3:1 on white, so it always
+// has a label, a tooltip and the table). Everything else is gray. Text never wears series colors.
 
 export const COLORS = {
-  primary: '#ea580c', // orange-600
-  secondary: '#0d9488', // teal-600
-  ink: '#1f2937', // gray-800: reference lines, end dots
-  grid: '#eef0f2',
+  returning: '#c2410c', // orange-700
+  first: '#fb923c', // orange-400
+  highlight: '#ea580c', // orange-600: the one line or bar a chart is about
+  muted: '#d1d5db', // gray-300: the context marks around it
+  surface: '#f9fafb', // gray-50, the page behind every chart: text halos and gaps use it
+  hoverBand: '#eef0f3',
+  grid: '#e8eaed',
   axis: '#d1d5db',
-  axisText: '#6b7280',
-  hoverBand: '#f3f4f6',
+  axisText: '#9ca3af', // gray-400
+  label: '#6b7280', // gray-500
+  ink: '#111827',
 }
 
-// Sequential orange ramp (orange-50 to orange-800) for magnitude, light to dark
-export const ORANGE_RAMP = [
-  '#fff7ed',
-  '#ffedd5',
-  '#fed7aa',
-  '#fdba74',
-  '#fb923c',
-  '#f97316',
-  '#ea580c',
-  '#c2410c',
-  '#9a3412',
-]
+export const FONT = 'var(--font-readex-pro), system-ui, sans-serif'
 
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -42,11 +36,6 @@ export function periodLabel(key: string, period: Period) {
   if (period === 'quarter') return `Q${Math.floor((m - 1) / 3) + 1} ${y}`
   if (period === 'month') return `${MONTHS[m - 1]} ${y}`
   return `Week of ${MONTHS[m - 1]} ${d}, ${y}`
-}
-
-export function shortMonth(key: string) {
-  const { y, m } = dateParts(key)
-  return `${MONTHS[m - 1]} ’${String(y).slice(2)}`
 }
 
 export function periodEnd(key: string, period: Period) {
