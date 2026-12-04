@@ -174,13 +174,16 @@ preview for now: nothing is stored, and the page shows made-up entrants. Math: `
 - **F50** `/funds/lottery` is its page, a static route (no fund profile yet). Its copy is excerpts from the
   announcement, nothing written for the page.
 - **F51** Interactive figures explain it step by step: a plain donor lottery, delegating, chains, splits, then everyone
-  on the page plus you, with a Draw. The small figures use you and three candidates (Amaryllis P, Comet K, Harry J).
-  By default each shows the tickets as 100 squares, colored by who decides if that square is drawn and grouped that
+  on the page plus you, with a Draw. The small figures use you, Amaryllis, Bentham and Comet (the announcement's Alice
+  and Bob become them). Example people go by first name; their pictures keep both initials.
+  The delegating figure shows each person's tickets as their own block, yours fixed top left with an orange border.
+  Otherwise each shows the tickets as 100 squares, colored by who decides if that square is drawn and grouped that
   way, with yours outlined; beside it, each person with a bar of how they split their tickets and their chance to
   decide. "Visualize all as flows" swaps every figure for circles sized by chance to decide and arrows as thick as
   the share of tickets passing along them.
-- **F52** Everyone keeps at least 5% of their own tickets, so every chain of delegations ends. A person's chance to
-  decide is the share of all tickets that stops with them, following each ticket along delegations (cycles included).
+- **F52** No minimum self share for now. A ticket follows delegations but never returns to someone it already passed
+  through: a delegation that would close a loop is ignored and that share stays put, so every chain ends. A
+  person's chance to decide is the share of all tickets that stops with them.
 - **F53** A delegation can name someone not in the pool (a nominee), who has 24 hours to join. Until then the page
   shows them dashed, as "nominated".
 - **F54** The draw picks a dollar of entries at random, then follows it: at each person it stops with their self share,
@@ -207,7 +210,7 @@ preview for now: nothing is stored, and the page shows made-up entrants. Math: `
 | 2026-11-16 | Austin     | Funds at `/funds/<username>`, with a `/funds` index; @sunlight-fund renamed to @sunlight; page redesigned along the lines of /orgs (F1, F5, F10)                                             | A home for funds, and a page fit to raise money on           |
 | 2026-12-03 | Austin     | Falcon Fund becomes a fund at `/funds/falcon`, Marcus its only admin; the shared falcon@manifund.org login's comments, grants and offers move to Marcus (F16); the login stays for now (F17) | One page for the fund, like Sunlight's                       |
 | 2026-12-02 | Austin     | `/funds` in the desktop sidebar, after Orgs; not in the phone's bottom bar, which is full                                                                                                    | Funds are worth finding without a direct link                |
-| 2026-12-04 | Austin     | Liquid Lottery preview at `/funds/lottery` with made-up entrants; 5% self baseline enforced; Community Choice funds can enter (up to $100) in v1; draw by admin button first (F50–F55)       | Draw is Dec 16; the page shows the idea before entries exist |
+| 2026-12-04 | Austin     | Liquid Lottery preview at `/funds/lottery`: made-up entrants, no 5% baseline (loops stop), CC funds can enter, admin draw first (F50–F55)                                                    | Draw is Dec 16; the page shows the idea before entries exist |
 
 ## Open questions
 

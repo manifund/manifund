@@ -7,7 +7,6 @@ import {
   formatOdds,
   lotteryOdds,
   lotteryPool,
-  SELF_MIN,
   selfShare,
   ticketSquares,
   type Delegation,
@@ -330,11 +329,13 @@ const person = (id: string, name: string, color: string, amount = 1000): Entrant
   color,
 })
 
-// The three candidates the small figures use, each with $1k in
+// The three people the small figures use, each with $1k in
 const EXAMPLE = Object.fromEntries(EXAMPLE_ENTRANTS.map((e) => [e.id, e]))
-const CANDIDATES = ['amaryllis', 'comet', 'harry'].map((id) =>
-  person(id, EXAMPLE[id].name, EXAMPLE[id].color)
-)
+const CANDIDATES = ['amaryllis', 'bentham', 'comet'].map((id) => ({
+  ...person(id, EXAMPLE[id].name, EXAMPLE[id].color),
+  initials: EXAMPLE[id].initials,
+}))
+const YOURS = `inset 0 0 0 2px ${YOU}, inset 0 0 0 3.5px white`
 const you = (delegations: Delegation[], amount = 1000): Entrant => ({
   ...person('you', 'You', YOU, amount),
   delegations,
@@ -357,7 +358,7 @@ function Face(props: { entrant: Entrant }) {
       )}
       style={e.nominee ? { borderColor: e.color, color: e.color } : { background: e.color }}
     >
-      {e.id === 'you' ? 'You' : initials(e.name)}
+      {e.id === 'you' ? 'You' : (e.initials ?? initials(e.name))}
     </span>
   )
 }
@@ -385,10 +386,67 @@ function TicketGrid(props: { entrants: Entrant[]; lit?: number | null; settled?:
           )}
           style={{
             background: byId.get(sq.decider)?.color,
-            boxShadow: sq.holder === 'you' ? 'inset 0 0 0 2px #111827' : undefined,
+            boxShadow: sq.holder === 'you' ? YOURS : undefined,
           }}
         />
       ))}
+    </div>
+  )
+}
+
+// One block per person, theirs alone, colored by who decides if one of their tickets is drawn. Your block stays
+// top left with an orange border whoever you pick (F51).
+function QuadrantGrid(props: { entrants: Entrant[] }) {
+  const { entrants } = props
+  const total = entrants.reduce((sum, e) => sum + e.amount, 0)
+  const blocks = useMemo(
+    () =>
+      entrants.map((holder) => ({
+        holder,
+        squares: ticketSquares(
+          entrants.map((e) => ({ ...e, amount: e.id === holder.id ? e.amount : 0 })),
+          Math.round((holder.amount / total) * 100)
+        ),
+      })),
+    [entrants, total]
+  )
+  const byId = new Map(entrants.map((e) => [e.id, e]))
+  return (
+    <div className="grid w-full max-w-[300px] flex-none grid-cols-2 gap-3">
+      {blocks.map(({ holder, squares }) => {
+        const yours = holder.id === 'you'
+        return (
+          <div key={holder.id} className="flex flex-col gap-1">
+            <div
+              className={clsx(
+                'text-[12px]',
+                yours ? 'font-medium text-orange-600' : 'text-gray-500'
+              )}
+            >
+              {yours ? 'Your tickets' : `${holder.name}’s`}
+            </div>
+            <div
+              className={clsx(
+                'grid grid-cols-5 gap-[3px] rounded-md p-1',
+                yours ? 'ring-2 ring-orange-500' : 'ring-1 ring-gray-100'
+              )}
+            >
+              {squares.map((sq, i) => (
+                <div
+                  key={i}
+                  title={
+                    sq.decider === holder.id
+                      ? `${holder.name}’s ticket, kept`
+                      : `${holder.name}’s ticket: ${byId.get(sq.decider)?.name} decides`
+                  }
+                  className="aspect-square rounded-[3px] transition-[background-color] duration-300"
+                  style={{ background: byId.get(sq.decider)?.color }}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -450,17 +508,23 @@ function People(props: {
   )
 }
 
-function GridLegend() {
+function GridLegend(props: { quadrants?: boolean }) {
   return (
     <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-gray-500">
       <span className="flex items-center gap-1.5">
         <span className="inline-block h-3 w-3 rounded-[3px] bg-gray-300" /> 1% of tickets, colored
         by who decides if it’s drawn
       </span>
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block h-3 w-3 rounded-[3px] bg-gray-200 shadow-[inset_0_0_0_2px_#111827]" />{' '}
-        yours
-      </span>
+      {!props.quadrants && (
+        <span className="flex items-center gap-1.5">
+          <span
+            className="inline-block h-3 w-3 rounded-[3px] bg-gray-200"
+            style={{ boxShadow: YOURS }}
+          />{' '}
+          yours
+        </span>
+      )}
+
       <span className="flex items-center gap-1.5">
         <span className="inline-block h-1.5 w-5 rounded-full bg-gradient-to-r from-sky-500 to-violet-500" />{' '}
         how each person splits theirs
@@ -471,6 +535,7 @@ function GridLegend() {
 
 function Squares(props: {
   entrants: Entrant[]
+  quadrants?: boolean
   onPick?: (id: string) => void
   picked?: string | null
   lit?: number | null
@@ -479,10 +544,14 @@ function Squares(props: {
   return (
     <>
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-        <TicketGrid entrants={props.entrants} lit={props.lit} settled={props.settled} />
+        {props.quadrants ? (
+          <QuadrantGrid entrants={props.entrants} />
+        ) : (
+          <TicketGrid entrants={props.entrants} lit={props.lit} settled={props.settled} />
+        )}
         <People entrants={props.entrants} onPick={props.onPick} picked={props.picked} />
       </div>
-      <GridLegend />
+      <GridLegend quadrants={props.quadrants} />
     </>
   )
 }
@@ -490,6 +559,7 @@ function Squares(props: {
 // Either view of the same people
 function View(props: {
   entrants: Entrant[]
+  quadrants?: boolean
   spots: Record<string, Spot>
   width: number
   height: number
@@ -511,21 +581,21 @@ function View(props: {
       <Legend />
     </>
   ) : (
-    <Squares entrants={entrants} onPick={onPick} picked={picked} />
+    <Squares entrants={entrants} onPick={onPick} picked={picked} quadrants={props.quadrants} />
   )
 }
 
 const FOUR_SPOTS = {
   you: { x: 260, y: 60 },
   amaryllis: { x: 90, y: 190 },
-  comet: { x: 260, y: 200 },
-  harry: { x: 430, y: 190 },
+  bentham: { x: 260, y: 200 },
+  comet: { x: 430, y: 190 },
 }
 
-// 2. You and three candidates, with someone to hand your tickets to
+// 2. You and three others, with someone to hand your tickets to
 export function DelegateFigure() {
   const [to, setTo] = useState<string | null>(null)
-  const entrants = [you(to ? [{ to, share: 1 - SELF_MIN }] : []), ...CANDIDATES]
+  const entrants = [you(to ? [{ to, share: 1 }] : []), ...CANDIDATES]
   return (
     <Figure>
       <View
@@ -533,6 +603,7 @@ export function DelegateFigure() {
         spots={FOUR_SPOTS}
         width={520}
         height={290}
+        quadrants
         onPick={(id) => setTo(to === id ? null : id)}
         picked={to}
       />
@@ -554,11 +625,11 @@ export function DelegateFigure() {
   )
 }
 
-// 3. You → Harry → Amaryllis → Comet
+// 3. Amaryllis → Bentham → Comet, and you
 export function ChainFigure() {
-  const [links, setLinks] = useState([true, true, false])
-  const chain = ['you', 'harry', 'amaryllis', 'comet']
-  const share = 1 - SELF_MIN
+  const [links, setLinks] = useState([false, true, true])
+  const chain = ['you', 'amaryllis', 'bentham', 'comet']
+  const share = 1
   const base = [you([]), ...CANDIDATES]
   const entrants = base.map((e) => {
     const i = chain.indexOf(e.id)
@@ -573,8 +644,8 @@ export function ChainFigure() {
         entrants={entrants}
         spots={{
           you: { x: 70, y: 110 },
-          harry: { x: 200, y: 110 },
-          amaryllis: { x: 330, y: 110 },
+          amaryllis: { x: 200, y: 110 },
+          bentham: { x: 330, y: 110 },
           comet: { x: 460, y: 110 },
         }}
         width={530}
@@ -599,10 +670,10 @@ export function ChainFigure() {
 export function SplitFigure() {
   const [shares, setShares] = useState<Record<string, number>>({
     amaryllis: 25,
-    comet: 25,
-    harry: 0,
+    bentham: 25,
+    comet: 0,
   })
-  const max = 100 - SELF_MIN * 100
+  const max = 100
   const given = Object.values(shares).reduce((a, b) => a + b, 0)
   const self = 100 - given
   const entrants = [
@@ -615,9 +686,6 @@ export function SplitFigure() {
       <div className="mx-auto mt-4 flex max-w-[380px] flex-col gap-2">
         <div className="text-sm text-gray-600">
           Myself <span className="tabular-nums text-gray-900">{self}%</span>
-          {self <= SELF_MIN * 100 && (
-            <span className="ml-2 text-gray-400">5% is the least you keep</span>
-          )}
         </div>
         {CANDIDATES.map((c) => (
           <label key={c.id} className="flex items-center gap-3 text-sm text-gray-600">
@@ -648,7 +716,7 @@ const SANDBOX_SPOTS: Record<string, Spot> = {
   comet: { x: 150, y: 120 },
   harry: { x: 380, y: 80 },
   amaryllis: { x: 530, y: 130 },
-  jeremy: { x: 280, y: 210 },
+  bentham: { x: 280, y: 210 },
   norman: { x: 450, y: 290 },
   vasili: { x: 580, y: 330 },
   you: { x: 150, y: 320 },
@@ -676,7 +744,7 @@ export function SandboxFigure(props: { entrants: Entrant[] }) {
   )
 
   const entrants = useMemo(
-    () => [you(to ? [{ to, share: 1 - SELF_MIN }] : [], amount), ...props.entrants],
+    () => [you(to ? [{ to, share: 1 }] : [], amount), ...props.entrants],
     [props.entrants, amount, to]
   )
   const squares = useMemo(() => ticketSquares(entrants), [entrants])

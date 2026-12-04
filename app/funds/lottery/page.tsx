@@ -125,14 +125,14 @@ export default function LotteryPage() {
               </p>
               <DelegateFigure />
               <p className={prose}>
-                As with regular liquid democracy, delegations can chain — eg Alice might delegate to
-                Bob, who delegates to Charlie. We expect that this will increase the odds that a
-                competent evaluator ends up as the final decider.
+                As with regular liquid democracy, delegations can chain — eg Amaryllis might
+                delegate to Bentham, who delegates to Comet. We expect that this will increase the
+                odds that a competent evaluator ends up as the final decider.
               </p>
               <ChainFigure />
               <p className={prose}>
                 You can divide up your shares between multiple delegates — eg you can set “50%
-                myself, 25% Alice, 25% Bob”.
+                myself, 25% Amaryllis, 25% Bentham”.
               </p>
               <SplitFigure />
               <p className={prose}>
@@ -189,9 +189,6 @@ export default function LotteryPage() {
                   2026 Community Choice
                 </Link>
                 .
-              </li>
-              <li>
-                To keep the recursion from going crazy: everyone must keep a “5% myself” baseline.
               </li>
               <li>You can change your delegations any time before the final draw.</li>
               <li>
@@ -288,10 +285,11 @@ function Initials(props: { entrant: Entrant; size?: 'sm' | 'lg' }) {
           : { background: entrant.color }
       }
     >
-      {entrant.name
-        .split(' ')
-        .map((w) => w[0])
-        .join('')}
+      {entrant.initials ??
+        entrant.name
+          .split(' ')
+          .map((w) => w[0])
+          .join('')}
     </span>
   )
 }

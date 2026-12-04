@@ -1,8 +1,6 @@
 // The 2026 Liquid Lottery (F50–F55): a donor lottery where entrants can hand their tickets to someone else.
 // This file is the math, shared by the page and its explainer; it knows nothing about the database.
 
-// Everyone keeps at least this share of their own tickets, so every chain of delegations ends (F52)
-export const SELF_MIN = 0.05
 export const MATCH_CAP = 10_000
 export const MAX_ENTRY = 50_000
 export const CC_MAX_ENTRY = 100
@@ -24,6 +22,8 @@ export type Entrant = {
   campaign?: string
   // why they delegated as they did
   reason?: string
+  // for their picture, when the name shown is shorter than the person's (first names only)
+  initials?: string
   color: string
 }
 
@@ -40,8 +40,9 @@ export type LotteryOdds = {
   backing: Record<string, number>
 }
 
-// A ticket that wins goes to its holder, who keeps it with their self share and passes the rest along
-// their delegations, and so on. Follows the tickets until (almost) all of them have stopped somewhere.
+// A ticket that wins goes to its holder, who keeps it with their self share and passes the rest along their
+// delegations, and so on (F52). A ticket never goes back to someone it already passed through: a delegation
+// that would close a loop is ignored, and that share stays where it is. So every chain ends.
 export function lotteryOdds(entrants: Entrant[]): LotteryOdds {
   const byId = new Map(entrants.map((e) => [e.id, e]))
   const total = entrants.reduce((sum, e) => sum + e.amount, 0)
@@ -52,30 +53,28 @@ export function lotteryOdds(entrants: Entrant[]): LotteryOdds {
     decide[e.id] = 0
     backing[e.id] = 0
   }
-  if (total === 0) return { decide, flow, backing }
-  let moving: Record<string, number> = {}
-  for (const e of entrants) if (e.amount > 0) moving[e.id] = e.amount / total
-  for (let step = 0; step < 200; step++) {
-    const next: Record<string, number> = {}
-    let left = 0
-    for (const [id, mass] of Object.entries(moving)) {
-      const e = byId.get(id)
-      backing[id] = (backing[id] ?? 0) + mass
-      // Someone named who isn't in the list keeps whatever reaches them
-      const delegations = (e?.delegations ?? []).filter((d) => byId.has(d.to) && d.to !== id)
-      const kept = 1 - delegations.reduce((sum, d) => sum + d.share, 0)
-      decide[id] = (decide[id] ?? 0) + mass * kept
-      for (const d of delegations) {
-        const passed = mass * d.share
-        flow[`${id}>${d.to}`] = (flow[`${id}>${d.to}`] ?? 0) + passed
-        next[d.to] = (next[d.to] ?? 0) + passed
-        left += passed
-      }
+  const follow = (id: string, mass: number, passed: string[]) => {
+    backing[id] = (backing[id] ?? 0) + mass
+    const onward = onwardDelegations(byId, id, passed)
+    const kept = 1 - onward.reduce((sum, d) => sum + d.share, 0)
+    decide[id] = (decide[id] ?? 0) + mass * kept
+    for (const d of onward) {
+      const share = mass * d.share
+      if (share < 1e-12) continue
+      flow[`${id}>${d.to}`] = (flow[`${id}>${d.to}`] ?? 0) + share
+      follow(d.to, share, [...passed, d.to])
     }
-    moving = next
-    if (left < 1e-9) break
   }
+  if (total > 0) for (const e of entrants) if (e.amount > 0) follow(e.id, e.amount / total, [e.id])
   return { decide, flow, backing }
+}
+
+// Where a ticket at `id` can go next: delegations to people in the pool it hasn't passed through yet.
+// Someone named who isn't in the list keeps whatever reaches them.
+function onwardDelegations(byId: Map<string, Entrant>, id: string, passed: string[]) {
+  return (byId.get(id)?.delegations ?? []).filter(
+    (d) => d.share > 0 && byId.has(d.to) && !passed.includes(d.to)
+  )
 }
 
 // The draw (F54): a dollar picked at random, then followed along delegations to whoever keeps it.
@@ -97,7 +96,7 @@ export function drawPath(entrants: Entrant[], random: () => number = Math.random
   let current: Entrant | undefined = holder
   while (current && path.length < 50) {
     let roll = random()
-    const delegations = current.delegations.filter((d) => byId.has(d.to))
+    const delegations = onwardDelegations(byId, current.id, path)
     const kept = 1 - delegations.reduce((sum, d) => sum + d.share, 0)
     if (roll < kept) break
     roll -= kept
@@ -165,17 +164,9 @@ export function formatOdds(p: number) {
 // Made-up entrants to show how the lottery works before real entries come in (F55)
 export const EXAMPLE_ENTRANTS: Entrant[] = [
   {
-    id: 'comet',
-    name: 'Comet K',
-    amount: 10_000,
-    delegations: [],
-    campaign:
-      'Somebody has to and no one else will. Every dollar goes to whatever most lowers the odds that everything ends.',
-    color: '#8b5cf6',
-  },
-  {
     id: 'amaryllis',
-    name: 'Amaryllis P',
+    name: 'Amaryllis',
+    initials: 'AP',
     amount: 5_000,
     delegations: [],
     campaign:
@@ -183,8 +174,31 @@ export const EXAMPLE_ENTRANTS: Entrant[] = [
     color: '#0ea5e9',
   },
   {
+    id: 'bentham',
+    name: 'Bentham',
+    initials: 'JB',
+    amount: 3_000,
+    delegations: [
+      { to: 'comet', share: 0.6 },
+      { to: 'harry', share: 0.4 },
+    ],
+    reason: 'The greatest good for the greatest number: Comet to aim big, Harry to check the math.',
+    color: '#14b8a6',
+  },
+  {
+    id: 'comet',
+    name: 'Comet',
+    initials: 'CK',
+    amount: 10_000,
+    delegations: [],
+    campaign:
+      'Somebody has to and no one else will. Every dollar goes to whatever most lowers the odds that everything ends.',
+    color: '#8b5cf6',
+  },
+  {
     id: 'harry',
-    name: 'Harry J',
+    name: 'Harry',
+    initials: 'HJ',
     amount: 2_000,
     delegations: [{ to: 'amaryllis', share: 0.45 }],
     campaign:
@@ -193,28 +207,19 @@ export const EXAMPLE_ENTRANTS: Entrant[] = [
     color: '#e11d48',
   },
   {
-    id: 'jeremy',
-    name: 'Jeremy B',
-    amount: 3_000,
-    delegations: [
-      { to: 'comet', share: 0.6 },
-      { to: 'harry', share: 0.35 },
-    ],
-    reason: 'The greatest good for the greatest number: Comet to aim big, Harry to check the math.',
-    color: '#14b8a6',
-  },
-  {
     id: 'vasili',
-    name: 'Vasili A',
+    name: 'Vasili',
+    initials: 'VA',
     amount: 1_000,
-    delegations: [{ to: 'norman', share: 0.95 }],
+    delegations: [{ to: 'norman', share: 1 }],
     reason:
       'I’m good at saying no to one big decision. Norman is good at saying yes to a billion small ones.',
     color: '#64748b',
   },
   {
     id: 'norman',
-    name: 'Norman B',
+    name: 'Norman',
+    initials: 'NB',
     amount: 0,
     delegations: [],
     nominee: true,
