@@ -174,8 +174,11 @@ preview for now: nothing is stored, and the page shows made-up entrants. Math: `
 - **F50** `/funds/lottery` is its page, a static route (no fund profile yet). Its copy is excerpts from the
   announcement, nothing written for the page.
 - **F51** Interactive figures explain it step by step: a plain donor lottery, delegating, chains, splits, then everyone
-  on the page plus you, with a Draw. A person's circle is sized by their chance to make the final allocation; an
-  arrow is as thick as the share of all tickets passing along it.
+  on the page plus you, with a Draw. The small figures use you and three candidates (Amaryllis P, Comet K, Harry J).
+  By default each shows the tickets as 100 squares, colored by who decides if that square is drawn and grouped that
+  way, with yours outlined; beside it, each person with a bar of how they split their tickets and their chance to
+  decide. "Visualize all as flows" swaps every figure for circles sized by chance to decide and arrows as thick as
+  the share of tickets passing along them.
 - **F52** Everyone keeps at least 5% of their own tickets, so every chain of delegations ends. A person's chance to
   decide is the share of all tickets that stops with them, following each ticket along delegations (cycles included).
 - **F53** A delegation can name someone not in the pool (a nominee), who has 24 hours to join. Until then the page

@@ -1,18 +1,23 @@
 'use client'
 import clsx from 'clsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   drawPath,
+  EXAMPLE_ENTRANTS,
   formatOdds,
   lotteryOdds,
   lotteryPool,
   SELF_MIN,
+  selfShare,
+  ticketSquares,
+  type Delegation,
   type Entrant,
 } from '@/utils/liquid-lottery'
 import { formatMoneyShort } from '@/utils/formatting'
 
-// The interactive figures on /funds/lottery (F51). Each draws people as circles sized by their chance to
-// make the final allocation, and delegations as arrows as thick as the tickets flowing along them.
+// The interactive figures on /funds/lottery (F51). By default each shows the tickets as 100 squares colored by
+// who would decide, next to each person's split; "Visualize all as flows" swaps in circles sized by chance to
+// decide, and arrows as thick as the tickets flowing along them.
 
 const YOU = '#f97316'
 // Rounded so the server's and the browser's math print the same SVG
@@ -55,7 +60,7 @@ export function PoolFigure() {
       delay *= 1.12
       timer.current = setTimeout(() => tick(n - 1), delay)
     }
-    tick(22)
+    tick(18)
   }
   const won = lit !== null && !drawing && lit < yours
 
@@ -296,6 +301,27 @@ function Legend() {
   )
 }
 
+// Off by default: every figure below as squares; on: as circles and arrows (F51)
+const FlowsContext = createContext(false)
+
+export function ExplainerView(props: { children: React.ReactNode }) {
+  const [flows, setFlows] = useState(false)
+  return (
+    <FlowsContext.Provider value={flows}>
+      <label className="-mb-3 flex items-center justify-end gap-2 self-end text-[13px] text-gray-500">
+        <input
+          type="checkbox"
+          checked={flows}
+          onChange={(e) => setFlows(e.target.checked)}
+          className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+        />
+        Visualize all as flows
+      </label>
+      {props.children}
+    </FlowsContext.Provider>
+  )
+}
+
 const person = (id: string, name: string, color: string, amount = 1000): Entrant => ({
   id,
   name,
@@ -304,36 +330,223 @@ const person = (id: string, name: string, color: string, amount = 1000): Entrant
   color,
 })
 
-// 2. You, with someone to hand your tickets to
-export function DelegateFigure() {
-  const [to, setTo] = useState<string | null>(null)
-  const entrants = [
-    { ...person('you', 'You', YOU), delegations: to ? [{ to, share: 1 - SELF_MIN }] : [] },
-    person('alice', 'Alice', '#0ea5e9'),
-    person('bob', 'Bob', '#8b5cf6'),
-  ]
+// The three candidates the small figures use, each with $1k in
+const EXAMPLE = Object.fromEntries(EXAMPLE_ENTRANTS.map((e) => [e.id, e]))
+const CANDIDATES = ['amaryllis', 'comet', 'harry'].map((id) =>
+  person(id, EXAMPLE[id].name, EXAMPLE[id].color)
+)
+const you = (delegations: Delegation[], amount = 1000): Entrant => ({
+  ...person('you', 'You', YOU, amount),
+  delegations,
+})
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+}
+
+function Face(props: { entrant: Entrant }) {
+  const { entrant: e } = props
   return (
-    <Figure>
+    <span
+      className={clsx(
+        'inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-[11px] font-medium',
+        e.nominee ? 'border-2 border-dashed' : 'text-white'
+      )}
+      style={e.nominee ? { borderColor: e.color, color: e.color } : { background: e.color }}
+    >
+      {e.id === 'you' ? 'You' : initials(e.name)}
+    </span>
+  )
+}
+
+// 100 squares, one per 1% of the tickets, colored by who decides if it's drawn and grouped that way; yours
+// are outlined
+function TicketGrid(props: { entrants: Entrant[]; lit?: number | null; settled?: boolean }) {
+  const { entrants, lit, settled } = props
+  const squares = useMemo(() => ticketSquares(entrants), [entrants])
+  const byId = new Map(entrants.map((e) => [e.id, e]))
+  return (
+    <div className="grid w-full max-w-[300px] flex-none grid-cols-10 gap-[3px]">
+      {squares.map((sq, i) => (
+        <div
+          key={i}
+          title={
+            sq.holder === sq.decider
+              ? `${byId.get(sq.holder)?.name}’s ticket, kept`
+              : `${byId.get(sq.holder)?.name}’s ticket: ${byId.get(sq.decider)?.name} decides`
+          }
+          className={clsx(
+            'aspect-square rounded-[3px] transition-[background-color,transform] duration-300',
+            lit === i && 'z-10 scale-125',
+            lit === i && settled && 'ring-2 ring-gray-900 ring-offset-1'
+          )}
+          style={{
+            background: byId.get(sq.decider)?.color,
+            boxShadow: sq.holder === 'you' ? 'inset 0 0 0 2px #111827' : undefined,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+// Next to the grid: each person, how they split their tickets, and their chance to decide
+function People(props: {
+  entrants: Entrant[]
+  onPick?: (id: string) => void
+  picked?: string | null
+}) {
+  const { entrants, onPick, picked } = props
+  const odds = useMemo(() => lotteryOdds(entrants), [entrants])
+  const byId = new Map(entrants.map((e) => [e.id, e]))
+  return (
+    <div className="flex w-full min-w-0 flex-1 flex-col gap-1">
+      {entrants.map((e) => {
+        const parts = [
+          { id: e.id, share: selfShare(e) },
+          ...e.delegations.filter((d) => byId.has(d.to)),
+        ].map((p) => ({ color: byId.get('to' in p ? p.to : p.id)!.color, share: p.share }))
+        const pickable = onPick && e.id !== 'you'
+        const Row = pickable ? 'button' : 'div'
+        return (
+          <Row
+            key={e.id}
+            onClick={pickable ? () => onPick(e.id) : undefined}
+            className={clsx(
+              'flex items-center gap-3 rounded-lg px-2 py-1.5 text-left',
+              pickable && 'transition-colors hover:bg-orange-50',
+              picked === e.id && 'bg-orange-50 ring-1 ring-inset ring-orange-300'
+            )}
+          >
+            <Face entrant={e} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="truncate text-gray-900">
+                  {e.name}
+                  <span className="ml-1.5 text-[12px] tabular-nums text-gray-400">
+                    {e.nominee ? 'nominated' : formatMoneyShort(e.amount)}
+                  </span>
+                </span>
+                <span className="tabular-nums text-gray-900">{formatOdds(odds.decide[e.id])}</span>
+              </div>
+              <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-gray-100">
+                {e.amount > 0 &&
+                  parts.map((p, i) => (
+                    <div
+                      key={i}
+                      className="transition-all duration-300"
+                      style={{ width: `${p.share * 100}%`, background: p.color }}
+                    />
+                  ))}
+              </div>
+            </div>
+          </Row>
+        )
+      })}
+    </div>
+  )
+}
+
+function GridLegend() {
+  return (
+    <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-gray-500">
+      <span className="flex items-center gap-1.5">
+        <span className="inline-block h-3 w-3 rounded-[3px] bg-gray-300" /> 1% of tickets, colored
+        by who decides if it’s drawn
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="inline-block h-3 w-3 rounded-[3px] bg-gray-200 shadow-[inset_0_0_0_2px_#111827]" />{' '}
+        yours
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="inline-block h-1.5 w-5 rounded-full bg-gradient-to-r from-sky-500 to-violet-500" />{' '}
+        how each person splits theirs
+      </span>
+    </div>
+  )
+}
+
+function Squares(props: {
+  entrants: Entrant[]
+  onPick?: (id: string) => void
+  picked?: string | null
+  lit?: number | null
+  settled?: boolean
+}) {
+  return (
+    <>
+      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+        <TicketGrid entrants={props.entrants} lit={props.lit} settled={props.settled} />
+        <People entrants={props.entrants} onPick={props.onPick} picked={props.picked} />
+      </div>
+      <GridLegend />
+    </>
+  )
+}
+
+// Either view of the same people
+function View(props: {
+  entrants: Entrant[]
+  spots: Record<string, Spot>
+  width: number
+  height: number
+  onPick?: (id: string) => void
+  picked?: string | null
+}) {
+  const flows = useContext(FlowsContext)
+  const { entrants, spots, width, height, onPick, picked } = props
+  return flows ? (
+    <>
       <Graph
         entrants={entrants}
-        spots={{ you: { x: 260, y: 60 }, alice: { x: 120, y: 190 }, bob: { x: 400, y: 190 } }}
-        width={520}
-        height={270}
-        onPick={(id) => setTo(to === id ? null : id)}
-        picked={(id) => id === to}
+        spots={spots}
+        width={width}
+        height={height}
+        onPick={onPick}
+        picked={(id) => id === picked}
       />
       <Legend />
+    </>
+  ) : (
+    <Squares entrants={entrants} onPick={onPick} picked={picked} />
+  )
+}
+
+const FOUR_SPOTS = {
+  you: { x: 260, y: 60 },
+  amaryllis: { x: 90, y: 190 },
+  comet: { x: 260, y: 200 },
+  harry: { x: 430, y: 190 },
+}
+
+// 2. You and three candidates, with someone to hand your tickets to
+export function DelegateFigure() {
+  const [to, setTo] = useState<string | null>(null)
+  const entrants = [you(to ? [{ to, share: 1 - SELF_MIN }] : []), ...CANDIDATES]
+  return (
+    <Figure>
+      <View
+        entrants={entrants}
+        spots={FOUR_SPOTS}
+        width={520}
+        height={290}
+        onPick={(id) => setTo(to === id ? null : id)}
+        picked={to}
+      />
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <button onClick={() => setTo(null)} className={clsx(button, to ? buttonOff : buttonOn)}>
           Keep my tickets
         </button>
-        {['alice', 'bob'].map((id) => (
+        {CANDIDATES.map((c) => (
           <button
-            key={id}
-            onClick={() => setTo(id)}
-            className={clsx(button, to === id ? buttonOn : buttonOff)}
+            key={c.id}
+            onClick={() => setTo(c.id)}
+            className={clsx(button, to === c.id ? buttonOn : buttonOff)}
           >
-            Delegate to {id === 'alice' ? 'Alice' : 'Bob'}
+            Delegate to {c.name}
           </button>
         ))}
       </div>
@@ -341,44 +554,42 @@ export function DelegateFigure() {
   )
 }
 
-// 3. Alice → Bob → Charlie
+// 3. You → Harry → Amaryllis → Comet
 export function ChainFigure() {
-  const [aliceToBob, setAliceToBob] = useState(true)
-  const [bobToCharlie, setBobToCharlie] = useState(true)
+  const [links, setLinks] = useState([true, true, false])
+  const chain = ['you', 'harry', 'amaryllis', 'comet']
   const share = 1 - SELF_MIN
-  const entrants = [
-    {
-      ...person('alice', 'Alice', '#0ea5e9'),
-      delegations: aliceToBob ? [{ to: 'bob', share }] : [],
-    },
-    {
-      ...person('bob', 'Bob', '#8b5cf6'),
-      delegations: bobToCharlie ? [{ to: 'charlie', share }] : [],
-    },
-    person('charlie', 'Charlie', '#14b8a6'),
-  ]
+  const base = [you([]), ...CANDIDATES]
+  const entrants = base.map((e) => {
+    const i = chain.indexOf(e.id)
+    return i < chain.length - 1 && links[i]
+      ? { ...e, delegations: [{ to: chain[i + 1], share }] }
+      : e
+  })
+  const name = (id: string) => base.find((e) => e.id === id)!.name
   return (
     <Figure>
-      <Graph
+      <View
         entrants={entrants}
-        spots={{ alice: { x: 80, y: 110 }, bob: { x: 260, y: 110 }, charlie: { x: 440, y: 110 } }}
-        width={520}
+        spots={{
+          you: { x: 70, y: 110 },
+          harry: { x: 200, y: 110 },
+          amaryllis: { x: 330, y: 110 },
+          comet: { x: 460, y: 110 },
+        }}
+        width={530}
         height={210}
       />
-      <Legend />
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <button
-          onClick={() => setAliceToBob(!aliceToBob)}
-          className={clsx(button, aliceToBob ? buttonOn : buttonOff)}
-        >
-          Alice → Bob
-        </button>
-        <button
-          onClick={() => setBobToCharlie(!bobToCharlie)}
-          className={clsx(button, bobToCharlie ? buttonOn : buttonOff)}
-        >
-          Bob → Charlie
-        </button>
+        {links.map((on, i) => (
+          <button
+            key={i}
+            onClick={() => setLinks(links.map((l, j) => (j === i ? !l : l)))}
+            className={clsx(button, on ? buttonOn : buttonOff)}
+          >
+            {name(chain[i])} → {name(chain[i + 1])}
+          </button>
+        ))}
       </div>
     </Figure>
   )
@@ -386,60 +597,47 @@ export function ChainFigure() {
 
 // 4. Splitting your tickets
 export function SplitFigure() {
-  const [alice, setAlice] = useState(25)
-  const [bob, setBob] = useState(25)
+  const [shares, setShares] = useState<Record<string, number>>({
+    amaryllis: 25,
+    comet: 25,
+    harry: 0,
+  })
   const max = 100 - SELF_MIN * 100
-  const self = 100 - alice - bob
+  const given = Object.values(shares).reduce((a, b) => a + b, 0)
+  const self = 100 - given
   const entrants = [
-    {
-      ...person('you', 'You', YOU),
-      delegations: [
-        { to: 'alice', share: alice / 100 },
-        { to: 'bob', share: bob / 100 },
-      ],
-    },
-    person('alice', 'Alice', '#0ea5e9'),
-    person('bob', 'Bob', '#8b5cf6'),
+    you(CANDIDATES.map((c) => ({ to: c.id, share: shares[c.id] / 100 }))),
+    ...CANDIDATES,
   ]
-  const slider = (label: string, value: number, set: (n: number) => void, other: number) => (
-    <label className="flex items-center gap-3 text-sm text-gray-600">
-      <span className="w-12">{label}</span>
-      <input
-        type="range"
-        min={0}
-        max={max}
-        value={value}
-        onChange={(e) => set(Math.min(Number(e.target.value), max - other))}
-        className="min-w-0 flex-1 accent-orange-500"
-      />
-      <span className="w-10 text-right tabular-nums text-gray-900">{value}%</span>
-    </label>
-  )
   return (
     <Figure>
-      <Graph
-        entrants={entrants}
-        spots={{ you: { x: 260, y: 60 }, alice: { x: 120, y: 190 }, bob: { x: 400, y: 190 } }}
-        width={520}
-        height={270}
-      />
-      <Legend />
-      <div className="mx-auto mt-4 flex max-w-[360px] flex-col gap-2">
-        <div className="flex h-3 overflow-hidden rounded-full">
-          <div style={{ width: `${self}%`, background: YOU }} className="transition-all" />
-          <div style={{ width: `${alice}%`, background: '#0ea5e9' }} className="transition-all" />
-          <div style={{ width: `${bob}%`, background: '#8b5cf6' }} className="transition-all" />
-        </div>
-        <div className="flex justify-between text-sm text-gray-600">
-          <span>
-            Myself <span className="tabular-nums text-gray-900">{self}%</span>
-          </span>
+      <View entrants={entrants} spots={FOUR_SPOTS} width={520} height={290} />
+      <div className="mx-auto mt-4 flex max-w-[380px] flex-col gap-2">
+        <div className="text-sm text-gray-600">
+          Myself <span className="tabular-nums text-gray-900">{self}%</span>
           {self <= SELF_MIN * 100 && (
-            <span className="text-gray-400">5% is the least you keep</span>
+            <span className="ml-2 text-gray-400">5% is the least you keep</span>
           )}
         </div>
-        {slider('Alice', alice, setAlice, bob)}
-        {slider('Bob', bob, setBob, alice)}
+        {CANDIDATES.map((c) => (
+          <label key={c.id} className="flex items-center gap-3 text-sm text-gray-600">
+            <span className="w-24">{c.name}</span>
+            <input
+              type="range"
+              min={0}
+              max={max}
+              value={shares[c.id]}
+              onChange={(e) =>
+                setShares({
+                  ...shares,
+                  [c.id]: Math.min(Number(e.target.value), max - (given - shares[c.id])),
+                })
+              }
+              className="min-w-0 flex-1 accent-orange-500"
+            />
+            <span className="w-10 text-right tabular-nums text-gray-900">{shares[c.id]}%</span>
+          </label>
+        ))}
       </div>
     </Figure>
   )
@@ -458,33 +656,42 @@ const SANDBOX_SPOTS: Record<string, Spot> = {
 
 // 5. Everyone on the page, plus you, and the draw
 export function SandboxFigure(props: { entrants: Entrant[] }) {
+  const flows = useContext(FlowsContext)
   const [amount, setAmount] = useState(1000)
   const [to, setTo] = useState<string | null>(null)
+  // flows: the ticket's path and where it is along the last hop
   const [path, setPath] = useState<string[] | undefined>()
   const [progress, setProgress] = useState<number | undefined>()
+  // squares: the square lit, and whether it has stopped
+  const [lit, setLit] = useState<number | null>(null)
+  const [drawing, setDrawing] = useState(false)
   const frame = useRef<number>(undefined)
-  useEffect(() => () => cancelAnimationFrame(frame.current!), [])
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current!)
+      clearTimeout(timer.current)
+    },
+    []
+  )
 
   const entrants = useMemo(
-    () => [
-      ...props.entrants,
-      {
-        ...person('you', 'You', YOU, amount),
-        delegations: to ? [{ to, share: 1 - SELF_MIN }] : [],
-      },
-    ],
+    () => [you(to ? [{ to, share: 1 - SELF_MIN }] : [], amount), ...props.entrants],
     [props.entrants, amount, to]
   )
+  const squares = useMemo(() => ticketSquares(entrants), [entrants])
   const { pool } = lotteryPool(entrants)
   const byId = new Map(entrants.map((e) => [e.id, e]))
 
   const reset = () => {
     cancelAnimationFrame(frame.current!)
+    clearTimeout(timer.current)
     setPath(undefined)
     setProgress(undefined)
+    setLit(null)
+    setDrawing(false)
   }
-  const draw = () => {
-    reset()
+  const drawFlows = () => {
     const full = drawPath(entrants)
     if (full.length === 0) return
     const hop = 650
@@ -510,9 +717,37 @@ export function SandboxFigure(props: { entrants: Entrant[] }) {
     }
     frame.current = requestAnimationFrame(step)
   }
-  const done = path && progress === undefined && path.length > 0
-  const decider = done ? byId.get(path![path!.length - 1]) : undefined
-  const holder = path?.length ? byId.get(path[0]) : undefined
+  const drawSquares = () => {
+    setDrawing(true)
+    const final = Math.floor(Math.random() * squares.length)
+    let delay = 40
+    const tick = (left: number) => {
+      if (left === 0) {
+        setLit(final)
+        setDrawing(false)
+        return
+      }
+      setLit(Math.floor(Math.random() * squares.length))
+      delay *= 1.12
+      timer.current = setTimeout(() => tick(left - 1), delay)
+    }
+    tick(18)
+  }
+  const draw = () => {
+    reset()
+    if (flows) drawFlows()
+    else drawSquares()
+  }
+
+  let holder: Entrant | undefined
+  let decider: Entrant | undefined
+  if (flows && path?.length && progress === undefined) {
+    holder = byId.get(path[0])
+    decider = byId.get(path[path.length - 1])
+  } else if (!flows && lit !== null && !drawing && squares[lit]) {
+    holder = byId.get(squares[lit].holder)
+    decider = byId.get(squares[lit].decider)
+  }
 
   return (
     <Figure
@@ -532,20 +767,35 @@ export function SandboxFigure(props: { entrants: Entrant[] }) {
         )
       }
     >
-      <Graph
-        entrants={entrants}
-        spots={SANDBOX_SPOTS}
-        width={640}
-        height={410}
-        path={path}
-        progress={progress}
-        onPick={(id) => {
-          reset()
-          setTo(to === id ? null : id)
-        }}
-        picked={(id) => id === to}
-      />
-      <Legend />
+      {flows ? (
+        <>
+          <Graph
+            entrants={entrants}
+            spots={SANDBOX_SPOTS}
+            width={640}
+            height={410}
+            path={path}
+            progress={progress}
+            onPick={(id) => {
+              reset()
+              setTo(to === id ? null : id)
+            }}
+            picked={(id) => id === to}
+          />
+          <Legend />
+        </>
+      ) : (
+        <Squares
+          entrants={entrants}
+          onPick={(id) => {
+            reset()
+            setTo(to === id ? null : id)
+          }}
+          picked={to}
+          lit={lit}
+          settled={!drawing}
+        />
+      )}
       <div className="mx-auto mt-4 flex max-w-[440px] flex-wrap items-center gap-x-4 gap-y-3">
         <label className="flex flex-1 items-center gap-3 text-sm text-gray-600">
           <span className="whitespace-nowrap">You put in</span>
@@ -565,7 +815,7 @@ export function SandboxFigure(props: { entrants: Entrant[] }) {
             {formatMoneyShort(amount)}
           </span>
         </label>
-        <button onClick={draw} className={clsx(button, buttonOn)}>
+        <button onClick={draw} disabled={drawing} className={clsx(button, buttonOn)}>
           Draw
         </button>
       </div>

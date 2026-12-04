@@ -113,6 +113,42 @@ export function drawPath(entrants: Entrant[], random: () => number = Math.random
   return path
 }
 
+export type TicketSquare = { holder: string; decider: string }
+
+// The tickets as `count` equal squares (F51), each marked with whose ticket it is and who would decide if it
+// were drawn; grouped by decider, in entrant order, so each person's block is their chance to decide. Rounded
+// by largest remainder so there are exactly `count`.
+export function ticketSquares(entrants: Entrant[], count = 100): TicketSquare[] {
+  const total = entrants.reduce((sum, e) => sum + e.amount, 0)
+  if (total === 0) return []
+  const cells: (TicketSquare & { exact: number; whole: number })[] = []
+  for (const holder of entrants) {
+    if (holder.amount <= 0) continue
+    const alone = entrants.map((e) => ({ ...e, amount: e.id === holder.id ? 1 : 0 }))
+    const { decide } = lotteryOdds(alone)
+    // Their own squares first, then the people they reach in entrant order
+    const order = [holder.id, ...entrants.map((e) => e.id).filter((id) => id !== holder.id)]
+    for (const id of order) {
+      const exact = (holder.amount / total) * (decide[id] ?? 0) * count
+      if (exact > 1e-9)
+        cells.push({ holder: holder.id, decider: id, exact, whole: Math.floor(exact) })
+    }
+  }
+  let left = count - cells.reduce((sum, c) => sum + c.whole, 0)
+  for (const c of [...cells].sort((a, b) => b.exact - b.whole - (a.exact - a.whole))) {
+    if (left <= 0) break
+    c.whole++
+    left--
+  }
+  const rank = new Map(entrants.map((e, i) => [e.id, i]))
+  const place = (c: TicketSquare) =>
+    rank.get(c.decider)! * 1000 + (c.holder === c.decider ? 0 : 1 + rank.get(c.holder)!)
+  cells.sort((a, b) => place(a) - place(b))
+  return cells.flatMap((c) =>
+    Array.from({ length: c.whole }, () => ({ holder: c.holder, decider: c.decider }))
+  )
+}
+
 export function lotteryPool(entrants: Entrant[]) {
   const entered = entrants.reduce((sum, e) => sum + e.amount, 0)
   const match = Math.min(entered, MATCH_CAP)

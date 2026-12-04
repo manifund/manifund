@@ -14,7 +14,14 @@ import {
   selfShare,
   type Entrant,
 } from '@/utils/liquid-lottery'
-import { ChainFigure, DelegateFigure, PoolFigure, SandboxFigure, SplitFigure } from './explainer'
+import {
+  ChainFigure,
+  DelegateFigure,
+  ExplainerView,
+  PoolFigure,
+  SandboxFigure,
+  SplitFigure,
+} from './explainer'
 
 // The 2026 Liquid Lottery (F50). A preview: no entries are stored yet, so it shows made-up entrants (F55).
 // Every sentence of copy is from the announcement; don't write new prose here.
@@ -96,39 +103,45 @@ export default function LotteryPage() {
       <div className="flex flex-col gap-7 pt-7 xl:flex-row xl:items-start">
         <main className="order-2 flex min-w-0 flex-1 flex-col gap-16 xl:order-1">
           <section id="about" className={clsx(sectionClass, 'gap-6')}>
-            <p className={prose}>
-              <a href="https://forum.effectivealtruism.org/topics/donor-lotteries" className={link}>
-                Donor lotteries
-              </a>{' '}
-              are such a cool concept: each donor commits some money into a pool, then we run a
-              lottery, and the winning donor decides what charities to send all the money to. So,
-              say you put in $1000 into a donor lottery of $100k total. Then you’d have a 1% chance
-              of deciding what charities to give $100k to; and a 99% chance of not thinking about
-              your donations this year.
-            </p>
-            <PoolFigure />
-            <p className={prose}>
-              After entering the lottery, you can choose to delegate your lottery tickets to
-              somebody else. If your ticket wins, your delegate is responsible for the final
-              allocation.
-            </p>
-            <DelegateFigure />
-            <p className={prose}>
-              As with regular liquid democracy, delegations can chain — eg Alice might delegate to
-              Bob, who delegates to Charlie. We expect that this will increase the odds that a
-              competent evaluator ends up as the final decider.
-            </p>
-            <ChainFigure />
-            <p className={prose}>
-              You can divide up your shares between multiple delegates — eg you can set “50% myself,
-              25% Alice, 25% Bob”.
-            </p>
-            <SplitFigure />
-            <p className={prose}>
-              You can delegate to anybody else in the lottery, and also nominate any other human on
-              Manifund, or in the world; they’ll have 24 hours to decide whether to join the pool.
-            </p>
-            <SandboxFigure entrants={entrants} />
+            <ExplainerView>
+              <p className={prose}>
+                <a
+                  href="https://forum.effectivealtruism.org/topics/donor-lotteries"
+                  className={link}
+                >
+                  Donor lotteries
+                </a>{' '}
+                are such a cool concept: each donor commits some money into a pool, then we run a
+                lottery, and the winning donor decides what charities to send all the money to. So,
+                say you put in $1000 into a donor lottery of $100k total. Then you’d have a 1%
+                chance of deciding what charities to give $100k to; and a 99% chance of not thinking
+                about your donations this year.
+              </p>
+              <PoolFigure />
+              <p className={prose}>
+                After entering the lottery, you can choose to delegate your lottery tickets to
+                somebody else. If your ticket wins, your delegate is responsible for the final
+                allocation.
+              </p>
+              <DelegateFigure />
+              <p className={prose}>
+                As with regular liquid democracy, delegations can chain — eg Alice might delegate to
+                Bob, who delegates to Charlie. We expect that this will increase the odds that a
+                competent evaluator ends up as the final decider.
+              </p>
+              <ChainFigure />
+              <p className={prose}>
+                You can divide up your shares between multiple delegates — eg you can set “50%
+                myself, 25% Alice, 25% Bob”.
+              </p>
+              <SplitFigure />
+              <p className={prose}>
+                You can delegate to anybody else in the lottery, and also nominate any other human
+                on Manifund, or in the world; they’ll have 24 hours to decide whether to join the
+                pool.
+              </p>
+              <SandboxFigure entrants={entrants} />
+            </ExplainerView>
           </section>
 
           <section id="candidates" className={sectionClass}>
