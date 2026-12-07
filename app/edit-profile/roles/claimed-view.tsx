@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import clsx from 'clsx'
 import type { Profile } from '@/db/profile'
-import type { AllowanceSummary, FundAllowance } from '@/db/fund-allowance'
+import { revokeReason, type AllowanceSummary, type FundAllowance } from '@/db/fund-allowance'
 import { CC_FUND_USERNAME, CC_REVIEWER, CC_ROLES } from '@/utils/community-choice'
 import { formatMoneyPrecise } from '@/utils/formatting'
 import { buttonClass } from '@/components/button'
@@ -39,6 +39,7 @@ export function ClaimedView(props: {
       label: 'Claimed for your roles',
       amount: rolesAllowance.amount,
       revoked: !!rolesAllowance.revoked_at,
+      reason: revokeReason(rolesAllowance),
     },
     ...(reviewerAllowance
       ? [
@@ -46,6 +47,7 @@ export function ClaimedView(props: {
             label: `${CC_REVIEWER.name} bonus`,
             amount: reviewerAllowance.amount,
             revoked: !!reviewerAllowance.revoked_at,
+            reason: revokeReason(reviewerAllowance),
           },
         ]
       : []),
@@ -76,6 +78,9 @@ export function ClaimedView(props: {
               <dt className="text-gray-700">
                 {line.label}
                 {line.revoked && <span className="ml-2 text-sm text-rose-600">withdrawn</span>}
+                {line.revoked && line.reason && (
+                  <span className="mt-0.5 block text-sm text-gray-500">{line.reason}</span>
+                )}
               </dt>
               <dd
                 className={clsx(

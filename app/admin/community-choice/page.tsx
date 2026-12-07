@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/require-admin'
 import { createAdminClient } from '@/db/supabase-admin'
-import { getAllowances, getCommunityChoiceFund } from '@/db/fund-allowance'
+import { getAllowances, getCommunityChoiceFund, revokeReason } from '@/db/fund-allowance'
 import { commentHref, TARGET_EMBEDS, targetTitle, type TargetEmbeds } from '@/lib/comments/links'
 import { CC_CAP, CC_FUND_USERNAME } from '@/utils/community-choice'
 import { formatMoneyPrecise } from '@/utils/formatting'
@@ -146,11 +146,18 @@ export default async function AdminCommunityChoicePage() {
                       )}
                     </td>
                     <td className={cell}>{new Date(a.created_at).toLocaleString()}</td>
-                    <td className={cell}>
+                    <td className="max-w-xs px-2 py-1">
                       {a.revoked_at ? new Date(a.revoked_at).toLocaleString() : ''}
+                      {a.revoked_at && revokeReason(a) && (
+                        <div className="text-xs text-gray-500">{revokeReason(a)}</div>
+                      )}
                     </td>
                     <td className={cell}>
-                      <RevokeAllowanceButton id={a.id} revoked={!!a.revoked_at} />
+                      <RevokeAllowanceButton
+                        id={a.id}
+                        revoked={!!a.revoked_at}
+                        reason={revokeReason(a)}
+                      />
                     </td>
                   </tr>
                 )

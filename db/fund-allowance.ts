@@ -243,3 +243,9 @@ export async function getDonateBoxFunds(
 function sum(xs: number[]) {
   return xs.reduce((a, b) => a + b, 0)
 }
+
+// F42: the reason an admin gave when revoking an allowance, shown to its holder ('' when none was given).
+export function revokeReason(allowance: Pick<FundAllowance, 'details'>) {
+  const details = allowance.details as { revoke_reason?: unknown } | null
+  return typeof details?.revoke_reason === 'string' ? details.revoke_reason : ''
+}
