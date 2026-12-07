@@ -165,6 +165,9 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 - **F42** A site admin can revoke an allowance there, or undo that (`/api/fund-allowances/<id>`). A revoked allowance
   stops counting toward the person's remaining allowance and the cap; money already given stays given. Undoing is
   refused if it would take the round over its cap. A revoked Reviewer bonus isn't earned again by another review.
+  Revoking asks for an optional reason (`details.revoke_reason`), which the admin page shows under the revoke time and
+  the person sees under the withdrawn line on their claim page; it can be changed later without unrevoking, and
+  undoing clears it. Nobody is emailed.
 
 ## Decisions
 
