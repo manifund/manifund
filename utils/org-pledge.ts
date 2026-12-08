@@ -42,3 +42,27 @@ export const NO_PLEDGES: Record<string, string> = {
 // we've turned pledges off for.
 export const canPledge = (org: { slug: string; donation_url: string | null }) =>
   !!org.donation_url && !(org.slug in NO_PLEDGES)
+
+// O22: once a placeholder is approved, the donations it receives sit in the unclaimed account until an admin pays
+// the org through normal channels and records it: a withdrawal from that account, tagged with the placeholder.
+// The account is shared by every placeholder, so what's owed is counted per project.
+export function placeholderPayouts(
+  project: { id: string; creator: string },
+  txns: {
+    from_id: string | null
+    to_id: string
+    amount: number
+    token: string
+    type: string | null
+    project: string | null
+  }[]
+) {
+  const usd = txns.filter((txn) => txn.token === 'USD' && txn.project === project.id)
+  const received = usd
+    .filter((txn) => txn.type === 'project donation' && txn.to_id === project.creator)
+    .reduce((sum, txn) => sum + txn.amount, 0)
+  const paidOut = usd
+    .filter((txn) => txn.type === 'withdraw' && txn.from_id === project.creator)
+    .reduce((sum, txn) => sum + txn.amount, 0)
+  return { received, paidOut, owed: Math.max(0, received - paidOut) }
+}

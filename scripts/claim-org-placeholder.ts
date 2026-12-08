@@ -18,13 +18,20 @@ async function main() {
   const supabase = createAdminClient()
   const { data: project } = await supabase
     .from('projects')
-    .select('id, title, creator, profiles!projects_creator_fkey(username)')
+    .select('id, title, creator, approved, profiles!projects_creator_fkey(username)')
     .eq('slug', projectSlug)
     .single()
     .throwOnError()
   const owner = (project.profiles as unknown as { username: string } | null)?.username
   if (owner !== UNCLAIMED_USERNAME) {
     console.error(`${projectSlug} isn't an unclaimed placeholder (its creator is ${owner})`)
+    process.exit(1)
+  }
+  // O22: once approved, its donations are Manifund's to pass on to the org, not the claimant's to withdraw.
+  if (project.approved) {
+    console.error(
+      `${projectSlug} is approved, so Manifund pays the org itself; it can't be claimed`
+    )
     process.exit(1)
   }
   const { data: claimant } = await supabase

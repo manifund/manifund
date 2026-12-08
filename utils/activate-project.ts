@@ -15,6 +15,7 @@ import { notify, templateEmail } from '@/lib/notifications/notify'
 import { calculateCharityBalance, getProposalValuation } from './math'
 import { resolveAuction } from './resolve-auction'
 import { BALANCE_CHECKED_FUNDS } from './funds'
+import { UNCLAIMED_USERNAME } from './org-pledge'
 
 export async function maybeActivateProject(supabase: SupabaseClient, projectId: string) {
   const project = await getProjectBidsAndFollowsById(supabase, projectId)
@@ -25,13 +26,17 @@ export async function maybeActivateProject(supabase: SupabaseClient, projectId: 
   const activeAuction =
     !!project.causes.find((c) => !!c.cert_params && c.cert_params.auction) &&
     project.type === 'cert'
-  if (checkFundingReady(project)) {
+  // O22: an org's placeholder activates on approval alone: nobody can sign for the unclaimed account, and Manifund
+  // pays the org itself.
+  const creator = await getProfileById(createAdminClient(), project.creator)
+  const placeholder = creator?.username === UNCLAIMED_USERNAME
+  if (checkFundingReady(project, placeholder)) {
     const uncovered = await findUncoveredOffers(project)
     if (uncovered.length > 0) {
       await declineOffers(uncovered)
       const declinedIds = new Set(uncovered.map((bid) => bid.id))
       project.bids = project.bids.filter((bid) => !declinedIds.has(bid.id))
-      if (!checkFundingReady(project)) return
+      if (!checkFundingReady(project, placeholder)) return
     }
     if (activeAuction) {
       const closeDate = new Date(`${project.auction_close}T23:59:59-07:00`)
@@ -123,12 +128,13 @@ async function declineOffers(offers: Bid[]) {
     .throwOnError()
 }
 
-function checkFundingReady(project: ProjectAndBids) {
+function checkFundingReady(project: ProjectAndBids, agreementWaived = false) {
   const totalOffered = calcTotalOffered(project)
   const totalNeeded = calcFundingNeeded(project)
   return (
     totalOffered >= totalNeeded &&
-    (project.type === 'cert' || (project.approved && project.signed_agreement))
+    (project.type === 'cert' ||
+      (!!project.approved && (project.signed_agreement || agreementWaived)))
   )
 }
 
@@ -172,6 +178,7 @@ async function activateProject(project: ProjectAndBids, followerIds: string[]) {
     return Response.error()
   }
   const isGrant = project.type === 'grant'
+  const placeholder = creatorProfile.username === UNCLAIMED_USERNAME
   // Activates with exactly the offers checked above: if they changed in the meantime (or the project
   // was activated already), nothing happens and the next attempt checks again.
   const offers = project.bids
@@ -203,14 +210,16 @@ async function activateProject(project: ProjectAndBids, followerIds: string[]) {
   }", has completed the seed funding process and become active! The funds you offered been sent to the project creator to be used for the project${
     isGrant ? '' : ', and the shares you purchased have been added to your portfolio'
   }.`
+  // O22: a placeholder's donations go to Manifund's unclaimed account, which pays the org itself.
+  const placeholderDonorMessage = `The pledge you made to ${project.title} on Manifund has been accepted. Manifund will donate the funds to ${project.title} through normal channels.`
   const siteUrl = getURL()
   await Promise.all(
     donors.map(async (donor) => {
       const model = {
         recipientFullName: donor?.full_name ?? 'donor',
-        verdictMessage: donorMessage,
+        verdictMessage: placeholder ? placeholderDonorMessage : donorMessage,
         projectUrl: `${siteUrl}/projects/${project.slug}`,
-        subject: donorSubject,
+        subject: placeholder ? `Your pledge to ${project.title} was accepted` : donorSubject,
         adminName: 'The Manifund team',
       }
       await notify({
@@ -221,23 +230,26 @@ async function activateProject(project: ProjectAndBids, followerIds: string[]) {
       })
     })
   )
-  const creatorSubject = `Your project, "${project.title}" is active!`
-  const creatorMessage = `Your project, "${project.title}", has completed the seed funding process and become active! You can now withdraw the funds you've received for this project anytime you want.`
-  await notify({
-    to: project.creator,
-    reason: 'project_active',
-    projectId: project.id,
-    email: templateEmail(
-      TEMPLATE_IDS.GENERIC_NOTIF,
-      {
-        notifText: creatorMessage,
-        buttonUrl: `${getURL()}/withdraw`,
-        buttonText: 'Withdraw funds',
-        subject: creatorSubject,
-      },
-      project.creator
-    ),
-  })
+  // The unclaimed account has no inbox, and nothing for anyone to withdraw.
+  if (!placeholder) {
+    const creatorSubject = `Your project, "${project.title}" is active!`
+    const creatorMessage = `Your project, "${project.title}", has completed the seed funding process and become active! You can now withdraw the funds you've received for this project anytime you want.`
+    await notify({
+      to: project.creator,
+      reason: 'project_active',
+      projectId: project.id,
+      email: templateEmail(
+        TEMPLATE_IDS.GENERIC_NOTIF,
+        {
+          notifText: creatorMessage,
+          buttonUrl: `${getURL()}/withdraw`,
+          buttonText: 'Withdraw funds',
+          subject: creatorSubject,
+        },
+        project.creator
+      ),
+    })
+  }
   const unnotifiedFollowers = followerIds.filter(
     (id) => id !== project.creator && !donors.find((donor) => donor?.id === id)
   )

@@ -15,6 +15,7 @@ import {
 } from '@/utils/update-schedule'
 import { monthlyReminderEmail, reminderEmail } from '@/lib/update-reminder-email'
 import { getUpdateAudience } from '@/lib/update-audience'
+import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
 
 export const maxDuration = 300
 
@@ -39,7 +40,7 @@ async function handler(req: NextRequest) {
   const { data: projects } = await supabase
     .from('projects')
     .select(
-      'id, creator, title, type, slug, created_at, update_interval_months, updates_optional, report_overdue_at, comments(created_at, special_type), grant_agreements(approved_at)'
+      'id, creator, title, type, slug, created_at, update_interval_months, updates_optional, report_overdue_at, comments(created_at, special_type), grant_agreements(approved_at), profiles!projects_creator_fkey(username)'
     )
     .eq('stage', 'active')
     .is('report_overdue_at', null)
@@ -55,6 +56,8 @@ async function handler(req: NextRequest) {
     | { project: Project; dueDate: Date; step: ReminderStep }
     | { project: Project; dueDate: Date; step: typeof MONTHLY_STEP; monthly: Date }
   const due = (projects ?? []).flatMap((project): Entry[] => {
+    // O22: an org's placeholder owes no updates; Manifund pays the org itself.
+    if (project.profiles?.username === UNCLAIMED_USERNAME) return []
     const updates = project.comments
       .filter((c) => c.special_type === 'progress update')
       .map((c) => c.created_at)

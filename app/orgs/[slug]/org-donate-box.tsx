@@ -51,7 +51,9 @@ export function OrgSiteDonateCard(
             Pledge funds on Manifund to {box.orgName}
           </button>
           <p className="mt-2 text-[13px] leading-normal text-gray-500">
-            {`${box.orgName} hasn't created a Manifund profile, but if we're able we'll pass along pledged funds to them.`}
+            {box.project?.stage === 'active'
+              ? `${box.orgName} hasn't created a Manifund profile; Manifund donates funds given here to them through normal channels.`
+              : `${box.orgName} hasn't created a Manifund profile, but if we're able we'll pass along pledged funds to them.`}
           </p>
           {open && (
             <div className="mt-3.5">
@@ -70,6 +72,7 @@ export function OrgSiteDonateCard(
 //
 // Pledging (O17–O19) is the same offer, to the org's placeholder project: `pledgeOrgSlug` set, and `project` unset
 // until the first pledge creates it. The pledge form sits inside the pledge card, so it has no card of its own.
+// Once the placeholder is approved and active (O22), a pledge is a donation like any other to an active project.
 export function OrgDonateBox(props: {
   orgName: string
   project?: Project
@@ -91,7 +94,7 @@ export function OrgDonateBox(props: {
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const router = useRouter()
-  const isOffer = isPledge || project?.stage === 'proposal'
+  const isOffer = project ? project.stage === 'proposal' : isPledge
 
   let errorMessage: string | null = null
   if (amount && amount > maxDonation) {
@@ -227,7 +230,7 @@ export function OrgDonateBox(props: {
           {failed && <p className="mt-2.5 text-[13px] text-rose-600">{failed}</p>}
           {sent && (
             <p className="mt-2.5 text-[13px] text-emerald-600">
-              {isPledge ? 'Pledged.' : isOffer ? 'Offer placed.' : 'Sent.'} Thank you!
+              {isPledge && isOffer ? 'Pledged.' : isOffer ? 'Offer placed.' : 'Sent.'} Thank you!
             </p>
           )}
         </>
@@ -237,14 +240,24 @@ export function OrgDonateBox(props: {
           className="mt-4 w-full"
         />
       )}
-      {project && (
+      {project && isPledge && !isOffer ? (
         <p className="mt-3 text-xs leading-normal text-gray-400">
-          {isPledge ? 'Held on ' : 'Goes to '}
+          {'Goes to '}
           <Link href={`/projects/${project.slug}`} className="text-orange-600 hover:underline">
-            {isPledge ? 'its pledge page' : project.title}
+            its page on Manifund
           </Link>
-          {isPledge ? ` until ${orgName} claims it.` : `, ${orgName}'s fundraiser on Manifund.`}
+          {`, and Manifund donates it to ${orgName}.`}
         </p>
+      ) : (
+        project && (
+          <p className="mt-3 text-xs leading-normal text-gray-400">
+            {isPledge ? 'Held on ' : 'Goes to '}
+            <Link href={`/projects/${project.slug}`} className="text-orange-600 hover:underline">
+              {isPledge ? 'its pledge page' : project.title}
+            </Link>
+            {isPledge ? ` until ${orgName} claims it.` : `, ${orgName}'s fundraiser on Manifund.`}
+          </p>
+        )
       )}
     </div>
   )

@@ -6,10 +6,14 @@ import { getAmountRaised, getMinIncludingAmm } from '@/utils/math'
 import { TxnAndProfiles } from '@/db/txn'
 import { ShieldCheckIcon } from '@heroicons/react/20/solid'
 import { LeoGrantButton } from './leo-grant-button'
+import { formatMoneyPrecise } from '@/utils/formatting'
+import { isPlaceholder, placeholderPayouts } from '@/utils/org-pledge'
+import { RecordPayout } from './record-payout'
 
 // Admin work this project is waiting on, above the header rather than among the page's own
-// buttons: a verdict once a proposal reaches its minimum (as /admin/approvals lists them), and
-// Leo's offer for his microgrants.
+// buttons: a verdict once a proposal reaches its minimum (as /admin/approvals lists them),
+// Leo's offer for his microgrants, and on an approved org placeholder, recording what Manifund
+// has paid the org (O22).
 export function AdminBanner(props: {
   project: FullProject
   projectBids: BidAndProfile[]
@@ -23,7 +27,10 @@ export function AdminBanner(props: {
     project.approved === null &&
     amountRaised >= getMinIncludingAmm(project)
   const isLeoMicrogrant = project.causes.some((cause) => cause.slug === 'leo-microgrants')
-  if (!needsApproval && !isLeoMicrogrant) return null
+  const placeholder = isPlaceholder(project)
+  const { owed } = placeholderPayouts(project, projectTxns)
+  const needsPayout = placeholder && project.stage === 'active' && owed > 0.005
+  if (!needsApproval && !isLeoMicrogrant && !needsPayout) return null
 
   return (
     <div
@@ -33,8 +40,12 @@ export function AdminBanner(props: {
       <ShieldCheckIcon className="h-4 w-4 flex-none text-amber-600" aria-hidden />
       <span className="min-w-0 flex-1">
         {needsApproval
-          ? 'This proposal reached its minimum funding and is waiting for an admin verdict.'
-          : 'This is one of Leo’s microgrants.'}
+          ? placeholder
+            ? 'This org placeholder reached its minimum. Approving it accepts every pending offer without a grant agreement; Manifund then pays the org itself.'
+            : 'This proposal reached its minimum funding and is waiting for an admin verdict.'
+          : needsPayout
+            ? `Manifund holds ${formatMoneyPrecise(owed)} donated to ${project.title}. Once it's paid through normal channels, record the payment.`
+            : 'This is one of Leo’s microgrants.'}
       </span>
       <div className="flex items-center gap-2">
         {needsApproval && (
@@ -46,6 +57,7 @@ export function AdminBanner(props: {
           />
         )}
         {isLeoMicrogrant && <LeoGrantButton projectId={project.id} />}
+        {needsPayout && <RecordPayout projectId={project.id} owed={owed} />}
       </div>
     </div>
   )

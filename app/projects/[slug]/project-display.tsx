@@ -1,6 +1,6 @@
 'use client'
 import { AiTrophy } from '@/components/ai-trophy'
-import { CLAIM_EMAIL, isPlaceholder } from '@/utils/org-pledge'
+import { CLAIM_EMAIL, isPlaceholder, placeholderPayouts } from '@/utils/org-pledge'
 import { BidAndProfile, BidAndProject } from '@/db/bid'
 import { Profile } from '@/db/profile'
 import { FullProject, Project } from '@/db/project'
@@ -35,7 +35,7 @@ import { OutlineSectionsProvider, ProjectOutline } from './project-outline'
 import clsx from 'clsx'
 import { UserAvatarAndBadge } from '@/components/user-link'
 import { ProjectScoreFlags } from '@/components/slop-flag'
-import { formatDateUtc, toSentenceCase } from '@/utils/formatting'
+import { formatDateUtc, formatMoneyPrecise, toSentenceCase } from '@/utils/formatting'
 import Link from 'next/link'
 import { ArrowTrendingUpIcon } from '@heroicons/react/24/outline'
 
@@ -125,7 +125,11 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
   const isCert = project.type === 'cert'
   const placeholder = isPlaceholder(project)
   const description = placeholder
-    ? withPlaceholderNotice(project.title, project.description)
+    ? withPlaceholderNotice(
+        project.title,
+        project.description,
+        project.stage === 'active' ? placeholderPayouts(project, projectTxns).paidOut : null
+      )
     : project.description
   return (
     <div className="pb-16 pt-2 font-light">
@@ -392,24 +396,40 @@ export function scrollToComments() {
 
 // O19: the first paragraph of a placeholder's text says Manifund set the page up, how to claim it and what happens
 // otherwise. It's in the text rather than a banner because readers skip banners. The org's about text below it
-// (after the website link, lib/org-pledge.ts) is labeled as AI-written.
+// (after the website link, lib/org-pledge.ts) is labeled as AI-written. Once approved (O22) it can't be claimed:
+// it says Manifund donates the funds itself, and how much it has passed on (`paidOut`, null before approval).
 type Node = { type: string; text?: string; marks?: unknown[]; content?: Node[] }
-function withPlaceholderNotice(orgName: string, description: FullProject['description']) {
+function withPlaceholderNotice(
+  orgName: string,
+  description: FullProject['description'],
+  paidOut: number | null
+) {
   const text = (t: string, marks?: unknown[]): Node => ({
     type: 'text',
     text: t,
     ...(marks && { marks }),
   })
-  const notice: Node = {
-    type: 'paragraph',
-    content: [
-      text(
-        `Manifund set up this page so donors can pledge to ${orgName}, which hasn't claimed it yet. If you work at ${orgName}, you can email `
-      ),
-      text(CLAIM_EMAIL, [{ type: 'link', attrs: { href: `mailto:${CLAIM_EMAIL}` } }]),
-      text(" to claim it—otherwise, we'll plan to donate the funds through normal channels."),
-    ],
-  }
+  const notice: Node =
+    paidOut !== null
+      ? {
+          type: 'paragraph',
+          content: [
+            text(
+              `Manifund set up this page so donors can give to ${orgName}, and donates the funds to ${orgName} through normal channels.` +
+                (paidOut > 0 ? ` So far it has passed on ${formatMoneyPrecise(paidOut)}.` : '')
+            ),
+          ],
+        }
+      : {
+          type: 'paragraph',
+          content: [
+            text(
+              `Manifund set up this page so donors can pledge to ${orgName}, which hasn't claimed it yet. If you work at ${orgName}, you can email `
+            ),
+            text(CLAIM_EMAIL, [{ type: 'link', attrs: { href: `mailto:${CLAIM_EMAIL}` } }]),
+            text(" to claim it—otherwise, we'll plan to donate the funds through normal channels."),
+          ],
+        }
   const rest = [...((description as { content?: Node[] } | null)?.content ?? [])]
   const isWebsite = (n: Node) => n.type === 'paragraph' && n.content?.[0]?.text === 'Website: '
   const i = rest.findIndex((n) => !isWebsite(n))
