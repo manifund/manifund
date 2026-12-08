@@ -55,6 +55,9 @@ export function Comment(props: {
   } = props
   const [expanded, setExpanded] = useState(false)
   const [revealed, setRevealed] = useState(false)
+  // A comment not written in English shows its English translation (C44), except to its author.
+  const isAuthor = !!userId && userId === comment.commenter
+  const [translated, setTranslated] = useState(!isAuthor)
   const [editing, setEditing] = useState<false | 'author' | 'moderator'>(false)
   const [showExpandButton, setShowExpandButton] = useState(false)
   const contentElement = useRef<any>(null)
@@ -106,11 +109,10 @@ export function Comment(props: {
       </Col>
     )
   }
+  const words = translated && comment.translation ? comment.translation : comment.content
   // A revealed comment held as a possible scam shows its links as plain text.
   const shownContent =
-    held && comment.held_categories?.includes('scam_phishing')
-      ? withoutLinks(comment.content)
-      : comment.content
+    held && comment.held_categories?.includes('scam_phishing') ? withoutLinks(words) : words
   return (
     <Col ref={commentElement} id={comment.id}>
       <div className="ml-10 flex items-center">
@@ -211,6 +213,14 @@ export function Comment(props: {
               )}
             </div>
           )}
+          {!editing && comment.translation && comment.lang && (
+            <TranslationNote
+              lang={comment.lang}
+              translated={translated}
+              isAuthor={isAuthor}
+              onToggle={() => setTranslated(!translated)}
+            />
+          )}
           {!editing && (
             <Row className="mt-1 justify-between gap-2">
               <CommentRxnsPanel
@@ -235,5 +245,37 @@ export function Comment(props: {
         </Card>
       </Row>
     </Col>
+  )
+}
+
+function languageName(code: string) {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
+// Under a translated comment (C44): says it's a machine translation, and swaps in the original in place.
+function TranslationNote(props: {
+  lang: string
+  translated: boolean
+  isAuthor: boolean
+  onToggle: () => void
+}) {
+  const { lang, translated, isAuthor, onToggle } = props
+  const name = languageName(lang)
+  const text = translated
+    ? `Machine-translated from ${name}`
+    : isAuthor
+      ? 'Others see an English machine translation'
+      : `Written in ${name}`
+  return (
+    <p className="mt-1 text-xs text-gray-400">
+      {text} ·{' '}
+      <button className="text-gray-500 hover:underline" onClick={onToggle}>
+        {translated ? 'Show original' : 'Show translation'}
+      </button>
+    </p>
   )
 }

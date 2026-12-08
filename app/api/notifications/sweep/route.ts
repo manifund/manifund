@@ -5,6 +5,7 @@ import { sendDiscordAlert } from '@/utils/discord'
 import { sendPendingEmails } from '@/lib/notifications/send'
 import { log } from '@/lib/log'
 import { checkThenNotify } from '@/lib/comments'
+import { translateComment } from '@/lib/comments/translate'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -31,6 +32,19 @@ export async function GET(request: NextRequest) {
     if (author) await checkThenNotify(comment as any, author)
   }
   if (unchecked?.length) log.warn('comments.checked_late', { count: unchecked.length })
+
+  // Comments whose after-response translation never finished (C44).
+  const { data: untranslated } = await createAdminClient()
+    .from('comments')
+    .select('id, content, edited_at')
+    .is('lang', null)
+    .not('content', 'is', null)
+    .is('deleted_at', null)
+    .lt('created_at', new Date(Date.now() - 2 * 60_000).toISOString())
+    .gt('created_at', new Date(Date.now() - 24 * 60 * 60_000).toISOString())
+    .limit(20)
+  for (const comment of untranslated ?? []) await translateComment(comment)
+  if (untranslated?.length) log.warn('comments.translated_late', { count: untranslated.length })
 
   const summary = await sendPendingEmails({ minAgeSeconds: 60, limit: 200 })
 
