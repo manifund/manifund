@@ -330,6 +330,7 @@ export type Database = {
           held_at: string | null
           held_categories: string[] | null
           id: string
+          lang: string | null
           moderated_at: string | null
           org_id: string | null
           profile_id: string | null
@@ -337,6 +338,8 @@ export type Database = {
           removed_reason: string | null
           replying_to: string | null
           special_type: Database['public']['Enums']['comment_type'] | null
+          translation: Json | null
+          translation_model: string | null
         }
         Insert: {
           admin_seen_at?: string | null
@@ -352,6 +355,7 @@ export type Database = {
           held_at?: string | null
           held_categories?: string[] | null
           id?: string
+          lang?: string | null
           moderated_at?: string | null
           org_id?: string | null
           profile_id?: string | null
@@ -359,6 +363,8 @@ export type Database = {
           removed_reason?: string | null
           replying_to?: string | null
           special_type?: Database['public']['Enums']['comment_type'] | null
+          translation?: Json | null
+          translation_model?: string | null
         }
         Update: {
           admin_seen_at?: string | null
@@ -374,6 +380,7 @@ export type Database = {
           held_at?: string | null
           held_categories?: string[] | null
           id?: string
+          lang?: string | null
           moderated_at?: string | null
           org_id?: string | null
           profile_id?: string | null
@@ -381,6 +388,8 @@ export type Database = {
           removed_reason?: string | null
           replying_to?: string | null
           special_type?: Database['public']['Enums']['comment_type'] | null
+          translation?: Json | null
+          translation_model?: string | null
         }
         Relationships: [
           {

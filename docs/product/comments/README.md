@@ -192,6 +192,13 @@ _(not built yet)_ are decided but not yet in the code.
 - **C43** During Community Choice, a review of 250+ words posted as a top-level plain comment on a project (not your
   own) or an org page earns its author the Reviewer bonus, once (`../funds/README.md` F40). Posting and editing never
   wait on it or fail because of it.
+- **C44** A comment not written in English is machine-translated into English after it's saved, and readers see
+  the English version with "Show original (<language>)" under it, which swaps the original back in place ("Show
+  English translation" swaps back). The author sees their own words by default. Formatting, links and mentions carry over; code
+  isn't translated. An edit, removal or doxxing hold drops the old translation and the new words are translated again;
+  a failed translation just leaves the original. Gemini 3.8 Flash through OpenRouter, Claude Haiku as the fallback
+  (`lib/comments/translate.ts`); clearly English text skips the model. Emails, the digest and the API show the
+  original.
 
 ## Decisions
 
@@ -199,6 +206,7 @@ Newest first. Everything here is also reflected in the rules above.
 
 | Date       | Decided by        | Decision                                                                                                                                                                                                                                                                                                   | Why                                                                                                                                                                                                                                                                                                      |
 | ---------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Austin            | Machine-translate comments not written in English, shown by default with a "Show original (X)" toggle (C44); Gemini rather than Claude Haiku                                                                                                                                                               | Gemini models led the human evaluations of WMT25 and WMT26; Artificial Analysis has no translation benchmark. OpenRouter already carries every model call, so no new keys                                                                                                                                |
 | 2026-11-05 | Carol             | Claude checks people's comments after posting; a flagged comment is collapsed for everyone with its category and can be revealed (except private information), and waits in the review queue; links are checked without the model first, including Google Safe Browsing; enforced from the start (C38-C42) | The 2026-11-04 phishing attack ran for 33 minutes across 82 threads with nothing reading the comments; showing that something was hidden, and why, keeps moderation visible (C16's transparency) while a reviewer catches up. Posting stays instant: the check runs after, and notifications wait for it |
 | 2026-11-04 | Austin            | Refuse a link whose address carries userinfo, an `@` before the site name (C37)                                                                                                                                                                                                                            | A "Manifund_Support" account spammed 82 threads with `https://manifund.org@share.google/...`, which reads as Manifund and goes elsewhere; the pattern is exact and has no legitimate use in a comment (`docs/postmortems/2026-11-04-manifund-support-phishing.md`)                                       |
 | 2026-10-12 | Vals              | The unread count becomes a badge on the sidebar's bell instead of "Notifications (n)"; it clears once `/notifications` is opened, not only after a reload (bug report from the team, 2026-10-09) (C25)                                                                                                     | Easier to spot, and the label stays steady. The sidebar sits in the root layout, which survives client-side navigation, so it kept showing the count from before the visit                                                                                                                               |
@@ -262,7 +270,7 @@ Newest first. Everything here is also reflected in the rules above.
 
 Run locally (not in CI yet): see `tests/README.md`. Each test names the rules it checks.
 
-- **Logic**: C4 (content checks), C21 (one notification per person, strongest reason), links and labels (C32),
+- **Logic**: C4 (content checks), C44 (translation format), C21 (one notification per person, strongest reason), links and labels (C32),
   the link check (C39), stripping links from a revealed comment (C40).
 - **Database**: C1, C11 (threading), C14 (versions kept, with who wrote them), C16 (removed text hidden), C19 and
   C25 (people see only their own reports and notifications), C24 (two senders never email the same notification),

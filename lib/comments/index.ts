@@ -10,6 +10,7 @@ import { sendPendingEmails } from '@/lib/notifications/send'
 import { commentFollowers } from '@/lib/follows'
 import { rulesFor, targetOf } from './targets'
 import { hold, moderate, release } from './moderation'
+import { translateComment } from './translate'
 import { assertNotHeld } from '@/lib/account-holds'
 import { markUpdateSeen } from '@/lib/update-accountability'
 import { creditReviewIfEligible } from '@/lib/community-choice-review'
@@ -109,6 +110,10 @@ export async function post(
       log.warn('comment.mark_update_seen_failed', { comment_id: parent.id, error: e })
     )
   }
+  // Translated after the response (C44); a comment that isn't English gets its English version.
+  deferOrRun(async () => {
+    await translateComment(comment)
+  })
   if (checkFirst) {
     deferOrRun(() => checkThenNotify(comment, author))
   } else {
@@ -253,6 +258,10 @@ export async function edit(
     return denied(500, 'could not save the edit')
   }
   log.info('comment.edited', { comment_id: commentId, by_moderator: !byAuthor })
+  // New words, new translation (C44): the database dropped the old one.
+  deferOrRun(async () => {
+    await translateComment(comment)
+  })
   if (!byAuthor) await tellAuthor(comment, actor.profile.id)
   // An author's edit is checked again (C42); an edit can't clear a hold, only an admin can.
   if (byAuthor && !actor.admin && COMMENT_MODERATION_ENABLED && !comment.held_at) {
@@ -379,6 +388,8 @@ export async function resolveReports(
         ? ((await getComment(released.replying_to)) ?? undefined)
         : undefined
       if (ctx) await notify(rules, ctx, released, parent)
+      // Words moved back from a doxxing hold are translated again (C44).
+      if (released.lang === null) await translateComment(released)
       // An approved review can earn the Reviewer bonus it waited for (F40).
       await creditReviewIfEligible(commentId)
       log.info('comment.approved', { comment_id: commentId })
