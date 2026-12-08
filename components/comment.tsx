@@ -217,7 +217,6 @@ export function Comment(props: {
             <TranslationNote
               lang={comment.lang}
               translated={translated}
-              isAuthor={isAuthor}
               onToggle={() => setTranslated(!translated)}
             />
           )}
@@ -256,26 +255,12 @@ function languageName(code: string) {
   }
 }
 
-// Under a translated comment (C44): says it's a machine translation, and swaps in the original in place.
-function TranslationNote(props: {
-  lang: string
-  translated: boolean
-  isAuthor: boolean
-  onToggle: () => void
-}) {
-  const { lang, translated, isAuthor, onToggle } = props
-  const name = languageName(lang)
-  const text = translated
-    ? `Machine-translated from ${name}`
-    : isAuthor
-      ? 'Others see an English machine translation'
-      : `Written in ${name}`
+// Under a translated comment (C44): swaps the original and the English translation in place.
+function TranslationNote(props: { lang: string; translated: boolean; onToggle: () => void }) {
+  const { lang, translated, onToggle } = props
   return (
-    <p className="mt-1 text-xs text-gray-400">
-      {text} ·{' '}
-      <button className="text-gray-500 hover:underline" onClick={onToggle}>
-        {translated ? 'Show original' : 'Show translation'}
-      </button>
-    </p>
+    <button className="mt-1 text-xs text-gray-500 hover:underline" onClick={onToggle}>
+      {translated ? `Show original (${languageName(lang)})` : 'Show English translation'}
+    </button>
   )
 }
