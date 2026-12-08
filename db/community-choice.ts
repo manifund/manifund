@@ -1,5 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js'
-import { chunk, orderBy, uniq } from 'es-toolkit'
+import { chunk, orderBy, sum, uniq } from 'es-toolkit'
 import type { MiniProfile } from '@/db/profile'
 import type { FundAllowance } from '@/db/fund-allowance'
 import type { FullProject } from '@/db/project'
@@ -102,7 +102,8 @@ export type RoundGift = {
   actorId: string
 }
 
-export type RoundProject = { project: FullProject; amount: number; givers: number }
+// points: the givers' contributor scores summed (F32)
+export type RoundProject = { project: FullProject; amount: number; givers: number; points: number }
 
 export type RoundGiftRow = RoundGift & {
   actor: MiniProfile | undefined
@@ -194,7 +195,15 @@ export function summarizeRound(args: {
   for (const profile of extraProfiles) profiles.set(profile.id, profile)
   for (const a of allowances) if (a.profiles) profiles.set(a.user_id, a.profiles)
 
-  // F32: projects ranked by dollars, with how many people gave to each
+  // F32: a giver's contributor score is how many roles they claimed besides Member (the Reviewer
+  // bonus doesn't count); a project's points are its distinct givers' scores summed
+  const scores = new Map<string, number>()
+  for (const a of live) {
+    if (a.reason !== 'roles') continue
+    const details = a.details as { roles?: unknown } | null
+    const keys = Array.isArray(details?.roles) ? details.roles : []
+    scores.set(a.user_id, keys.filter((key) => key !== 'member').length)
+  }
   const byProject = new Map<string, { amount: number; givers: Set<string> }>()
   for (const gift of gifts) {
     const entry = byProject.get(gift.projectId) ?? { amount: 0, givers: new Set<string>() }
@@ -205,10 +214,12 @@ export function summarizeRound(args: {
   const ranked = orderBy(
     projects.flatMap((project) => {
       const entry = byProject.get(project.id)
-      return entry ? [{ project, amount: entry.amount, givers: entry.givers.size }] : []
+      if (!entry) return []
+      const points = sum([...entry.givers].map((id) => scores.get(id) ?? 0))
+      return [{ project, amount: entry.amount, givers: entry.givers.size, points }]
     }),
-    [(row) => row.amount, (row) => row.givers],
-    ['desc', 'desc']
+    [(row) => row.points, (row) => row.amount, (row) => row.givers],
+    ['desc', 'desc', 'desc']
   )
 
   // F33: newest first, flagged when someone gave to their own project

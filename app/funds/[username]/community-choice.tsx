@@ -26,6 +26,7 @@ import type { TxnAndProfiles } from '@/db/txn'
 import type { Section } from '@/components/section-nav'
 import { ProjectCardWithBand } from './grant-cards'
 import { RoundCountdown } from './round-countdown'
+import { RoundProjects } from './round-projects'
 import { ReviewComments } from './review-comments'
 
 // The Community Choice round's parts of its fund page (F30–F36). The page decides when to show them
@@ -223,18 +224,24 @@ export function RoundSections(props: {
       <section id="projects" className={sectionClass}>
         <h2 className={headingClass}>Projects</h2>
         {round.projects.length > 0 ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 font-normal">
-            {round.projects.map(({ project, amount, givers }) => (
-              <ProjectCardWithBand key={project.id} project={project}>
-                <span className="font-medium">{formatMoney(amount)}</span> from{' '}
-                {givers === 1 ? '1 person' : `${givers} people`}
-              </ProjectCardWithBand>
-            ))}
-          </div>
+          <RoundProjects
+            items={round.projects.map(({ project, amount, givers, points }) => ({
+              id: project.id,
+              amount,
+              givers,
+              points,
+              card: (
+                <ProjectCardWithBand project={project}>
+                  <span className="font-medium">{formatMoney(amount)}</span> from{' '}
+                  {givers === 1 ? '1 person' : `${givers} people`}
+                </ProjectCardWithBand>
+              ),
+            }))}
+          />
         ) : (
           <p className="max-w-[60ch] text-[15px] leading-relaxed text-gray-500">
             {open
-              ? 'Nobody has given yet. Each project that receives money in the round will appear here, ranked by how much it got.'
+              ? 'Nobody has given yet. Each project that receives money in the round will appear here.'
               : 'No projects received money in the round.'}
           </p>
         )}

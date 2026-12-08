@@ -131,8 +131,10 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   (the fund's donations and pending offers that carry an `actor_id`), **left in pool** (the fund's balance less its
   pending offers, as F4's available to grant) and the number of **participants** (F34). The donate box gives to the
   pool, as on any fund.
-- **F32** **Projects**: every project the round gave to (F31's gifts), ranked by dollars, each card topped by "$X from
-  N people" (distinct givers).
+- **F32** **Projects**: every project the round gave to (F31's gifts), each card topped by "$X from N people"
+  (distinct givers). Two sorts, unexplained on the page: "By top contributors" (the default) ranks by points, the sum
+  of each distinct giver's contributor score, which is how many roles their unrevoked roles allowance claims besides
+  Member (Reviewer doesn't count); "By $ raised" ranks by dollars. Ties go to dollars, then givers.
 - **F33** **Gifts**: the 20 newest gifts, "<person> gave $X to <project>" ("offered" for a pending offer),
   tagged "own project" when the giver created the project.
 - **F37** **Reviews**: the reviews that earned an unrevoked Reviewer bonus (F40), newest bonus first, drawn as full
