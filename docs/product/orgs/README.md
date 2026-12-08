@@ -68,18 +68,26 @@ The plan and the data model's reasoning: `docs/plans/org-profiles-2026-10-06.md`
   by the shared `unclaimed-orgs` profile (shown as "Manifund placeholder", with Manifund's logo and the official
   Manifund badge), linked to the org, with a $500 minimum, a $1M goal, and its name, summary,
   website link, about text (or summary) and city from the org page. Its close date is a year out: if pledges are under the minimum then, it
-  closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or handled by
-  hand. Code: `lib/org-pledge.ts`.
+  closes like any proposal (P7) and they're released; if they reach it, it stays open until claimed or approved
+  (O22). Code: `lib/org-pledge.ts`.
 - **O19** The first paragraph of a placeholder's text says Manifund set the page up for pledges to the org, that
   someone who works there can email to claim it, and that otherwise we plan to donate the funds through normal
   channels (in the text, not a banner: readers skip banners). The org's about text after the website link is
   labeled "AI-written description:". The page shows no funding requirements and no Pangram flag. Beyond that,
-  pages and forms promise nothing about when or how pledged funds reach the org: the team handles that by hand. Nothing is charged while it's unclaimed: a proposal activates only once approved with a
-  signed agreement, and nobody can sign for the unclaimed profile.
+  pages and forms promise nothing about when or how pledged funds reach the org. Nothing is charged until an admin
+  approves it (O22) or someone from the org claims it and it activates as their fundraiser (O20).
 - **O20** Someone from the org claims the placeholder by email; an admin moves it to their profile
   (`bun scripts/claim-org-placeholder.ts`). From then it's their fundraiser (O2), with its pledges, and goes through
-  the usual agreement, approval and activation. Or the team moves it to an account of its own and passes the funds
-  on itself.
+  the usual agreement, approval and activation. An approved placeholder (O22) can't be claimed.
+- **O22** An admin can approve a placeholder without a grant agreement: once its pledges reach the minimum,
+  approving it activates it as usual (each offer checked against its donor's balance, then paid), into the
+  unclaimed account. Donors are told Manifund will donate the funds to the org through normal channels; the
+  unclaimed account gets no emails and owes no progress updates. Manifund then pays the org outside Manifund, and
+  an admin records each payment from the placeholder's page ("Record payment", up to what it still holds for that
+  org): a withdrawal from the unclaimed account tagged with the placeholder, since one account holds every org's
+  money. Its text then says Manifund donates the funds to the org and how much it has passed on. Further gifts,
+  on its page or the org page, are donations to an active project. Code: `utils/activate-project.ts`,
+  `app/api/record-placeholder-payout/route.ts`.
 
 ### The directory (`/orgs`)
 
@@ -120,6 +128,7 @@ locally in `temp/design_handoff_orgs/`, not in the repo.
 | 2026-10-07 | Austin     | "Suggest an edit" and "Claim this page" email the team                                                                                                     | Claiming is a later feature                                                           |
 | 2026-12-01 | Caroline   | Orgs without a fundraiser take pledges: offers on a placeholder proposal owned by an unclaimed profile, $500 min, $1M goal (O17–O20)                       | Donors can give to orgs not on Manifund yet; a reason for them to claim               |
 | 2026-12-02 | Caroline   | Placeholders look official: "Manifund placeholder" with Manifund's logo and badge; the claim notice is the text's first paragraph, not a banner (O18, O19) | Auto-made pages looked suspicious; banners get skipped                                |
+| 2026-12-08 | Caroline   | Admins can approve a placeholder without an agreement, pay the org through normal channels and record it; one shared unclaimed account (O22)               | Pledges reach orgs that never claim their page (first: Eric Neyman's to METR)         |
 
 ## Open questions
 

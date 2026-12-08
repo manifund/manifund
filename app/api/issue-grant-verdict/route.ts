@@ -10,6 +10,7 @@ import { notify, templateEmail } from '@/lib/notifications/notify'
 import { maybeActivateProject } from '@/utils/activate-project'
 import { post } from '@/lib/comments'
 import { log } from '@/lib/log'
+import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
 
 // Moved from pages/api (Edge) to App Router (Node) in the comments POC: the admin's note is posted
 // through lib/comments ('admin note') after the verdict, instead of inside the SQL function.
@@ -96,22 +97,25 @@ export async function POST(req: Request) {
   const recipientMessage = approved
     ? `We've approved your project, "${project.title}"! Once you've reached your minimum funding goals and signed your grant agreement, you'll be able to withdraw your funds via your profile page.`
     : `We regret to inform you that we've decided not to approve your project, "${project.title}." We've left a comment on your project with a short explanation as to why. Please let us know on our discord or by replying to that comments if you have any questions or feedback about the process.`
-  await notify({
-    to: creator.id,
-    reason: 'project_verdict',
-    projectId: project.id,
-    email: templateEmail(
-      TEMPLATE_IDS.VERDICT,
-      {
-        recipientFullName: creator.full_name,
-        verdictMessage: recipientMessage,
-        projectUrl: `${getURL()}/projects/${project.slug}`,
-        subject: recipientSubject,
-        adminName,
-      },
-      creator.id
-    ),
-  })
+  // O22: an org's placeholder belongs to the unclaimed account, which has no inbox.
+  if (creator.username !== UNCLAIMED_USERNAME) {
+    await notify({
+      to: creator.id,
+      reason: 'project_verdict',
+      projectId: project.id,
+      email: templateEmail(
+        TEMPLATE_IDS.VERDICT,
+        {
+          recipientFullName: creator.full_name,
+          verdictMessage: recipientMessage,
+          projectUrl: `${getURL()}/projects/${project.slug}`,
+          subject: recipientSubject,
+          adminName,
+        },
+        creator.id
+      ),
+    })
+  }
   await maybeActivateProject(supabase, projectId)
   return NextResponse.json({ ok: true, noteError })
 }

@@ -2,6 +2,7 @@
 // It only works with the service-role key, which the browser never has.
 import { createAdminClient } from '@/db/supabase-admin'
 import { nextUpdateDue, needsAdminFollowUp } from '@/utils/update-schedule'
+import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
 
 // Progress-update accountability (docs/product/projects/README.md, P24-P31): the admin
 // follow-up queue, the "report overdue" mark and what it blocks, and which updates an admin
@@ -104,6 +105,8 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
   const rows = (projects ?? []).flatMap((p) => {
     // A final report closes the project; a hidden one may have been closed before it was hidden.
     if (p.comments.some((c) => c.special_type === 'final report')) return []
+    // O22: an org's placeholder owes no updates; Manifund pays the org itself.
+    if (p.profiles?.username === UNCLAIMED_USERNAME) return []
     const lastUpdateAt =
       p.comments
         .filter((c) => c.special_type === 'progress update')
