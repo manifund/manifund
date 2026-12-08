@@ -48,9 +48,9 @@ became a fund (`@falcon`, at `/funds/falcon`) with Marcus Abramovitch as its adm
   programs** (funds marked `past` in `fund-pages.ts`, like the Regranting Fund, then closed programs with any projects,
   most recent project first). Funds, not Categories, is in the sidebar
   and the phone's bottom bar (2026-12-03, Austin: one place to find where to give).
-- **F11** A fund's comment on a grant is the first top-level comment by one of its admins on the project, from a day
-  before the fund's first offer or donation there (nothing in the data links the two). On the fund page, the grant shows as that
-  comment (F5); on the project page, the comment is tagged "donated $10k through <fund>" (or "offering $10k through
+- **F11** A fund's comment on a grant is the top-level comment by one of its admins on the project, from a day before
+  the fund's first offer or donation there, nearest in time to that gift (nothing in the data links the two). On the
+  fund page, the grant shows as that comment (F5); on the project page, the comment is tagged "donated $10k through <fund>" (or "offering $10k through
   <fund>"), linking to the fund's page, instead of the admin's own giving.
 - **F12** A link to a fund's page unfurls as a card drawn like its cover (F5): cover, name, mission, admins, its first two
   facts and whether it's taking applications. Without a cover image the card falls back to the cover's gradient.
@@ -181,6 +181,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 | 2026-11-11 | Caroline   | Admins withdraw fund offers and hear about donations (F8, F9); regrantor-style grants wait                                                                                                   |                                                            |
 | 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                                                                       | A fund page is shared to raise money                       |
 | 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                                                            | Each Sunlight grant so far has its comment within an hour  |
+| 2026-12-08 | Caroline   | The nearest matching comment to the gift, not the first (F11)                                                                                                                                | A day-old comment took the tag from the offer's own        |
 | 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)                                                      | Money stays in one place; unspent allowances simply expire |
 | 2026-12-02 | Caroline   | Reviewer bonus only for reviews Pangram reads as under half AI-written or AI-assisted; fails closed (F40)                                                                                    | 13 of the first 17 bonuses went to AI-written reviews      |
 | 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                                                                       |                                                            |
