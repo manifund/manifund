@@ -2,7 +2,7 @@ import Stripe from 'stripe'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { createServerClient } from '@supabase/ssr'
 import { Database } from '@/db/database.types'
-import { isProd, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/db/env'
+import { isProd, SUPABASE_ANON_KEY, SUPABASE_COOKIE_OPTIONS, SUPABASE_URL } from '@/db/env'
 import { CENTS_PER_DOLLAR } from '@/utils/constants'
 import { stripe } from '@/utils/stripe'
 
@@ -23,6 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Node-runtime equivalent of getUserAndClient: the deposit is always
   // credited to the signed-in caller, never to a body-supplied user id.
   const supabase = createServerClient<Database>(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+    cookieOptions: SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return Object.entries(req.cookies).map(([name, value]) => ({ name, value: value ?? '' }))
