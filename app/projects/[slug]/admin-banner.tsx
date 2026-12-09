@@ -9,16 +9,18 @@ import { LeoGrantButton } from './leo-grant-button'
 import { formatMoneyPrecise } from '@/utils/formatting'
 import { isPlaceholder, placeholderPayouts } from '@/utils/org-pledge'
 import { RecordPayout } from './record-payout'
+import { checkSanctionedLocations, sanctionsWarning } from '@/utils/sanctions'
 
 // Admin work this project is waiting on, above the header rather than among the page's own
 // buttons: a verdict once a proposal reaches its minimum (as /admin/approvals lists them),
 // Leo's offer for his microgrants, and on an approved org placeholder, recording what Manifund
-// has paid the org (O22).
+// has paid the org (O22). A proposal awaiting a verdict whose location names a sanctioned country says so (P36).
 export function AdminBanner(props: {
   project: FullProject
   projectBids: BidAndProfile[]
   projectTxns: TxnAndProfiles[]
   recipientIs501c3?: boolean
+  recipientCountry?: string | null
 }) {
   const { project, projectBids, projectTxns } = props
   const amountRaised = getAmountRaised(project, projectBids, projectTxns)
@@ -31,6 +33,11 @@ export function AdminBanner(props: {
   const { owed } = placeholderPayouts(project, projectTxns)
   const needsPayout = placeholder && project.stage === 'active' && owed > 0.005
   if (!needsApproval && !isLeoMicrogrant && !needsPayout) return null
+  const sanctions = needsApproval
+    ? sanctionsWarning(
+        checkSanctionedLocations(project.location_description, props.recipientCountry)
+      )
+    : null
 
   return (
     <div
@@ -46,6 +53,7 @@ export function AdminBanner(props: {
           : needsPayout
             ? `Manifund holds ${formatMoneyPrecise(owed)} donated to ${project.title}. Once it's paid through normal channels, record the payment.`
             : 'This is one of Leo’s microgrants.'}
+        {sanctions && <span className="mt-0.5 block font-medium text-rose-700">{sanctions}</span>}
       </span>
       <div className="flex items-center gap-2">
         {needsApproval && (

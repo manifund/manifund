@@ -75,6 +75,13 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
   grant proposal. Enforced by the trigger `protect_project_stage` (and `app/api/hide-project/route.ts` for the hide rule); test:
   `tests/db/project-stage.test.ts`.
 
+- **P36** Before approving a grant, an admin is warned (on `/admin/approvals` and the project's admin banner) when
+  the creator's location (`projects.location_description`, asked when publishing and not shown publicly) or the
+  agreement's recipient country names a sanctioned country: Belarus, Cuba, Iran, North Korea, Myanmar, Russia, Sudan,
+  Syria, Venezuela or Yemen, or Crimea, Donetsk or Luhansk. Elsewhere in Ukraine they're asked to check the region.
+  Both fields are free text, so it matches names and a few cities and only warns; it never blocks approval
+  (`utils/sanctions.ts`).
+
 ## Regrants and votes
 
 - **P12** Only regrantors give grants, for more than $0. A grant creates one project and touches nothing else: its

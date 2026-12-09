@@ -90,17 +90,19 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
     ? await getUserEmail(createAdminClient(), project.creator)
     : undefined
   const userIsAdmin = user ? isAdmin(user) : false
-  // For the admin banner's verdict: an agreement saying 501(c)(3) pre-ticks "updates optional" (P28).
-  const recipientIs501c3 =
+  // For the admin banner's verdict: an agreement saying 501(c)(3) pre-ticks "updates optional" (P28), and its
+  // recipient country is checked for sanctions (P36).
+  const agreement =
     userIsAdmin && project.stage === 'proposal' && project.approved === null
       ? (
           await createAdminClient()
             .from('grant_agreements')
-            .select('recipient_entity_class')
+            .select('recipient_entity_class, recipient_country')
             .eq('project_id', project.id)
             .maybeSingle()
-        ).data?.recipient_entity_class === 'us_501c3'
-      : false
+        ).data
+      : null
+  const recipientIs501c3 = agreement?.recipient_entity_class === 'us_501c3'
   const userIsOwner = user?.id === project.creator
   const projectIsPrivate = project.stage === 'hidden' || project.stage === 'draft'
   return (
@@ -120,6 +122,7 @@ export default async function ProjectPage(props: { params: Promise<{ slug: strin
           prizeCause={prizeCause}
           userIsAdmin={userIsAdmin}
           recipientIs501c3={recipientIs501c3}
+          recipientCountry={agreement?.recipient_country}
           network={network?.[project.id]}
           givingFunds={givingFunds}
           tabs={
