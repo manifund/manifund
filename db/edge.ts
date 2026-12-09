@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { Database } from '@/db/database.types'
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/db/env'
+import { SUPABASE_ANON_KEY, SUPABASE_COOKIE_OPTIONS, SUPABASE_URL } from '@/db/env'
 import { getUser } from '@/db/profile'
 
 // Re-exported for the many API routes that import it from here;
@@ -11,6 +11,7 @@ export { createAdminClient } from '@/db/supabase-admin'
 export function createEdgeClient(req: NextRequest) {
   const res = NextResponse.next()
   return createServerClient<Database>(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+    cookieOptions: SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return req.cookies.getAll()

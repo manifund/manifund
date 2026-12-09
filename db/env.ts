@@ -13,6 +13,13 @@ export const SUPABASE_SERVICE_ROLE_KEY =
     ? process.env.SUPABASE_SERVICE_ROLE_KEY
     : process.env.SUPABASE_SERVICE_ROLE_KEY_DEV
 
+// supabase-js names the auth cookie after the first label of the URL's hostname
+// (sb-<label>-auth-token). Prod is served from the custom domain auth.manifund.org,
+// which would rename the cookie to sb-auth-auth-token and sign everyone out, so pin
+// the name the project ref gave it. Dev keeps the default.
+export const SUPABASE_COOKIE_OPTIONS =
+  SUPABASE_ENV === 'PROD' ? { name: 'sb-fkousziwzbnkdkldjper-auth-token' } : undefined
+
 export const SUPABASE_BUCKET_URL =
   process.env.SUPABASE_BUCKET_URL ?? 'https://fkousziwzbnkdkldjper.supabase.co'
 
