@@ -70,7 +70,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 (`/causes/ea-community-choice`) and data stay as they were; its matching account is now `@community-choice-2024`.
 
 - **F13** Every figure and date for the round is in `utils/community-choice.ts`: the fund's username, start and end
-  (the end of Dec 8 anywhere on Earth, 2026-12-09 12:00 UTC), the $100k cap, $50 per role, the $100 Reviewer bonus,
+  (the end of Dec 9 anywhere on Earth, 2026-12-10 12:00 UTC; extended a day from Dec 8), the $100k cap, $50 per role, the $100 Reviewer bonus,
   the 250-word threshold and the role list. The 2024 page's Participants tab reads `profile_roles_2024`, a copy of
   `profile_roles` frozen before 2026's claims.
 - **F14** An allowance holder (someone with an unrevoked row in `fund_allowances`) can give as the fund from any
@@ -123,10 +123,10 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   (`isCommunityChoiceFund` in `db/community-choice.ts` decides; the sections live in
   `app/funds/[username]/community-choice.tsx`). Its cover (rehosted in Supabase storage), mission and facts are in
   `fund-pages.ts`; it hides "Run by" on the cover, the `/funds` card and the preview card (`hideAdmins`), though its
-  admins still give from it (F2). Under the cover a bar says to give by the last day (Dec 8) with the time left.
+  admins still give from it (F2). Under the cover a bar says to give by the last day (Dec 9) with the time left.
   While the round is open it offers "Claim your $50–$500" (to `/edit-profile/roles`); someone signed in who has
   claimed sees what they have left of their allowance instead (F14); once the cap is claimed, someone who hasn't sees
-  "The round is full", with the waitlist link when there is one. After the end it says "Giving closed on December 8."
+  "The round is full", with the waitlist link when there is one. After the end it says "Giving closed on December 9."
 - **F31** In place of F4's figures: **claimed** (unrevoked allowances, reviewer bonuses included) of the cap, **given**
   (the fund's donations and pending offers that carry an `actor_id`), **left in pool** (the fund's balance less its
   pending offers, as F4's available to grant) and the number of **participants** (F34). The donate box gives to the
@@ -184,6 +184,7 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
 | 2026-11-18 | Austin     | Fund links unfurl as a card drawn like the cover (F12)                                                                                                                                       | A fund page is shared to raise money                       |
 | 2026-11-18 | Caroline   | Match a grant to its admin's comment by time, no new column (F11)                                                                                                                            | Each Sunlight grant so far has its comment within an hour  |
 | 2026-12-08 | Caroline   | The nearest matching comment to the gift, not the first (F11)                                                                                                                                | A day-old comment took the tag from the offer's own        |
+| 2026-12-09 | Caroline   | Community Choice deadline extended a day, to the end of Dec 9 anywhere on Earth (`CC_END` 2026-12-10 12:00 UTC)                                                                              |                                                            |
 | 2026-12-01 | Austin     | Community Choice 2026 is a fund with per-person allowances, one deadline, a $100k cap including reviewer bonuses, no matching (F13–F16)                                                      | Money stays in one place; unspent allowances simply expire |
 | 2026-12-02 | Caroline   | Reviewer bonus only for reviews Pangram reads as under half AI-written or AI-assisted; fails closed (F40)                                                                                    | 13 of the first 17 bonuses went to AI-written reviews      |
 | 2026-12-01 | Caroline   | Participants can edit their roles while the round is open, and the allowance follows, up or down (F26)                                                                                       |                                                            |
