@@ -52,6 +52,7 @@ type ProjectDisplayProps = {
   userIsAdmin?: boolean
   // The grant agreement says the recipient is a 501(c)(3); only looked up for admins.
   recipientIs501c3?: boolean
+  recipientCountry?: string | null
   network?: NetworkItem[] // what people the viewer follows did here (F8)
   givingFunds?: GivingFund[] // funds the viewer can give as (F2)
   // The tabs (comments, offers, similar projects), rendered by the page and streamed in later.
@@ -139,6 +140,7 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
           projectBids={projectBids}
           projectTxns={projectTxns}
           recipientIs501c3={props.recipientIs501c3}
+          recipientCountry={props.recipientCountry}
         />
       )}
       {/* O19: a placeholder says what it is at the top of its text instead (withPlaceholderNotice) */}
