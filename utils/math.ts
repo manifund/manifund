@@ -100,9 +100,21 @@ export function getAmountRaised(project: Project, bids?: Bid[], txns?: Txn[]) {
           )
           .reduce((acc, bid) => acc + bid.amount, 0)
       : txns
-          ?.filter((txn) => txn.to_id === project.creator && txn.token === 'USD')
+          ?.filter((txn) => countsAsRaised(txn, project))
           .reduce((acc, txn) => acc + txn.amount, 0)) ?? 0
   )
+}
+
+// A USD payment counts toward what a project raised (P37) when it went to the project's owner, or when it's a
+// donation to the project that went to someone else: an earlier owner, before an admin transferred the project.
+// Share trades between investors and the owner's own payouts aren't money raised.
+export function countsAsRaised(
+  txn: Pick<Txn, 'token' | 'to_id' | 'from_id' | 'type'>,
+  project: Pick<Project, 'creator'>
+) {
+  if (txn.token !== 'USD') return false
+  if (txn.to_id === project.creator) return true
+  return txn.type === 'project donation' && txn.from_id !== project.creator
 }
 
 export function calculateUserLockedFunds(bids: Bid[]) {

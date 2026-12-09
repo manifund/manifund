@@ -110,6 +110,12 @@ is simulated for the mean, median, p10 and p90. An admin runs it by hand from Cl
   1 Dec 2026) a burst of them reading uncached pages took the database down. Cause counts may be five minutes old,
   for everyone. Parallel AI's crawler (ShapBot) is welcome but asked to wait 2 seconds between pages (`robots.txt`).
 
+- **P37** What a project has raised, once it's past proposal, counts the USD paid to its owner plus donations to it
+  that went to someone else: an earlier owner, when an admin moved the project to a new one. So a transfer doesn't
+  reset the total, and the money stays with whoever received it. Share trades between other investors and the
+  owner's own payouts tagged with the project don't count. Org pages' "gave $X" beside donors use the same rule.
+  Karma (`utils/karma.ts`) still credits only payments to the current owner.
+
 ## Progress updates and accountability
 
 Grantees owe us progress updates (grant agreement clause 4.2), and are invited to post more often. Until December 2026 almost none posted, nothing

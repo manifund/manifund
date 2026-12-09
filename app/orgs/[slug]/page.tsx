@@ -8,7 +8,7 @@ import { getProfileById, getUser } from '@/db/profile'
 import { getTxnAndProjectsByUser } from '@/db/txn'
 import { getBidsByUser } from '@/db/bid'
 import { getDonateBoxFunds } from '@/db/fund-allowance'
-import { calculateCharityBalance, getAmountRaised } from '@/utils/math'
+import { calculateCharityBalance, countsAsRaised, getAmountRaised } from '@/utils/math'
 import { fundingLeft } from '@/utils/donation-limits'
 import { addHttpToUrl, formatMoney } from '@/utils/formatting'
 import { formatCompactMoney, summarizeFunding } from '@/utils/org-funding'
@@ -89,7 +89,7 @@ export default async function OrgPage(props: { params: Promise<{ slug: string }>
   const given: Record<string, number> = {}
   for (const project of projects) {
     for (const txn of project.txns) {
-      if (txn.token === 'USD' && txn.from_id && txn.to_id === project.creator) {
+      if (txn.from_id && countsAsRaised(txn, project)) {
         given[txn.from_id] = (given[txn.from_id] ?? 0) + txn.amount
       }
     }
