@@ -3,11 +3,11 @@
 
 export const CC_FUND_USERNAME = 'community-choice'
 
-// Giving Tuesday, 2026-12-01, to the end of Dec 8 anywhere on Earth (UTC-12).
+// Giving Tuesday, 2026-12-01, to the end of Dec 9 anywhere on Earth (UTC-12), extended a day from Dec 8.
 export const CC_START = new Date('2026-12-01T00:00:00Z')
-export const CC_END = new Date('2026-12-09T12:00:00Z')
+export const CC_END = new Date('2026-12-10T12:00:00Z')
 // How the deadline reads in copy
-export const CC_END_LABEL = 'the end of December 8, anywhere on Earth'
+export const CC_END_LABEL = 'the end of December 9, anywhere on Earth'
 
 // Total allowances the round hands out, reviewer bonuses included; first come, first served.
 export const CC_CAP = 100_000
