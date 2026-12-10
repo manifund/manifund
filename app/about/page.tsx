@@ -15,8 +15,8 @@ import { Card } from '@/components/layout/card'
 import { BanknotesIcon, MegaphoneIcon, ScaleIcon } from '@heroicons/react/24/outline'
 import { Suspense } from 'react'
 import Loading from '../loading'
-import { StatsServerComponent } from './stats-sc'
 import { SiteLink } from '@/components/site-link'
+import { AboutStats } from './about-stats'
 
 const APPROACH_FEATURES = [
   {
@@ -215,7 +215,9 @@ export default function AboutPage() {
         </Link>
       </Col>
       <Suspense fallback={<Loading />}>
-        <StatsServerComponent />
+        <div className="mx-auto w-full max-w-4xl px-4 py-12 font-light">
+          <AboutStats />
+        </div>
       </Suspense>
       <Col className="gap-10">
         <h1 className="text-center text-3xl font-bold">How we fund projects</h1>
