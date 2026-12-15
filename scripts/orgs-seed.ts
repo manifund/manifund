@@ -208,6 +208,7 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
     website: 'https://miriaction.org',
     summary:
       'Works with both parties to pass federal AI safety legislation, and with executive branch agencies to put security measures in place.',
+    founded_year: 2026,
     trace_slug: 'miri-action',
     about: {
       type: 'doc',
