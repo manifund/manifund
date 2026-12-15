@@ -16,6 +16,7 @@ import {
   NewspaperIcon,
   BellIcon,
   BanknotesIcon,
+  CircleStackIcon,
 } from '@heroicons/react/24/outline'
 import { SiteLink } from '@/components/site-link'
 import { CountBadge } from '@/components/count-badge'
@@ -114,6 +115,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   Orgs: BuildingOffice2Icon,
   Funds: BanknotesIcon,
   Login: UserCircleIcon,
+  Trace: CircleStackIcon, // trace.manifund.org, the AI safety grants database
   Newsletter: NewspaperIcon,
   Notifications: BellIcon,
 }
