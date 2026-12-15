@@ -194,6 +194,46 @@ export const ORGS: (OrgInsert & { slug: string; name: string })[] = [
       'https://projects.propublica.org/nonprofits/organizations/582565917',
     ],
   },
+  // Legal name and EIN are from the footnote on miriaction.org (2026-12-15); the IRS data ProPublica shows
+  // doesn't have it yet. Its site has no donation page. Executive director and headcount are from the team.
+  {
+    slug: 'miri-action',
+    cause: 'AI safety',
+    focus: ['Policy & advocacy'],
+    legal_structure: '501c4',
+    legal_name: 'Machine Intelligence Research Institute Action Fund',
+    ein: '433077759',
+    country: 'US',
+    name: 'MIRI Action',
+    website: 'https://miriaction.org',
+    summary:
+      'Works with both parties to pass federal AI safety legislation, and with executive branch agencies to put security measures in place.',
+    trace_slug: 'miri-action',
+    about: {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'MIRI Action is a 501(c)(4) created by the Machine Intelligence Research Institute (MIRI) to advance policy that protects humanity from the dangers of artificial superintelligence. Its goal is to work with both parties to pass major, effective federal AI safety legislation, and with executive branch agencies to implement effective security measures. Donations to it are not tax-deductible.',
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'Zac Hill is its executive director, and it has a staff of 10.',
+            },
+          ],
+        },
+      ],
+    },
+    sources: ['https://miriaction.org/'],
+  },
   {
     slug: 'controlai',
     cause: 'AI safety',
