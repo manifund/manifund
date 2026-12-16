@@ -20,6 +20,8 @@ export const KARMA_CONFIG = {
   // Applied to every react on top of the reactor's weight (and tip multiplier)
   reactMultiplier: 2,
   tippedReactMultipliers: { '🧡': 2, '🏅': 3, '🏆': 5 } as Record<string, number>,
+  // Claude's first vote on a person's comment (C46) weighs as much as a voter with karma 10
+  aiCommentVoteWeight: 1,
   // Every live project starts with this much karma, so a new project from an unknown
   // creator gets a brief run near the top of the homepage before the age decay buries it
   projectBaseKarma: 2,
@@ -56,7 +58,15 @@ export type KarmaProjectRow = {
   slug: string
 }
 export type KarmaVoteRow = { voter_id: string; project_id: string; magnitude: number }
-export type KarmaCommentRow = { id: string; commenter: string; project: string | null }
+export type KarmaCommentRow = {
+  id: string
+  commenter: string
+  project: string | null
+  karma: number
+  ai_vote: number | null
+  ai_written: boolean
+}
+export type KarmaCommentVoteRow = { comment_id: string; voter_id: string; magnitude: number }
 export type KarmaRxnRow = {
   comment_id: string
   reactor_id: string
@@ -85,6 +95,7 @@ export type KarmaInputs = {
   votes: KarmaVoteRow[]
   comments: KarmaCommentRow[]
   commentRxns: KarmaRxnRow[]
+  commentVotes: KarmaCommentVoteRow[]
   bids: KarmaBidRow[]
   txns: KarmaTxnRow[]
   // Txns from the bank account seed cert AMMs and are not real donations.
@@ -97,6 +108,8 @@ export type ProfileKarmaBreakdown = {
   donationsReceived: number
   votes: number
   reacts: number
+  // People's and Claude's votes on your comments (C47)
+  commentVotes?: number
   projectsDonatedTo: number
   voteCount: number
   reactCount: number
@@ -117,9 +130,18 @@ export type ProjectKarmaBreakdown = {
   raised: number
   acceptingDonations: boolean
 }
+// A comment's karma (C45): the author's own upvote, Claude's vote, people's votes and reactions.
+export type CommentKarmaBreakdown = {
+  author: number
+  ai: number
+  votes: number
+  reacts: number
+  voteCount: number
+}
 export type KarmaResult = {
   profiles: Map<string, { karma: number; breakdown: ProfileKarmaBreakdown }>
   projects: Map<string, { karma: number; breakdown: ProjectKarmaBreakdown }>
+  comments: Map<string, { karma: number; breakdown: CommentKarmaBreakdown }>
   iterations: number
   converged: boolean
 }
@@ -127,6 +149,17 @@ export type KarmaResult = {
 export function karmaWeight(karma: number, config: KarmaConfig = KARMA_CONFIG) {
   if (karma <= 1) return 0
   return Math.max(0, Math.log(karma) / Math.log(config.weightLogBase) - config.weightOffset)
+}
+
+// What a comment is worth the moment it's posted: its author's own upvote (C45).
+export function newCommentKarma(authorKarma: number, config: KarmaConfig = KARMA_CONFIG) {
+  return karmaWeight(authorKarma, config)
+}
+
+// Collapsed comments (C48): likely AI-written, or below zero karma. Mirrors the generated
+// `comments.collapsed` column, for code that holds karma it computed itself.
+export function isCollapsedComment(c: { karma: number; ai_written: boolean }) {
+  return c.ai_written || c.karma < 0
 }
 
 export function donationKarma(amount: number, config: KarmaConfig = KARMA_CONFIG) {
@@ -235,6 +268,11 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
       return positiveReacts.has(rxn.reaction) || rxn.reaction in config.tippedReactMultipliers
     })
 
+  const commentVotes = inputs.commentVotes.filter((v) => {
+    const comment = commentById.get(v.comment_id)
+    return comment && v.magnitude !== 0 && v.voter_id !== comment.commenter
+  })
+
   // donations: donor -> project -> {total, early}
   const donations = new Map<string, Map<string, Donation>>()
   const addDonation = (donor: string, projectId: string, amount: number, early: number) => {
@@ -308,6 +346,7 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
         donationsReceived: 0,
         votes: 0,
         reacts: 0,
+        commentVotes: 0,
         projectsDonatedTo: 0,
         voteCount: 0,
         reactCount: 0,
@@ -356,6 +395,7 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
     iterations++
     const voteTerm = new Map<string, number>()
     const reactTerm = new Map<string, number>()
+    const commentVoteTerm = new Map<string, number>()
     for (const v of votes) {
       const creator = projectById.get(v.project_id)!.creator
       voteTerm.set(
@@ -370,16 +410,41 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
       const c = comment!.commenter
       reactTerm.set(c, (reactTerm.get(c) ?? 0) + karmaWeight(k(rxn.reactor_id), config) * mult)
     }
+    for (const v of commentVotes) {
+      const c = commentById.get(v.comment_id)!.commenter
+      commentVoteTerm.set(
+        c,
+        (commentVoteTerm.get(c) ?? 0) + v.magnitude * karmaWeight(k(v.voter_id), config)
+      )
+    }
+    for (const comment of inputs.comments) {
+      if (!comment.ai_vote) continue
+      const c = comment.commenter
+      commentVoteTerm.set(
+        c,
+        (commentVoteTerm.get(c) ?? 0) + comment.ai_vote * config.aiCommentVoteWeight
+      )
+    }
     const next = new Map<string, number>()
-    const ids = new Set([...base.keys(), ...voteTerm.keys(), ...reactTerm.keys()])
+    const ids = new Set([
+      ...base.keys(),
+      ...voteTerm.keys(),
+      ...reactTerm.keys(),
+      ...commentVoteTerm.keys(),
+    ])
     let maxDelta = 0
     for (const id of ids) {
-      const value = (base.get(id) ?? 0) + (voteTerm.get(id) ?? 0) + (reactTerm.get(id) ?? 0)
+      const value =
+        (base.get(id) ?? 0) +
+        (voteTerm.get(id) ?? 0) +
+        (reactTerm.get(id) ?? 0) +
+        (commentVoteTerm.get(id) ?? 0)
       next.set(id, value)
       maxDelta = Math.max(maxDelta, Math.abs(value - k(id)))
       const b = ensure(id)
       b.votes = voteTerm.get(id) ?? 0
       b.reacts = reactTerm.get(id) ?? 0
+      b.commentVotes = commentVoteTerm.get(id) ?? 0
     }
     karma = next
     if (maxDelta < config.convergenceEpsilon) {
@@ -389,6 +454,36 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
   }
   for (const v of votes) ensure(projectById.get(v.project_id)!.creator).voteCount += 1
   for (const { comment } of rxns) ensure(comment!.commenter).reactCount += 1
+
+  // Comment karma at the settled weights (C45)
+  const commentResults: KarmaResult['comments'] = new Map()
+  for (const c of inputs.comments) {
+    commentResults.set(c.id, {
+      karma: 0,
+      breakdown: {
+        author: karmaWeight(k(c.commenter), config),
+        ai: (c.ai_vote ?? 0) * config.aiCommentVoteWeight,
+        votes: 0,
+        reacts: 0,
+        voteCount: 0,
+      },
+    })
+  }
+  for (const v of commentVotes) {
+    const b = commentResults.get(v.comment_id)!.breakdown
+    b.votes += v.magnitude * karmaWeight(k(v.voter_id), config)
+    b.voteCount += 1
+  }
+  for (const { rxn, comment } of rxns) {
+    const mult =
+      config.reactMultiplier * (rxn.txn_id ? (config.tippedReactMultipliers[rxn.reaction] ?? 1) : 1)
+    commentResults.get(comment!.id)!.breakdown.reacts +=
+      karmaWeight(k(rxn.reactor_id), config) * mult
+  }
+  for (const r of commentResults.values()) {
+    const b = r.breakdown
+    r.karma = b.author + b.ai + b.votes + b.reacts
+  }
 
   const profiles: KarmaResult['profiles'] = new Map()
   for (const [id, breakdown] of breakdowns) {
@@ -420,6 +515,9 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
     b.voteCount += 1
   }
   for (const c of projectComments) {
+    // Collapsed comments (C48) don't lift the project
+    const karma = commentResults.get(c.id)!.karma
+    if (isCollapsedComment({ karma, ai_written: c.ai_written })) continue
     const b = projectBreakdown.get(c.project!)!
     b.comments += karmaWeight(k(c.commenter), config)
     b.commentCount += 1
@@ -431,5 +529,5 @@ export function computeKarma(inputs: KarmaInputs, config: KarmaConfig = KARMA_CO
     })
   }
 
-  return { profiles, projects: projectResults, iterations, converged }
+  return { profiles, projects: projectResults, comments: commentResults, iterations, converged }
 }

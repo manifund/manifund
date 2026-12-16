@@ -4,7 +4,7 @@ import { RichContent } from '@/components/editor'
 import { Row } from '@/components/layout/row'
 import { Col } from '@/components/layout/col'
 import { Tag } from '@/components/tags'
-import { type Comment, type CommentRxnWithProfile } from '@/db/comment'
+import { type Comment, type CommentRxnWithProfile, type WithVotes } from '@/db/comment'
 import { type Profile } from '@/db/profile'
 import Link from 'next/link'
 import clsx from 'clsx'
@@ -20,9 +20,11 @@ import { HistoryPopup } from './comments/history-popup'
 import { CommentActions } from './comments/comment-actions'
 import { CommentEdit } from './comments/comment-edit'
 import { HeldNotice, withoutLinks } from './comments/held-notice'
+import { CollapsedNotice } from './comments/collapsed-notice'
+import { CommentVote } from './comments/comment-vote'
 
 export function Comment(props: {
-  comment: Comment
+  comment: Comment & WithVotes
   commenter: Profile
   commentHref: string
   rxns: CommentRxnWithProfile[]
@@ -105,6 +107,16 @@ export function Comment(props: {
             isAuthor={userId === comment.commenter}
             onReveal={comment.content ? () => setRevealed(true) : undefined}
           />
+        </Row>
+      </Col>
+    )
+  }
+  if (comment.collapsed && !revealed) {
+    // Likely AI-written or voted below zero (C48): collapsed, a click away.
+    return (
+      <Col ref={commentElement} id={comment.id}>
+        <Row className="w-full gap-2">
+          <CollapsedNotice comment={comment} onReveal={() => setRevealed(true)} />
         </Row>
       </Col>
     )
@@ -222,15 +234,25 @@ export function Comment(props: {
           )}
           {!editing && (
             <Row className="mt-1 justify-between gap-2">
-              <CommentRxnsPanel
-                commentId={comment.id}
-                userId={userId}
-                // No tips on your own comment (C35): the tipped reactions aren't offered there.
-                userCharityBalance={userId === comment.commenter ? undefined : userCharityBalance}
-                rxns={rxns}
-                orangeBg={highlighted}
-                userProfile={userProfile}
-              />
+              <Row className="items-start gap-2">
+                <div className="mt-1">
+                  <CommentVote
+                    comment={comment}
+                    votes={comment.comment_votes ?? []}
+                    viewer={userProfile}
+                    viewerId={userId}
+                  />
+                </div>
+                <CommentRxnsPanel
+                  commentId={comment.id}
+                  userId={userId}
+                  // No tips on your own comment (C35): the tipped reactions aren't offered there.
+                  userCharityBalance={userId === comment.commenter ? undefined : userCharityBalance}
+                  rxns={rxns}
+                  orangeBg={highlighted}
+                  userProfile={userProfile}
+                />
+              </Row>
               <Row className="mt-1.5 items-center gap-3">
                 <CommentActions
                   comment={comment}

@@ -53,6 +53,13 @@ export default function KarmaPage() {
             {c.positiveReacts.join(' ')}) are weighted by the reactor&apos;s karma in the same way,
             then multiplied by {c.reactMultiplier}. Tipped reactions are worth more: {tipList}.
           </li>
+          <li>
+            <strong>Votes on your comments.</strong> Upvotes and downvotes on your comments,
+            weighted the same way. Claude casts the first vote on each new comment: an upvote for a
+            particularly helpful or insightful comment, a downvote for an incoherent one that adds
+            nothing, and usually no vote. Claude&apos;s vote is worth {c.aiCommentVoteWeight}, like
+            a voter with {c.weightLogBase ** c.aiCommentVoteWeight} karma.
+          </li>
         </ul>
         <p>
           Because vote weight depends on the voter&apos;s karma, which depends on votes on their own
@@ -71,9 +78,25 @@ export default function KarmaPage() {
             <sub>10</sub>(1 + karma).
           </li>
           <li>Votes, weighted by each voter&apos;s karma as above.</li>
-          <li>Comments, weighted by the commenter&apos;s karma.</li>
+          <li>
+            Comments, weighted by the commenter&apos;s karma (hidden comments don&apos;t count).
+          </li>
           <li>Donations: the same dollar formula, applied to each donor&apos;s total.</li>
         </ul>
+
+        <h2>Comment karma</h2>
+        <p>
+          A comment&apos;s karma is its author&apos;s own upvote (log
+          <sub>{c.weightLogBase}</sub> of the author&apos;s karma), plus Claude&apos;s vote, votes
+          from other people and positive reactions, all weighted as above. Everything but the
+          author&apos;s own upvote adds to the author&apos;s karma. Votes on comments are public:
+          click a comment&apos;s karma to see who voted.
+        </p>
+        <p>
+          A comment below zero karma is hidden: collapsed in its thread (anyone can open it), left
+          out of the comments feed and the weekly digest, and nobody is notified about it. So is a
+          comment of 100 words or more that Pangram finds is likely AI-written.
+        </p>
 
         <h2>Homepage order</h2>
         <p>
@@ -85,7 +108,9 @@ export default function KarmaPage() {
 
         <h2>What doesn&apos;t count</h2>
         <ul>
-          <li>Votes and comments on your own projects, or reacting to your own comments.</li>
+          <li>
+            Votes and comments on your own projects, or voting or reacting on your own comments.
+          </li>
           <li>Hidden and draft projects.</li>
         </ul>
       </div>

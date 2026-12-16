@@ -36,6 +36,7 @@ const inputs = (fields: Partial<KarmaInputs>): KarmaInputs => ({
   votes: [],
   comments: [],
   commentRxns: [],
+  commentVotes: [],
   bids: [],
   txns: [],
   bankId: BANK,
@@ -125,7 +126,16 @@ describe("K2 a person's karma", () => {
       inputs({
         profiles: [profile('author'), profile('fan')],
         projects: [project('p', 'someone')],
-        comments: [{ id: 'c', commenter: 'author', project: 'p' }],
+        comments: [
+          {
+            id: 'c',
+            commenter: 'author',
+            project: 'p',
+            karma: 0,
+            ai_vote: null,
+            ai_written: false,
+          },
+        ],
         txns: [deposit('fan')],
         commentRxns: [
           { comment_id: 'c', reactor_id: 'fan', reaction: '🔥', txn_id: null },
@@ -215,8 +225,22 @@ describe('K5 nothing counts for oneself', () => {
         txns: [deposit('me'), deposit('other')],
         votes: [{ voter_id: 'me', project_id: 'mine', magnitude: 1 }],
         comments: [
-          { id: 'c1', commenter: 'me', project: 'mine' },
-          { id: 'c2', commenter: 'other', project: 'mine' },
+          {
+            id: 'c1',
+            commenter: 'me',
+            project: 'mine',
+            karma: 0,
+            ai_vote: null,
+            ai_written: false,
+          },
+          {
+            id: 'c2',
+            commenter: 'other',
+            project: 'mine',
+            karma: 0,
+            ai_vote: null,
+            ai_written: false,
+          },
         ],
         commentRxns: [
           { comment_id: 'c1', reactor_id: 'me', reaction: '🔥', txn_id: null },
@@ -240,7 +264,9 @@ describe("K6 a project's karma", () => {
         projects: [project('p', 'creator')],
         txns: [deposit('creator'), deposit('fan'), donation('fan', 'creator', 'p', 100)],
         votes: [{ voter_id: 'fan', project_id: 'p', magnitude: 1 }],
-        comments: [{ id: 'c', commenter: 'fan', project: 'p' }],
+        comments: [
+          { id: 'c', commenter: 'fan', project: 'p', karma: 0, ai_vote: null, ai_written: false },
+        ],
       })
     )
     const b = r.projects.get('p')!.breakdown
