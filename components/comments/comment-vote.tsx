@@ -19,14 +19,16 @@ export function CommentVote(props: {
   comment: Pick<Comment, 'id' | 'commenter' | 'karma' | 'ai_vote' | 'ai_vote_reason'>
   votes: CommentVoteWithProfile[]
   viewer?: Profile
-  viewerId?: string // when only the id is known (feeds): votes still work, the flash shows no weight
+  viewerId?: string // when only the id is known (feeds): the weight comes back from the first vote
 }) {
   const { comment, viewer } = props
   const viewerId = viewer?.id ?? props.viewerId
   const isAuthor = !!viewerId && viewerId === comment.commenter
   const initial = props.votes.find((v) => v.voter_id === viewerId)?.magnitude ?? 0
   const [magnitude, setMagnitude] = useState(initial)
-  const weight = karmaWeight(viewer?.karma ?? 0)
+  // Feeds don't pass the viewer's profile, so their weight is learned from the server's reply.
+  const [learnedWeight, setLearnedWeight] = useState<number | null>(null)
+  const weight = viewer ? karmaWeight(viewer.karma ?? 0) : (learnedWeight ?? 0)
   // The stored karma already counts the viewer's vote as loaded; move it by the difference.
   const karma = (comment.karma ?? 0) + (magnitude - initial) * weight
   const votes = [
@@ -61,6 +63,11 @@ export function CommentVote(props: {
       setMagnitude(previous)
       const { error } = await res.json().catch(() => ({ error: null }))
       toast.error(error ?? 'Could not save your vote')
+      return
+    }
+    const { delta } = (await res.json().catch(() => ({}))) as { delta?: number }
+    if (typeof delta === 'number' && next !== previous) {
+      setLearnedWeight(Math.abs(delta / (next - previous)))
     }
   }
 
@@ -69,7 +76,7 @@ export function CommentVote(props: {
     if (!viewerId) return `Sign in to ${word.toLowerCase()}`
     if (isAuthor) return 'You can’t vote on your own comment'
     if (magnitude === direction) return 'Undo your vote'
-    if (!viewer) return `${word} (public)`
+    if (!viewer && learnedWeight == null) return `${word} (public)`
     const worth = Math.round(weight * 10) / 10
     return `${word} (public): ${direction > 0 ? '+' : '−'}${worth} karma`
   }
