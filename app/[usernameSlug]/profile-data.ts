@@ -8,7 +8,7 @@ import { getProfileById, getProfileByUsername, isAdmin, Profile } from '@/db/pro
 import { getFollowing } from '@/db/profile-follows'
 import { getResponseByProfileId } from '@/db/donor-survey'
 import { BidAndProject } from '@/db/bid'
-import { CommentAndProjectAndRxns } from '@/db/comment'
+import { CommentAndProjectAndRxns, COMMENT_VOTES_EMBED } from '@/db/comment'
 import { FullProject, ProjectSummary } from '@/db/project'
 import { Txn, getTxnAndProjectsByUser } from '@/db/txn'
 import { getPendingBidsByUser } from '@/db/bid'
@@ -437,7 +437,7 @@ export async function getCommentsPage(
   const { data } = await supabase
     .from('comments')
     .select(
-      `*, ${TARGET_EMBEDS}, comment_rxns(reactor_id, reaction, profiles!comment_rxns_reactor_id_fkey(id, username, avatar_url, full_name))`
+      `*, ${TARGET_EMBEDS}, comment_rxns(reactor_id, reaction, profiles!comment_rxns_reactor_id_fkey(id, username, avatar_url, full_name)), ${COMMENT_VOTES_EMBED}`
     )
     .eq('commenter', profileId)
     .is('profile_id', null)

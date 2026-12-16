@@ -10,6 +10,8 @@ import { sendPendingEmails } from '@/lib/notifications/send'
 import { commentFollowers } from '@/lib/follows'
 import { rulesFor, targetOf } from './targets'
 import { hold, moderate, release } from './moderation'
+import { applyAssessment, assess } from './quality'
+import { newCommentKarma } from '@/utils/karma'
 import { translateComment } from './translate'
 import { assertNotHeld } from '@/lib/account-holds'
 import { markUpdateSeen } from '@/lib/update-accountability'
@@ -88,6 +90,8 @@ export async function post(
       content: checked.content,
       special_type: type,
       replying_to: parent?.id ?? null,
+      // The author's own upvote (C45); the hourly recompute keeps it current.
+      karma: newCommentKarma(author.karma ?? 0),
       moderated_at: checkFirst ? null : new Date().toISOString(),
     })
     .select()
@@ -124,8 +128,10 @@ export async function post(
   return { ok: true, comment }
 }
 
-// The check, then notifications if it passes (C38). Also run by the notifications sweep for a comment
-// whose after-response check never finished. The moderated_at claim makes a second run a no-op.
+// The check, then notifications if it passes (C38). Claude's vote and Pangram run alongside it
+// (C46, C48); a comment they collapse notifies nobody. Also run by the notifications sweep for a
+// comment whose after-response check never finished. The moderated_at claim makes a second run a
+// no-op.
 export async function checkThenNotify(
   comment: CommentRow,
   author: Pick<Profile, 'username' | 'full_name'>
@@ -135,7 +141,10 @@ export async function checkThenNotify(
   const ctx = await rules.load(target)
   if (!ctx) return
   const { title, href } = rules.label(ctx)
-  const verdict = await moderateSafely(comment, author, title)
+  const [verdict, assessment] = await Promise.all([
+    moderateSafely(comment, author, title),
+    assess(comment, author, title),
+  ])
   const { data: claimed } = await createAdminClient()
     .from('comments')
     .update({ moderated_at: new Date().toISOString() })
@@ -143,8 +152,13 @@ export async function checkThenNotify(
     .is('moderated_at', null)
     .select('id')
   if (!claimed?.length) return
+  const collapsed = await applyAssessment(comment, assessment)
   if (verdict) {
     await hold(comment, verdict, href)
+    return
+  }
+  if (collapsed) {
+    log.info('comment.collapsed_quietly', { comment_id: comment.id })
     return
   }
   const parent = comment.replying_to
@@ -269,7 +283,13 @@ export async function edit(
       const rules = rulesFor(targetOf(comment))
       const ctx = await rules.load(targetOf(comment))
       if (!ctx) return
-      const verdict = await moderateSafely(comment, actor.profile, rules.label(ctx).title)
+      const title = rules.label(ctx).title
+      const [verdict, assessment] = await Promise.all([
+        moderateSafely(comment, actor.profile, title),
+        assess(comment, actor.profile, title),
+      ])
+      // An edit is assessed again (C46, C48): Claude's vote and Pangram's check follow the words.
+      await applyAssessment(comment, assessment)
       if (verdict) await hold(comment, verdict, rules.label(ctx).href)
       // An edit that brings a review up to length earns the Reviewer bonus (F40), once it passes the check.
       else await creditReviewIfEligible(comment.id)

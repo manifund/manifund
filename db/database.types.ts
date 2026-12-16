@@ -315,8 +315,49 @@ export type Database = {
           },
         ]
       }
+      comment_votes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          magnitude: number
+          voter_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          magnitude: number
+          voter_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          magnitude?: number
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'comment_votes_comment_id_fkey'
+            columns: ['comment_id']
+            isOneToOne: false
+            referencedRelation: 'comments'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'comment_votes_voter_id_fkey'
+            columns: ['voter_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       comments: {
         Row: {
+          ai_fraction: number | null
+          ai_vote: number | null
+          ai_vote_reason: string | null
+          ai_written: boolean
+          collapsed: boolean | null
           admin_seen_at: string | null
           admin_seen_by: string | null
           commenter: string
@@ -330,6 +371,8 @@ export type Database = {
           held_at: string | null
           held_categories: string[] | null
           id: string
+          karma: number
+          karma_breakdown: Json | null
           lang: string | null
           moderated_at: string | null
           org_id: string | null
@@ -342,6 +385,11 @@ export type Database = {
           translation_model: string | null
         }
         Insert: {
+          ai_fraction?: number | null
+          ai_vote?: number | null
+          ai_vote_reason?: string | null
+          ai_written?: boolean
+          collapsed?: never
           admin_seen_at?: string | null
           admin_seen_by?: string | null
           commenter: string
@@ -355,6 +403,8 @@ export type Database = {
           held_at?: string | null
           held_categories?: string[] | null
           id?: string
+          karma?: number
+          karma_breakdown?: Json | null
           lang?: string | null
           moderated_at?: string | null
           org_id?: string | null
@@ -367,6 +417,11 @@ export type Database = {
           translation_model?: string | null
         }
         Update: {
+          ai_fraction?: number | null
+          ai_vote?: number | null
+          ai_vote_reason?: string | null
+          ai_written?: boolean
+          collapsed?: never
           admin_seen_at?: string | null
           admin_seen_by?: string | null
           commenter?: string
@@ -380,6 +435,8 @@ export type Database = {
           held_at?: string | null
           held_categories?: string[] | null
           id?: string
+          karma?: number
+          karma_breakdown?: Json | null
           lang?: string | null
           moderated_at?: string | null
           org_id?: string | null
@@ -2232,6 +2289,15 @@ export type Database = {
       }
       add_tags: { Args: never; Returns: undefined }
       add_topics: { Args: never; Returns: undefined }
+      adjust_comment_karma: {
+        Args: {
+          p_comment_delta: number
+          p_comment_id: string
+          p_profile_delta: number
+          p_profile_id: string
+        }
+        Returns: undefined
+      }
       adjust_karma: {
         Args: {
           profile_delta: number
@@ -2241,6 +2307,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      apply_comment_karma: { Args: { comment_rows: Json }; Returns: undefined }
       apply_karma: {
         Args: { profile_rows: Json; project_rows: Json }
         Returns: undefined

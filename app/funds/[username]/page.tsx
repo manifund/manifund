@@ -1,3 +1,4 @@
+import { COMMENT_VOTES_EMBED } from '@/db/comment'
 import Image from 'next/image'
 import { canOptimizeImage } from '@/utils/images'
 import Link from 'next/link'
@@ -147,7 +148,7 @@ export default async function FundPage(props: { params: Promise<{ username: stri
       ? supabase
           .from('comments')
           .select(
-            '*, profiles!comments_commenter_fkey(*), comment_rxns(reactor_id, reaction, profiles!comment_rxns_reactor_id_fkey(id, username, avatar_url, full_name))'
+            `*, profiles!comments_commenter_fkey(*), comment_rxns(reactor_id, reaction, profiles!comment_rxns_reactor_id_fkey(id, username, avatar_url, full_name)), ${COMMENT_VOTES_EMBED}`
           )
           .in('project', grantProjectIds)
           .in('commenter', adminIds)

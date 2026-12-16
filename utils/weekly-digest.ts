@@ -299,6 +299,7 @@ async function getCommentsLastWeek(
       .not('project', 'is', null) // the digest is about project comments
       .is('deleted_at', null)
       .is('held_at', null)
+      .eq('collapsed', false) // collapsed comments (C48) aren't digest material
       .order('created_at', { ascending: false })
       .throwOnError(),
   ])

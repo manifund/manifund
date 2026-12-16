@@ -31,7 +31,8 @@ digest; highly rated projects show it on their pages. The prompt was chosen by t
   of reaching its minimum, and Claude's opinion. Later evaluations of the same project don't post again.
 - **P9** The homepage top sort adds a head start to a project's karma from its AI score (1: -1, 2: +1, 3: +3,
   4: +10, 5: +15; `aiScoreBoost` in `utils/karma.ts`) before the age decay, so new projects start from Claude's
-  judgment and community karma takes over as it builds. Karma itself stays human-only. The score used is the latest
+  judgment and community karma takes over as it builds. Karma itself stays human-only, except Claude's first vote on
+  comments (`../comments/README.md` C46). The score used is the latest
   evaluation.
 - **P10** The weekly digest's last section, _new and closing soon_, lists projects one line each. First, proposals whose
   AI score is 4 or 5 and that are below their minimum, shown twice, in the week they first qualify and the week

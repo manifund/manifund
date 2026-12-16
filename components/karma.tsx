@@ -75,7 +75,13 @@ function profileLines(b: ProfileKarmaBreakdown, total: number): Line[] {
     {
       label: 'Votes',
       formula: <>± {weightFormula('voter')}</>,
-      value: total - b.donationsReceived - b.donationsGiven - b.reacts - b.starting,
+      value:
+        total -
+        b.donationsReceived -
+        b.donationsGiven -
+        b.reacts -
+        (b.commentVotes ?? 0) -
+        b.starting,
     },
     {
       label: 'Given',
@@ -90,6 +96,15 @@ function profileLines(b: ProfileKarmaBreakdown, total: number): Line[] {
         </>
       ),
       value: b.reacts,
+    },
+    {
+      label: 'Comment votes',
+      formula: (
+        <>
+          ± {weightFormula('voter')}, Claude ±{c.aiCommentVoteWeight}
+        </>
+      ),
+      value: b.commentVotes ?? 0,
     },
   ]
   if (b.starting > 0) {
