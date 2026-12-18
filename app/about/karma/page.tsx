@@ -95,7 +95,8 @@ export default function KarmaPage() {
         <p>
           A comment below zero karma is hidden: collapsed in its thread (anyone can open it), left
           out of the comments feed and the weekly digest, and nobody is notified about it. So is a
-          comment of 100 words or more that Pangram finds is likely AI-written.
+          comment of 100 words or more that Pangram finds is likely AI-written, unless its karma is
+          above zero (an upvote keeps it visible).
         </p>
 
         <h2>Homepage order</h2>
