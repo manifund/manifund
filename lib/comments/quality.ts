@@ -25,8 +25,10 @@ export function wordCount(text: string) {
   return text.split(/\s+/).filter(Boolean).length
 }
 
+type AssessedComment = Pick<CommentRow, 'id' | 'content' | 'commenter' | 'project' | 'replying_to'>
+
 export async function assess(
-  comment: Pick<CommentRow, 'id' | 'content'>,
+  comment: AssessedComment,
   author: Pick<Profile, 'username' | 'full_name'>,
   targetTitle: string
 ): Promise<Assessment> {
@@ -34,7 +36,7 @@ export async function assess(
   const text = content ? toMarkdown(content).trim() : ''
   if (!text) return { aiVote: null, aiFraction: null }
   const [aiVote, aiFraction] = await Promise.all([
-    claudeVote(text, author, targetTitle).catch((e) => {
+    claudeVote(comment, text, author, targetTitle).catch((e) => {
       log.error('comment.ai_vote_failed', { comment_id: comment.id, error: e })
       return null
     }),
@@ -47,14 +49,29 @@ export async function assess(
 }
 
 async function claudeVote(
+  comment: AssessedComment,
   text: string,
   author: Pick<Profile, 'username' | 'full_name'>,
   targetTitle: string
 ): Promise<AiVote | null> {
   if (!hasModerationKeys()) return null
+  const { creator, parent } = await voteContext(comment)
   const input = [
     `Commenter: ${author.full_name ?? ''} (@${author.username})`,
     `Posted on: ${targetTitle}`,
+    ...(creator
+      ? [
+          `Project created by: ${creator.full_name ?? ''} (@${creator.username})` +
+            (creator.isCommenter ? ' (the commenter)' : ''),
+        ]
+      : []),
+    ...(parent
+      ? [
+          '',
+          `In reply to ${parent.name} (@${parent.username}):`,
+          parent.text.slice(0, PARENT_CHARS) + (parent.text.length > PARENT_CHARS ? ' […]' : ''),
+        ]
+      : []),
     '',
     'Comment:',
     text.slice(0, 6000),
@@ -64,6 +81,45 @@ async function claudeVote(
     if (vote === undefined) return null
     return { vote: vote as -1 | 0 | 1, reason: String(parsed.reason ?? '').slice(0, 500) }
   })
+}
+
+const PARENT_CHARS = 2000
+
+// What Claude needs to judge whether a comment is on topic (C46): the project's creator, and for a
+// reply, the comment it answers. Either missing just leaves it out.
+async function voteContext(comment: AssessedComment) {
+  const admin = createAdminClient()
+  const [project, parentRow] = await Promise.all([
+    comment.project
+      ? admin
+          .from('projects')
+          .select('creator, profiles!projects_creator_fkey(username, full_name)')
+          .eq('id', comment.project)
+          .maybeSingle()
+          .then((r) => r.data)
+      : null,
+    comment.replying_to
+      ? admin
+          .from('comments')
+          .select('content, profiles!comments_commenter_fkey(username, full_name)')
+          .eq('id', comment.replying_to)
+          .maybeSingle()
+          .then((r) => r.data)
+      : null,
+  ])
+  const creator = project?.profiles
+    ? { ...project.profiles, isCommenter: project.creator === comment.commenter }
+    : null
+  const parentText = parentRow?.content ? toMarkdown(parentRow.content as JSONContent).trim() : ''
+  const parent =
+    parentRow?.profiles && parentText
+      ? {
+          name: parentRow.profiles.full_name ?? '',
+          username: parentRow.profiles.username,
+          text: parentText,
+        }
+      : null
+  return { creator, parent }
 }
 
 async function pangram(text: string): Promise<number | null> {
