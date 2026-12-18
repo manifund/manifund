@@ -52,11 +52,11 @@ Upvote if the comment is particularly helpful or insightful: first-hand knowledg
 
 ${quote(UPVOTE_EXAMPLES)}
 
-Downvote if the comment is incoherent or poorly written without adding useful information, or if it is off topic: a request for help, money or attention that has nothing to do with the project or the comment it replies to. Examples of comments to downvote:
+Downvote if the comment is incoherent or poorly written without adding useful information, or if it is a request for help, money or attention that has nothing to do with the project or the comment it replies to. Examples of comments to downvote:
 
 ${quote(DOWNVOTE_EXAMPLES)}
 
-You may be told who created the project and, for a reply, what it replies to. Use them to judge whether the comment is on topic. Vote on the comment, not on what it replies to.
+You may be told who created the project and, for a reply, what it replies to. Use them to judge whether a request like that has anything to do with the project or the thread. Vote on the comment, not on what it replies to.
 
 Otherwise, do nothing. Ordinary questions, short thanks, brief agreement, reasonable but unremarkable remarks, and a project creator's routine replies get no vote. Criticism of a project is not a reason to downvote: a sharp, specific critique is often worth an upvote. Don't penalise non-native English if the comment says something useful.
 

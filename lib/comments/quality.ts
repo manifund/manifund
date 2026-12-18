@@ -85,7 +85,7 @@ async function claudeVote(
 
 const PARENT_CHARS = 2000
 
-// What Claude needs to judge whether a comment is on topic (C46): the project's creator, and for a
+// What Claude needs to judge whether a plea has to do with the project or the thread (C46): the project's creator, and for a
 // reply, the comment it answers. Either missing just leaves it out.
 async function voteContext(comment: AssessedComment) {
   const admin = createAdminClient()
