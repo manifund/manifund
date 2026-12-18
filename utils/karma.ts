@@ -156,10 +156,11 @@ export function newCommentKarma(authorKarma: number, config: KarmaConfig = KARMA
   return karmaWeight(authorKarma, config)
 }
 
-// Collapsed comments (C48): likely AI-written, or below zero karma. Mirrors the generated
-// `comments.collapsed` column, for code that holds karma it computed itself.
+// Collapsed comments (C48): below zero karma, or likely AI-written with no karma above zero (an
+// upvote from Claude or a person keeps it visible). Mirrors the generated `comments.collapsed`
+// column, for code that holds karma it computed itself.
 export function isCollapsedComment(c: { karma: number; ai_written: boolean }) {
-  return c.ai_written || c.karma < 0
+  return c.karma < 0 || (c.ai_written && c.karma <= 0)
 }
 
 export function donationKarma(amount: number, config: KarmaConfig = KARMA_CONFIG) {

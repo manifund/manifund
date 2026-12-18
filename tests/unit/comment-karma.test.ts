@@ -117,10 +117,12 @@ describe('C47 people’s votes on comments', () => {
 })
 
 describe('C48 collapsed comments', () => {
-  test('below zero karma, or likely AI-written', () => {
+  test('below zero karma, or likely AI-written with no karma above zero', () => {
     expect(isCollapsedComment({ karma: -0.5, ai_written: false })).toBe(true)
     expect(isCollapsedComment({ karma: 0, ai_written: false })).toBe(false)
-    expect(isCollapsedComment({ karma: 5, ai_written: true })).toBe(true)
+    expect(isCollapsedComment({ karma: 0, ai_written: true })).toBe(true)
+    // An upvote (Claude's, a person's, or the author's own) keeps an AI-written comment visible
+    expect(isCollapsedComment({ karma: 1, ai_written: true })).toBe(false)
   })
   test('a new account’s comment Claude downvotes is collapsed; one human upvote brings it back', () => {
     const base = {
@@ -150,7 +152,8 @@ describe('C48 collapsed comments', () => {
       inputs({
         profiles: [profile('owner'), profile('a'), profile('b')],
         projects: [project],
-        txns: [deposit('a'), deposit('b')],
+        // b has no karma, so nothing keeps their AI-written comment up
+        txns: [deposit('a')],
         comments: [
           comment('kept', 'a', { project: 'p' }),
           comment('slop', 'b', { project: 'p', ai_written: true }),
