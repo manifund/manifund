@@ -61,6 +61,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const secret = process.env.MERCURY_WEBHOOK_SECRET
   if (!secret) return res.status(503).send('Mercury webhook not configured')
 
+  // Mercury only POSTs. Anything else is a crawler or scanner that found the
+  // URL, so refuse it quietly instead of raising the signature alert.
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
+    return res.status(405).send('Method not allowed')
+  }
+
   const buf = await buffer(req)
   if (!verifySignature(buf, req.headers['mercury-signature'] as string, secret)) {
     await sendDiscordAlert('🚨 Mercury webhook signature verification failed')
