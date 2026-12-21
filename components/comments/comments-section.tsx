@@ -255,6 +255,15 @@ export function WriteComment(props: {
         setIsSubmitting(false)
         return
       }
+      // New accounts can notify only a few people a day (C49): say who won't hear about it.
+      const { notNotified } = await res.json().catch(() => ({ notNotified: [] }))
+      if (notNotified?.length) {
+        const who = notNotified.map((u: string) => `@${u}`).join(', ')
+        toast(
+          `Posted. ${who} won't be notified: accounts with under 50 karma can notify a few people a day, and mentions notify only from 20 karma.`,
+          { duration: 8000 }
+        )
+      }
       if (setReplyingTo) {
         setReplyingTo(null)
       }
