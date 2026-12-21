@@ -17,7 +17,15 @@ import { assertNotHeld } from '@/lib/account-holds'
 import { markUpdateSeen } from '@/lib/update-accountability'
 import { creditReviewIfEligible } from '@/lib/community-choice-review'
 import { COMMENT_MODERATION_ENABLED } from '@/utils/constants'
-import { denied, USER_TYPES, type CommentRow, type PostInput, type Result } from './types'
+import { DIRECT_REASONS, dailyDirectCap, limitRecipients, MENTION_KARMA } from './notify-limits'
+import {
+  denied,
+  USER_TYPES,
+  type CommentRow,
+  type PostInput,
+  type Recipient,
+  type Result,
+} from './types'
 
 export * from './types'
 
@@ -35,7 +43,7 @@ export async function post(
   input: PostInput,
   source: 'user' | 'server' = 'user',
   authorIsAdmin = false
-): Promise<Result<{ comment: CommentRow }>> {
+): Promise<Result<{ comment: CommentRow; notNotified?: string[] }>> {
   const type = input.type ?? null
   if (source === 'user' && !USER_TYPES.includes(type)) {
     return denied(400, `comments of type "${type}" can't be posted directly`)
@@ -118,14 +126,78 @@ export async function post(
   deferOrRun(async () => {
     await translateComment(comment)
   })
+  // Admins and server flows aren't limited in whom they notify (C49).
+  const exempt = source === 'server' || authorIsAdmin
   if (checkFirst) {
     deferOrRun(() => checkThenNotify(comment, author))
   } else {
-    await notify(rules, ctx, comment, parent)
+    await notify(rules, ctx, comment, parent, exempt)
     // Community Choice Reviewer bonus (F40); a held comment earns it once approved.
     deferOrRun(() => creditReviewIfEligible(comment.id))
   }
-  return { ok: true, comment }
+  // Tell the author who won't hear about it (C49). Notifications for a checked comment go out
+  // after the response, so this is the same rule applied now; a preview, never a failure.
+  let notNotified: string[] | undefined
+  if (!exempt) {
+    try {
+      notNotified = await heldBackUsernames(rules, ctx, comment, parent)
+    } catch (e) {
+      log.warn('comment.notify_preview_failed', { comment_id: comment.id, error: e })
+    }
+  }
+  return { ok: true, comment, notNotified }
+}
+
+async function heldBackUsernames(
+  rules: ReturnType<typeof rulesFor>,
+  ctx: unknown,
+  comment: CommentRow,
+  parent?: CommentRow
+) {
+  const recipients = await rules.recipients(
+    ctx,
+    comment,
+    mentionIds(comment.content as any),
+    parent
+  )
+  const { heldBack } = await limitedRecipients(recipients, comment, false)
+  if (!heldBack.length) return []
+  const { data } = await createAdminClient()
+    .from('profiles')
+    .select('username')
+    .in('id', heldBack)
+    .throwOnError()
+  return (data ?? []).map((p) => p.username)
+}
+
+// C49: drops the notifications a low-karma author may not send. exempt: admins, server flows.
+async function limitedRecipients(
+  recipients: Recipient[],
+  comment: CommentRow,
+  exempt: boolean
+): Promise<{ recipients: Recipient[]; heldBack: string[] }> {
+  if (exempt) return { recipients, heldBack: [] }
+  const admin = createAdminClient()
+  const { data: author } = await admin
+    .from('profiles')
+    .select('karma')
+    .eq('id', comment.commenter)
+    .maybeSingle()
+    .throwOnError()
+  const karma = author?.karma ?? 0
+  if (karma >= MENTION_KARMA && dailyDirectCap(karma) === Infinity) {
+    return { recipients, heldBack: [] }
+  }
+  const { data: earlier } = await admin
+    .from('notifications')
+    .select('recipient_id')
+    .eq('actor_id', comment.commenter)
+    .in('reason', DIRECT_REASONS)
+    .neq('comment_id', comment.id)
+    .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+    .throwOnError()
+  const alreadyNotified = new Set((earlier ?? []).map((n) => n.recipient_id))
+  return limitRecipients(recipients, { actorId: comment.commenter, karma, alreadyNotified })
 }
 
 // The check, then notifications if it passes (C38). Claude's vote and Pangram run alongside it
@@ -194,14 +266,20 @@ async function notify(
   rules: ReturnType<typeof rulesFor>,
   ctx: unknown,
   comment: CommentRow,
-  parent?: CommentRow
+  parent?: CommentRow,
+  exempt = false
 ) {
   try {
-    const recipients = [
+    const all = [
       ...(await rules.recipients(ctx, comment, mentionIds(comment.content as any), parent)),
       // people who follow the commenter (F4); the strongest reason wins per person (C21)
       ...(await commentFollowers(comment.commenter)),
     ]
+    // A low-karma author's mentions and daily direct notifications are limited (C49).
+    const { recipients, heldBack } = await limitedRecipients(all, comment, exempt)
+    if (heldBack.length) {
+      log.info('comment.notify_limited', { comment_id: comment.id, held_back: heldBack.length })
+    }
     await recordCommentNotifications(comment, recipients)
   } catch (e) {
     log.error('comment.notify_failed', { comment_id: comment.id, error: e })

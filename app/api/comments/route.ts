@@ -26,5 +26,8 @@ export async function POST(request: Request) {
     me.admin
   )
   if (!result.ok) return NextResponse.json({ error: result.message }, { status: result.status })
-  return NextResponse.json({ comment: result.comment }, { status: 201 })
+  return NextResponse.json(
+    { comment: result.comment, notNotified: result.notNotified ?? [] },
+    { status: 201 }
+  )
 }
