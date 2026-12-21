@@ -12,7 +12,7 @@ import { generateSigningToken, hashSigningToken, signingTokenExpiry } from '@/ut
 // usually has no Manifund account. The link is the credential; only its sha256
 // is stored.
 async function handler(req: NextRequest) {
-  const { projectId, values, signatoryEmail } = await req.json()
+  const { projectId, values, signatoryEmail, updatesCommitted } = await req.json()
   const { supabase, user } = await getUserAndClient(req)
   const project = await getProjectAndProfileById(supabase, projectId)
   if (!project || user?.id !== project.creator) {
@@ -26,6 +26,9 @@ async function handler(req: NextRequest) {
   const email = typeof signatoryEmail === 'string' ? signatoryEmail.trim() : ''
   if (!email || !email.includes('@')) {
     return new Response('Enter a valid email address for the signatory.', { status: 400 })
+  }
+  if (updatesCommitted !== true) {
+    return new Response('Please tick the box committing to progress updates.', { status: 400 })
   }
 
   const supabaseAdmin = createAdminClient()
@@ -49,6 +52,8 @@ async function handler(req: NextRequest) {
         lobbying_clause_excluded: project.lobbying,
         recipient_type: 'organization',
         ...parsed,
+        // The creator commits here, since an outside signatory signs the rest (P38).
+        updates_committed_at: new Date().toISOString(),
         // Draft rows must not carry the individual-agreement version either;
         // without this the column's default of 1 sticks when the row is new.
         version: null,

@@ -37,7 +37,9 @@ import { UserAvatarAndBadge } from '@/components/user-link'
 import { ProjectScoreFlags } from '@/components/slop-flag'
 import { formatDateUtc, formatMoneyPrecise, toSentenceCase } from '@/utils/formatting'
 import Link from 'next/link'
-import { ArrowTrendingUpIcon } from '@heroicons/react/24/outline'
+import { UPDATES_COMMITMENT_TEXT } from '@/db/grant_agreement'
+import { ArrowTrendingUpIcon, CheckIcon } from '@heroicons/react/24/outline'
+import { CheckBadgeIcon } from '@heroicons/react/20/solid'
 
 type ProjectDisplayProps = {
   project: FullProject
@@ -132,6 +134,8 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
         project.stage === 'active' ? placeholderPayouts(project, projectTxns).paidOut : null
       )
     : project.description
+  // One-to-one, so normally an object; tolerate an array in case PostgREST returns one
+  const updatesCommittedAt = [project.grant_agreements].flat()[0]?.updates_committed_at
   return (
     <div className="pb-16 pt-2 font-light">
       {userIsAdmin && (
@@ -311,6 +315,40 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
                 className="max-w-[680px] text-[15px] leading-7 text-gray-800 sm:text-base sm:leading-[1.75] prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-gray-900 prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg"
               />
             </div>
+          )}
+          {project.signed_agreement && updatesCommittedAt && (
+            // what the creator committed to when signing (P38)
+            <section className="max-w-[680px] rounded-lg border border-gray-200 bg-white p-4 text-sm">
+              <h3 className="flex items-center gap-1.5 font-medium text-gray-900">
+                <CheckBadgeIcon className="h-5 w-5 text-emerald-600" aria-hidden />
+                Signed commitment to progress updates
+              </h3>
+              <p className="mt-1 text-gray-500">
+                When signing the{' '}
+                <Link
+                  href={`/projects/${project.slug}/agreement`}
+                  className="underline decoration-gray-300 hover:text-gray-700"
+                >
+                  grant agreement
+                </Link>{' '}
+                on{' '}
+                {formatDateUtc(updatesCommittedAt, {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+                , {project.profiles.full_name} checked this box:
+              </p>
+              <div className="mt-3 flex gap-3 rounded-md bg-gray-50 p-3 text-gray-700">
+                <span
+                  className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded bg-orange-500 text-white"
+                  aria-label="Checked"
+                >
+                  <CheckIcon className="h-3 w-3" strokeWidth={3} aria-hidden />
+                </span>
+                <span>{UPDATES_COMMITMENT_TEXT}</span>
+              </div>
+            </section>
           )}
           <div id="tabs" className="scroll-mt-0">
             {tabs}
