@@ -215,11 +215,16 @@ export function allowanceGiftError(
 }
 
 // Funds the viewer can give as in the donate box: those they administer (F2), plus Community Choice when they hold
-// an allowance there (F14), listed first so the box starts on it while the round is open.
+// an allowance there (F14), listed first so the box starts on it. Once the round closes, nobody is offered
+// Community Choice, its admins included (F18).
 export async function getDonateBoxFunds(
   supabase: SupabaseClient,
   userId: string
 ): Promise<GivingFund[]> {
+  if (!isRoundOpen()) {
+    const funds = await getGivingFunds(supabase, userId)
+    return funds.filter((g) => g.fund.username !== CC_FUND_USERNAME)
+  }
   const [adminFunds, cc] = await Promise.all([
     getGivingFunds(supabase, userId),
     getAllowanceFund(supabase, userId),
