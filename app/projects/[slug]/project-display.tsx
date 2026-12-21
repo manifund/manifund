@@ -38,7 +38,8 @@ import { ProjectScoreFlags } from '@/components/slop-flag'
 import { formatDateUtc, formatMoneyPrecise, toSentenceCase } from '@/utils/formatting'
 import Link from 'next/link'
 import { UPDATES_COMMITMENT_TEXT } from '@/db/grant_agreement'
-import { ArrowTrendingUpIcon } from '@heroicons/react/24/outline'
+import { ArrowTrendingUpIcon, CheckIcon } from '@heroicons/react/24/outline'
+import { CheckBadgeIcon } from '@heroicons/react/20/solid'
 
 type ProjectDisplayProps = {
   project: FullProject
@@ -317,20 +318,37 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
           )}
           {project.signed_agreement && updatesCommittedAt && (
             // what the creator committed to when signing (P38)
-            <figure className="max-w-[680px] border-l-2 border-emerald-500 pl-4 text-sm text-gray-700">
-              <p className="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase">
-                Commitment to progress updates
-              </p>
-              <blockquote>&ldquo;{UPDATES_COMMITMENT_TEXT}&rdquo;</blockquote>
-              <figcaption className="mt-1 text-gray-500">
-                &mdash; {project.profiles.full_name},{' '}
+            <section className="max-w-[680px] rounded-lg border border-gray-200 bg-white p-4 text-sm">
+              <h3 className="flex items-center gap-1.5 font-medium text-gray-900">
+                <CheckBadgeIcon className="h-5 w-5 text-emerald-600" aria-hidden />
+                Signed commitment to progress updates
+              </h3>
+              <p className="mt-1 text-gray-500">
+                When signing the{' '}
+                <Link
+                  href={`/projects/${project.slug}/agreement`}
+                  className="underline decoration-gray-300 hover:text-gray-700"
+                >
+                  grant agreement
+                </Link>{' '}
+                on{' '}
                 {formatDateUtc(updatesCommittedAt, {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',
                 })}
-              </figcaption>
-            </figure>
+                , {project.profiles.full_name} checked this box:
+              </p>
+              <div className="mt-3 flex gap-3 rounded-md bg-gray-50 p-3 text-gray-700">
+                <span
+                  className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded bg-orange-500 text-white"
+                  aria-label="Checked"
+                >
+                  <CheckIcon className="h-3 w-3" strokeWidth={3} aria-hidden />
+                </span>
+                <span>{UPDATES_COMMITMENT_TEXT}</span>
+              </div>
+            </section>
           )}
           <div id="tabs" className="scroll-mt-0">
             {tabs}

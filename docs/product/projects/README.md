@@ -163,7 +163,8 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
   at least every 3 months (`UPDATES_COMMITMENT_TEXT`, saved as `grant_agreements.updates_committed_at`). It's
   required to sign, and the creator ticks it before sending the agreement to an outside signatory too, since they're
   the one who posts.
-  Once signed, the project page quotes it under the description, with the creator's name and the date. Only
+  Once signed, the project page shows it under the description as the box they checked, with their name, the
+  date and a link to the agreement. Only
   agreements from 21 December 2026 have it; it shows even if updates are later made optional (P28).
 
 ## Record of what was agreed
