@@ -34,6 +34,11 @@ type GrantAgreementRow = Omit<
   recipient_entity_class: RecipientEntityClass | null
 }
 
+// What the creator ticks when signing or sending the agreement for signature, and what the
+// project page then quotes (P38). Clause 4.2 already says this; the box makes sure they've read it.
+export const UPDATES_COMMITMENT_TEXT =
+  'I understand that transparent progress updates are an important condition of receiving this grant. I commit to posting a public update on this page at least every 3 months, starting when the grant is approved and ending when the project is complete.'
+
 export type GrantAgreement = GrantAgreementRow & {
   profiles: { full_name: string; username: string }
 }

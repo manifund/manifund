@@ -17,7 +17,7 @@ import { parseOrgValues, type GrantAgreement } from '@/db/grant_agreement'
 // is someone else, the creator never lands here — see
 // send-agreement-for-signature.ts and sign-grant-agreement-external.ts.
 async function handler(req: NextRequest) {
-  const { projectId, recipientType, values, authorityAttested } = await req.json()
+  const { projectId, recipientType, values, authorityAttested, updatesCommitted } = await req.json()
   const { supabase, user } = await getUserAndClient(req)
   const project = await getProjectAndProfileById(supabase, projectId)
   if (!project || user?.id !== project.creator) {
@@ -36,6 +36,9 @@ async function handler(req: NextRequest) {
         status: 400,
       }
     )
+  }
+  if (updatesCommitted !== true) {
+    return new Response('Please tick the box committing to progress updates.', { status: 400 })
   }
 
   // Writes go through the service role: grant_agreement_private is RLS-locked
@@ -89,6 +92,7 @@ async function handler(req: NextRequest) {
     agreementColumns: parsed
       ? {
           recipient_type: 'organization',
+          updates_committed_at: signedAt,
           ...parsed,
           signatory_authority_attested: true,
           org_agreement_version: CURRENT_ORG_AGREEMENT_VERSION,
@@ -96,6 +100,7 @@ async function handler(req: NextRequest) {
         }
       : {
           recipient_type: 'individual',
+          updates_committed_at: signedAt,
           recipient_name: project.profiles.full_name,
           signatory_name: project.profiles.full_name,
           version: CURRENT_AGREEMENT_VERSION,

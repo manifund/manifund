@@ -37,6 +37,7 @@ import { UserAvatarAndBadge } from '@/components/user-link'
 import { ProjectScoreFlags } from '@/components/slop-flag'
 import { formatDateUtc, formatMoneyPrecise, toSentenceCase } from '@/utils/formatting'
 import Link from 'next/link'
+import { UPDATES_COMMITMENT_TEXT } from '@/db/grant_agreement'
 import { ArrowTrendingUpIcon } from '@heroicons/react/24/outline'
 
 type ProjectDisplayProps = {
@@ -132,6 +133,8 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
         project.stage === 'active' ? placeholderPayouts(project, projectTxns).paidOut : null
       )
     : project.description
+  // One-to-one, so normally an object; tolerate an array in case PostgREST returns one
+  const updatesCommittedAt = [project.grant_agreements].flat()[0]?.updates_committed_at
   return (
     <div className="pb-16 pt-2 font-light">
       {userIsAdmin && (
@@ -311,6 +314,23 @@ function ProjectDisplayInner(props: ProjectDisplayProps) {
                 className="max-w-[680px] text-[15px] leading-7 text-gray-800 sm:text-base sm:leading-[1.75] prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-gray-900 prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg"
               />
             </div>
+          )}
+          {project.signed_agreement && updatesCommittedAt && (
+            // what the creator committed to when signing (P38)
+            <figure className="max-w-[680px] border-l-2 border-emerald-500 pl-4 text-sm text-gray-700">
+              <p className="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase">
+                Commitment to progress updates
+              </p>
+              <blockquote>&ldquo;{UPDATES_COMMITMENT_TEXT}&rdquo;</blockquote>
+              <figcaption className="mt-1 text-gray-500">
+                &mdash; {project.profiles.full_name},{' '}
+                {formatDateUtc(updatesCommittedAt, {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </figcaption>
+            </figure>
           )}
           <div id="tabs" className="scroll-mt-0">
             {tabs}

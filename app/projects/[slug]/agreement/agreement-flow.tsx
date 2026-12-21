@@ -6,6 +6,7 @@ import { Row } from '@/components/layout/row'
 import {
   orgValuesFromAgreement,
   parseOrgValues,
+  UPDATES_COMMITMENT_TEXT,
   type GrantAgreement,
   type OrgAgreementValues,
   type RecipientType,
@@ -66,6 +67,7 @@ export function AgreementFlow(props: {
   )
   const [signatoryEmail, setSignatoryEmail] = useState(initialSignatoryEmail ?? '')
   const [attested, setAttested] = useState(false)
+  const [committed, setCommitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -98,7 +100,12 @@ export function AgreementFlow(props: {
   }
 
   async function signIndividual() {
-    if (await post('/api/sign-grant-agreement', { projectId: project.id })) {
+    if (
+      await post('/api/sign-grant-agreement', {
+        projectId: project.id,
+        updatesCommitted: committed,
+      })
+    ) {
       router.push(`/projects/${project.slug}`)
     }
   }
@@ -122,7 +129,13 @@ export function AgreementFlow(props: {
       setError(problem)
       return
     }
-    if (await post('/api/sign-grant-agreement', { ...orgPayload, authorityAttested: true })) {
+    if (
+      await post('/api/sign-grant-agreement', {
+        ...orgPayload,
+        authorityAttested: true,
+        updatesCommitted: committed,
+      })
+    ) {
       router.push(`/projects/${project.slug}`)
     }
   }
@@ -133,7 +146,12 @@ export function AgreementFlow(props: {
       setError(problem)
       return
     }
-    if (await post('/api/send-agreement-for-signature', orgPayload)) {
+    if (
+      await post('/api/send-agreement-for-signature', {
+        ...orgPayload,
+        updatesCommitted: committed,
+      })
+    ) {
       router.refresh()
     }
   }
@@ -219,8 +237,9 @@ export function AgreementFlow(props: {
                 again will invalidate the old link.
               </div>
             )}
+            <UpdatesCommitmentCheckbox checked={committed} onChange={setCommitted} />
             <Row className="justify-center">
-              <Button onClick={sendForSignature} loading={isSubmitting}>
+              <Button onClick={sendForSignature} loading={isSubmitting} disabled={!committed}>
                 {tokenSentTo ? 'Resend signing link' : 'Send for signature'}
               </Button>
             </Row>
@@ -255,11 +274,12 @@ export function AgreementFlow(props: {
                 </label>
               </div>
             </Row>
+            <UpdatesCommitmentCheckbox checked={committed} onChange={setCommitted} />
             <Row className="mb-10 justify-center">
               <Button
                 onClick={isOrg ? signAsOrg : signIndividual}
                 loading={isSubmitting}
-                disabled={!attested}
+                disabled={!attested || !committed}
               >
                 Submit signature
               </Button>
@@ -280,6 +300,30 @@ export function AgreementFlow(props: {
         </div>
       </Col>
     </Col>
+  )
+}
+
+// Ticked by the creator alongside signing, or before sending the agreement to an outside
+// signatory: they're the one who posts the updates (P38).
+function UpdatesCommitmentCheckbox(props: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <Row>
+      <Checkbox
+        id="updates-commitment"
+        name="updates-commitment"
+        checked={props.checked}
+        onChange={(event) => props.onChange(event.target.checked)}
+      />
+      <label
+        htmlFor="updates-commitment"
+        className="ml-3 text-sm leading-6 font-medium text-gray-900"
+      >
+        {UPDATES_COMMITMENT_TEXT}
+      </label>
+    </Row>
   )
 }
 
