@@ -812,6 +812,7 @@ export type Database = {
           signatory_name: string | null
           signed_at: string | null
           signed_off_site: boolean
+          updates_committed_at: string | null
           version: number | null
         }
         Insert: {
@@ -835,6 +836,7 @@ export type Database = {
           signatory_name?: string | null
           signed_at?: string | null
           signed_off_site?: boolean
+          updates_committed_at?: string | null
           version?: number | null
         }
         Update: {
@@ -858,6 +860,7 @@ export type Database = {
           signatory_name?: string | null
           signed_at?: string | null
           signed_off_site?: boolean
+          updates_committed_at?: string | null
           version?: number | null
         }
         Relationships: [
