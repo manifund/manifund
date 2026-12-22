@@ -1145,9 +1145,9 @@ export default function AisFunderBulletinPage() {
                       reducing AI x-risk. Jaan Tallinn&apos;s priorities include efforts to restrict
                       AI—datacenter certifications, speed limits, liability laws, labeling
                       requirements, veto committees, and off-switches—as well as constructive
-                      efforts to set examples for the positive use of AI—collective intelligence, AI
-                      healthtech, protective moralities, guaranteed-safe AI, and hardware-level
-                      controls.
+                      efforts to set examples for the positive use of AI—AI assistance for human
+                      intelligence, AI healthcare tech, positive moralities, safety specs for AI,
+                      and hardware-level AI controls.
                     </li>
                   </ul>
                 </li>
@@ -1358,7 +1358,9 @@ export default function AisFunderBulletinPage() {
                       — Eliezer Yudkowsky, Elizabeth Van Nostrand, Lowe Lundin (who also heads the
                       Transformative AI Fund, below), Nate Soares, Nathan Young, Oliver Habryka,
                       Richard Ngo, Robert Mushkatblat, Scott Siskind (who writes as Scott
-                      Alexander), Stuart Buck and Zvi Mowshowitz
+                      Alexander), Stuart Buck and Zvi Mowshowitz. Others who don&apos;t publish
+                      their orders include Yafah Edelman, Caleb Parikh, Tsvi Benson-Tilsen and Zach
+                      Stein-Perlman
                     </li>
                   </ul>
                 </li>
