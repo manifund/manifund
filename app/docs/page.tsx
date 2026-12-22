@@ -5,7 +5,7 @@ import { ProjectOutline } from '@/app/projects/[slug]/project-outline'
 import { CodeBlock } from './code-block'
 
 export const metadata: Metadata = {
-  title: 'API & MCP',
+  title: 'MCP & API',
   description: 'Manifund makes all of our data public, for developers and LLMs alike.',
   alternates: { canonical: '/docs' },
 }
@@ -223,7 +223,7 @@ export default function ApiDocsPage() {
         <div className="min-w-0">
           <header className="xl:border-b xl:border-gray-200 xl:pb-6">
             <h1 className="text-2xl font-medium leading-tight tracking-tight text-gray-900 sm:text-[32px] sm:leading-[1.15]">
-              Manifund API
+              MCP &amp; API
             </h1>
             <p className="mt-2 max-w-[640px] text-pretty text-base leading-normal text-gray-600 sm:text-lg">
               Manifund makes all of our data public, for developers and LLMs alike. Our endpoints
