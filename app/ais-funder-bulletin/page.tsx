@@ -37,8 +37,8 @@ const AT_A_GLANCE: Row[] = [
   {
     name: 'Coefficient Giving',
     href: 'https://coefficientgiving.org/',
-    donated2025: { v: '$409M', n: 1 },
-    grants2025: { v: '232', n: 2 },
+    donated2025: { v: '$447M', n: 1 },
+    grants2025: { v: '231', n: 2 },
     expected2026: { v: '$1B', n: 3 },
     fte: '75',
     generalApps: false,
@@ -182,16 +182,19 @@ const AT_A_GLANCE: Row[] = [
 // is the plain-text version shown in the hover tooltip on each superscript marker.
 const NOTES: { node: React.ReactNode; text: string }[] = [
   {
-    text: "Using the public grants lists on the fund pages under https://coefficientgiving.org/funds for the Navigating Transformative AI Fund ($324.3M in 2025) and the GCR Opportunities Fund ($85.0M), totalling $409.3M as of October 15, 2026. In the two weeks to October 1, 2026 the GCR Opportunities figure fell from $97.0M, so grants appear to get re-dated or reclassified as well as added. I don't know what the total of nonpublic AIS grants was; their 2025 letter from the CEO says they directed over $1B across all cause areas in 2025.",
+    text: "Using the public grants lists on the fund pages under https://coefficientgiving.org/funds, read through Trace's copy of the index behind them (https://github.com/manifund/trace/blob/main/data/coefficient-grants.json), for the Navigating Transformative AI Fund ($362.1M in 2025) and the GCR Opportunities Fund ($85.0M), totalling $447.1M as of December 22, 2026. Past grants get revised as well as added: in November 2026 their 2025 Redwood Research grant went from $36.6M to $72.9M. I don't know what the total of nonpublic AIS grants was; their 2025 letter from the CEO says they directed over $1B across all cause areas in 2025.",
     node: (
       <>
         Using the public grants lists on the fund pages under{' '}
-        <A href="https://coefficientgiving.org/funds">https://coefficientgiving.org/funds</A>
-        &nbsp;for the Navigating Transformative AI Fund ($324.3M in 2025) and the GCR Opportunities
-        Fund ($85.0M), totalling $409.3M as of October 15, 2026. In the two weeks to October 1, 2026
-        the GCR Opportunities figure fell from $97.0M, so grants appear to get re-dated or
-        reclassified as well as added. I don&apos;t know what the total of nonpublic AIS grants was;
-        their{' '}
+        <A href="https://coefficientgiving.org/funds">https://coefficientgiving.org/funds</A>, read
+        through{' '}
+        <A href="https://github.com/manifund/trace/blob/main/data/coefficient-grants.json">
+          Trace&apos;s copy
+        </A>{' '}
+        of the index behind them, for the Navigating Transformative AI Fund ($362.1M in 2025) and
+        the GCR Opportunities Fund ($85.0M), totalling $447.1M as of December 22, 2026. Past grants
+        get revised as well as added: in November 2026 their 2025 Redwood Research grant went from
+        $36.6M to $72.9M. I don&apos;t know what the total of nonpublic AIS grants was; their{' '}
         <A href="https://coefficientgiving.org/research/2025-letter-from-the-ceo/">
           2025 letter from the CEO
         </A>{' '}
@@ -200,15 +203,14 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
     ),
   },
   {
-    text: 'Filtering the grants list on each fund page under https://coefficientgiving.org/funds by year gives 189 grants in 2025 for the Navigating Transformative AI Fund and 43 for the GCR Opportunities Fund. These counts still grow as back-dated grants are published: over the two weeks to October 15, 2026 the GCR Opportunities 2026 count went from 12 grants ($45.1M) to 13 ($46.3M), while the Navigating Transformative AI 2026 count held at 75.',
+    text: 'Filtering the grants list on each fund page under https://coefficientgiving.org/funds by year gives 188 grants in 2025 for the Navigating Transformative AI Fund and 43 for the GCR Opportunities Fund, as of December 22, 2026. These counts change as back-dated grants are published and duplicate listings merged.',
     node: (
       <>
         Filtering the grants list on each fund page under{' '}
         <A href="https://coefficientgiving.org/funds">https://coefficientgiving.org/funds</A> by
-        year gives 189 grants in 2025 for the Navigating Transformative AI Fund and 43 for the GCR
-        Opportunities Fund. These counts still grow as back-dated grants are published: over the two
-        weeks to October 15, 2026 the GCR Opportunities 2026 count went from 12 grants ($45.1M) to
-        13 ($46.3M), while the Navigating Transformative AI 2026 count held at 75.
+        year gives 188 grants in 2025 for the Navigating Transformative AI Fund and 43 for the GCR
+        Opportunities Fund, as of December 22, 2026. These counts change as back-dated grants are
+        published and duplicate listings merged.
       </>
     ),
   },
@@ -711,22 +713,19 @@ export default function AisFunderBulletinPage() {
                     </li>
                     <li>grant sizes: $12k to $160m</li>
                     <li>
-                      number of grants: the Navigating Transformative AI Fund lists 189 in 2025
-                      ($324.3m) and 75 so far in 2026 ($240.6m); the GCR Opportunities Fund lists 43
-                      ($85.0m) and 13 ($46.3m)
+                      number of grants: the Navigating Transformative AI Fund lists 188 in 2025
+                      ($362.1m) and 76 so far in 2026 ($291.3m); the GCR Opportunities Fund lists 43
+                      ($85.0m) and 14 ($68.2m)
                     </li>
                     <li>
                       note that the public grants database understates their AI giving: their $160m
-                      grant to Resolution, announced in July 2026, does not appear in it, and nor do
-                      the Redwood Research grant of more than $70m over two years or the $10m for an
-                      institute being established by Fields Medallist Jacob Tsimerman, both named in
-                      their September 2026 scaling post. In September 2026 they said they committed{' '}
+                      grant to Resolution, announced in July 2026, does not appear in it, and nor
+                      does the $10m for an institute being established by Fields Medallist Jacob
+                      Tsimerman, named in their{' '}
                       <A href="https://coefficientgiving.org/research/were-urgently-scaling-our-work-on-ai-and-biosecurity/">
-                        $351m
-                      </A>{' '}
-                      across technical AI safety, security, and fieldbuilding in 2025 — more than
-                      the $324.3m the database shows for the whole Navigating Transformative AI
-                      Fund.
+                        September 2026 scaling post
+                      </A>
+                      .
                     </li>
                     <li>
                       staff: 217 total. 43 of the 119 staff working on grants are on AI-focused

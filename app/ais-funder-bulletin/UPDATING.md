@@ -40,10 +40,15 @@ file, open a PR, and merging deploys it.
 - **Sites that block automated fetches:** `coefficientgiving.org` returns HTTP 403 to
   scripted clients (Cloudflare), and `mercor.com` does the same; `forum.effectivealtruism.org`
   and `lesswrong.com` rate-limit with 429. None of these is a dead link. Forum posts can be
-  read through the `ea.greaterwrong.com` / `greaterwrong.com` mirrors. For Coefficient, a
-  search restricted to the domain can recover page text, but it cannot run the grants-list
-  year filter, so their 2025/2026 totals and counts may be unverifiable in a given run — in
-  that case leave those figures and their footnote as-of dates alone rather than bumping them.
+  read through the `ea.greaterwrong.com` / `greaterwrong.com` mirrors. For Coefficient's grant
+  figures, use Trace: `data/coefficient-grants.json` in https://github.com/manifund/trace
+  is a weekly copy of the public Algolia index behind the fund pages' grant lists, one entry
+  per grant with `areas`, `year` and `amount`. Count entries whose `areas` include
+  "Navigating Transformative AI" or "Global Catastrophic Risks Opportunities", grouped by
+  `year`; this reproduces the fund pages' year filter. Don't use the totals on
+  trace.manifund.org itself: they split multi-year grants across years and file each grant
+  under its first area only. Trace's `scripts/fetch-coefficient.ts` shows how to query the
+  live index if the copy is stale.
 
 ## Writing style
 
