@@ -37,6 +37,19 @@ file, open a PR, and merging deploys it.
   unknown values are `'—'`; always state years explicitly in prose (e.g.
   "in 2025", not "last year").
 
+- **Sites that block automated fetches:** `coefficientgiving.org` returns HTTP 403 to
+  scripted clients (Cloudflare), and `mercor.com` does the same; `forum.effectivealtruism.org`
+  and `lesswrong.com` rate-limit with 429. None of these is a dead link. Forum posts can be
+  read through the `ea.greaterwrong.com` / `greaterwrong.com` mirrors. For Coefficient's grant
+  figures, use Trace: `data/coefficient-grants.json` in https://github.com/manifund/trace
+  is a weekly copy of the public Algolia index behind the fund pages' grant lists, one entry
+  per grant with `areas`, `year` and `amount`. Count entries whose `areas` include
+  "Navigating Transformative AI" or "Global Catastrophic Risks Opportunities", grouped by
+  `year`; this reproduces the fund pages' year filter. Don't use the totals on
+  trace.manifund.org itself: they split multi-year grants across years and file each grant
+  under its first area only. Trace's `scripts/fetch-coefficient.ts` shows how to query the
+  live index if the copy is stale.
+
 ## Writing style
 
 The bulletin is an overview, not a research report. Readers who want detail
@@ -91,9 +104,11 @@ For each funder:
   claimed.
 - **Make changes consistently in both the At-a-glance table and the funder
   profiles** whenever both apply.
-- **Round extrapolated or derived dollar figures in the At-a-glance table to
-  the nearest million** (e.g. $8.44M → $8M). Keep the precise figure in the
-  footnote.
+- **Keep At-a-glance dollar figures coarse.** The table is a rough summary, so
+  round every dollar cell, exact or estimated, to the nearest million (e.g.
+  $45.1M → $45M, $8.44M → $8M). Use one decimal only below $2M (e.g. $0.2M,
+  $1.2M). Put the precise figure in the footnote. Don't change a cell just
+  because the underlying figure moved within its rounding.
 - Refresh "Recent updates" bullets with notable grants or announcements, and
   "Get involved" with current job openings. Keep only updates from roughly the
   last month; delete older bullets, and drop the "Recent updates" section
@@ -120,6 +135,8 @@ Funder list with primary URLs (update this list too if funders change):
   (you can get the exact funding numbers from https://manifund.org/about)
 - BlueDot Impact — https://bluedot.org/
 - Long-Term Future Fund (LTFF) — https://funds.effectivealtruism.org/funds/far-future
+- AI Risk Mitigation Fund (ARM Fund) — https://www.airiskfund.com/ (grants: https://www.airiskfund.com/grants;
+  count only the grants tagged with a distribution month, not the older LTFF examples listed alongside)
 
 ## Editing rules
 
