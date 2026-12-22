@@ -182,8 +182,8 @@ const AT_A_GLANCE: Row[] = [
     donated2025: { v: '—', n: 27 },
     grants2025: { v: '—', n: 27 },
     expected2026: { v: '$2M', n: 27 },
-    fte: '<3',
-    generalApps: false,
+    fte: '1',
+    generalApps: true,
     openRfps: false,
     donations: true,
   },
@@ -2158,12 +2158,11 @@ export default function AisFunderBulletinPage() {
                   Get involved:
                   <ul>
                     <li>
-                      Apply for funding: their{' '}
-                      <A href="https://www.airiskfund.com/apply">apply page</A> says they have no
-                      set date for open applications and fund opportunities they find themselves;
-                      you can pitch a project to info@airiskfund.com. Applying to{' '}
-                      <A href="https://www.lightconecommons.com/">Lightcone Commons</A> reaches the
-                      evaluators they back.
+                      Apply for funding: apply to{' '}
+                      <A href="https://www.lightconecommons.com/">Lightcone Commons</A>, which
+                      reaches the evaluators they back. Their own{' '}
+                      <A href="https://www.airiskfund.com/apply">apply page</A> takes no open
+                      applications, but you can pitch a project to info@airiskfund.com.
                     </li>
                     <li>
                       Donate: through their <A href="https://www.airiskfund.com/">website</A>, or{' '}
