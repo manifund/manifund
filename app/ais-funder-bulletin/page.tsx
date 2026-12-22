@@ -148,7 +148,7 @@ const AT_A_GLANCE: Row[] = [
     href: 'https://www.gtr-foundation.org/gtr-ai-safety-fund',
     donated2025: { v: '—' },
     grants2025: { v: '—' },
-    expected2026: { v: '~$10M', n: 21 },
+    expected2026: { v: '$10M', n: 21 },
     fte: '2',
     generalApps: false,
     openRfps: false,
