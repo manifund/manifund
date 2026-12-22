@@ -1,8 +1,35 @@
-'use client'
-import Link from 'next/link'
-import Image from 'next/image'
-import React from 'react'
+import type { Metadata } from 'next'
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline'
+import { SectionNav } from '@/components/section-nav'
+import { ProjectOutline } from '@/app/projects/[slug]/project-outline'
+import { CodeBlock } from './code-block'
+
+export const metadata: Metadata = {
+  title: 'API & MCP',
+  description: 'Manifund makes all of our data public, for developers and LLMs alike.',
+  alternates: { canonical: '/docs' },
+}
+
+const MCP_TOOLS = [
+  {
+    name: 'search_projects',
+    desc: 'Semantic or keyword search over projects, with quality signals (score, votes, comments, funding)',
+  },
+  {
+    name: 'recommend_projects',
+    desc: "Fundable projects ranked against a donor's interests, quality, and urgency",
+  },
+  {
+    name: 'get_project',
+    desc: 'Full project details: funding, score, donations, recent comments, similar projects',
+  },
+  { name: 'get_comments', desc: 'Full comment thread on a project, as markdown' },
+  { name: 'search_users', desc: 'Find user profiles by name or username' },
+  { name: 'get_user', desc: 'Profile with balance, projects, and recent transactions' },
+  { name: 'get_user_balances', desc: 'Current USD balances for a set of users' },
+  { name: 'get_txns', desc: 'Money transactions by user, project, type, or date range' },
+  { name: 'list_causes', desc: 'Cause areas for filtering' },
+]
 
 const apis = [
   {
@@ -174,194 +201,180 @@ const apis = [
   },
 ]
 
+// Phones and tablets get the sticky section bar; from xl the outline in the rail takes over.
+const SECTIONS = [
+  { id: 'mcp', label: 'MCP server' },
+  ...apis.map((api) => ({ id: api.id, label: api.name })),
+]
+
+const H2 = 'text-2xl font-medium tracking-tight text-gray-900'
+const H3 = 'text-xl font-medium tracking-tight text-gray-900'
+const H4 = 'text-base font-medium text-gray-900'
+// Room for the section bar where there is one. Important, because the outline adds its own scroll-mt-6.
+const ANCHOR = '!scroll-mt-16 xl:!scroll-mt-6'
+const PROSE = 'text-pretty text-[15px] leading-7 text-gray-800 sm:text-base sm:leading-[1.75]'
+
+// Laid out like a project page: header and body in one column, the outline in a sticky rail beside them.
+// The outline lists the body's h2s and h3s, so labels inside a section are h4s.
 export default function ApiDocsPage() {
   return (
-    <div className="flex min-h-screen bg-gray-50 text-gray-900">
-      {/* Sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-56 border-r bg-white p-6 md:block">
-        <div className="mb-8 flex items-center gap-2">
-          <span className="text-lg tracking-tight">
-            <Image
-              src="/SolidOrangeManifox.png"
-              alt="Manifox"
-              width={24}
-              height={24}
-              className="mr-2 inline-block"
-            />
-            Manifund API
-          </span>
-        </div>
-        <nav className="space-y-2">
-          <a
-            href="#mcp"
-            className="block w-full rounded px-3 text-left text-gray-700 transition hover:bg-orange-50 hover:text-orange-600"
-          >
-            MCP server
-          </a>
-          {apis.map((a) => (
-            <a
-              key={a.id}
-              href={`#${a.id}`}
-              className="block w-full rounded px-3 text-left text-gray-700 transition hover:bg-orange-50 hover:text-orange-600"
-            >
-              {a.name}
-            </a>
-          ))}
-        </nav>
-      </aside>
+    <div className="p-4">
+      <div className="grid grid-cols-1 pb-16 pt-2 font-light xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-x-12">
+        <div className="min-w-0">
+          <header className="xl:border-b xl:border-gray-200 xl:pb-6">
+            <h1 className="text-2xl font-medium leading-tight tracking-tight text-gray-900 sm:text-[32px] sm:leading-[1.15]">
+              Manifund API
+            </h1>
+            <p className="mt-2 max-w-[640px] text-pretty text-base leading-normal text-gray-600 sm:text-lg">
+              Manifund makes all of our data public, for developers and LLMs alike. Our endpoints
+              are open and require no authentication.
+            </p>
+            <p className="mt-4 text-sm text-gray-600">
+              Need help, or want to show off something cool? Find us on{' '}
+              <a
+                href="https://discord.gg/ZGsDMWSA5Q"
+                className="text-orange-600 underline decoration-orange-300 hover:decoration-orange-600"
+              >
+                Discord
+              </a>
+              !
+            </p>
+          </header>
+          <SectionNav className="mt-4 xl:hidden" sections={SECTIONS} />
 
-      {/* Main content */}
-      <main className="flex-1 px-4 py-10 md:ml-56 md:px-12 lg:px-24">
-        <div className="max-w-2xl">
-          <h1 className="mb-8 flex items-center gap-2 text-3xl tracking-tight">
-            <Image
-              src="/SolidOrangeManifox.png"
-              alt="Manifox"
-              width={32}
-              height={32}
-              className="inline-block"
-            />
-            Manifund API
-          </h1>
-          <p className="mb-10 text-gray-600">
-            Manifund makes all of our data public, for developers and LLMs alike. Our endpoints are
-            open and require no authentication.
-            <br />
-            <br />
-            Need help, or want to show off something cool? Find us on{' '}
-            <Link href="https://discord.gg/ZGsDMWSA5Q" className="text-orange-600 underline">
-              Discord
-            </Link>
-            !
-          </p>
-          <section id="mcp" className="scroll-mt-24 py-24">
-            <div className="mb-8">
-              <h2 className="mb-2 text-3xl text-gray-900">MCP server</h2>
-              <span className="mr-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs font-semibold text-orange-600">
-                MCP
-              </span>
-              <span className="font-mono text-sm text-gray-700">https://manifund.org/api/mcp</span>
-            </div>
-            <p className="mb-6 whitespace-pre-wrap text-gray-600">
-              Allow agents and LLMs to interact with Manifund's data.The server exposes tools for
-              searching projects semantically (&quot;AI safety video projects&quot;), recommending
-              projects to donors based on their interests, reading comment threads, looking up
-              users, and querying donations and balances — so an AI assistant can answer questions
-              like &quot;which projects about forecasting got funded this year?&quot; or
-              &quot;recommend 10 projects I&apos;d like&quot; on its own.
-            </p>
-            <h3 className="mb-2 mt-6 font-semibold text-gray-900">Tools</h3>
-            <table className="mb-8 w-full overflow-hidden rounded border text-sm">
-              <tbody>
-                {[
-                  [
-                    'search_projects',
-                    'Semantic or keyword search over projects, with quality signals (score, votes, comments, funding)',
-                  ],
-                  [
-                    'recommend_projects',
-                    "Fundable projects ranked against a donor's interests, quality, and urgency",
-                  ],
-                  [
-                    'get_project',
-                    'Full project details: funding, score, donations, recent comments, similar projects',
-                  ],
-                  ['get_comments', 'Full comment thread on a project, as markdown'],
-                  ['search_users', 'Find user profiles by name or username'],
-                  ['get_user', 'Profile with balance, projects, and recent transactions'],
-                  ['get_user_balances', 'Current USD balances for a set of users'],
-                  ['get_txns', 'Money transactions by user, project, type, or date range'],
-                  ['list_causes', 'Cause areas for filtering'],
-                ].map(([name, desc]) => (
-                  <tr key={name} className="border-t first:border-t-0">
-                    <td className="p-2 font-mono">{name}</td>
-                    <td className="p-2 text-gray-600">{desc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <h3 className="mb-2 font-semibold text-gray-900">Connecting</h3>
-            <p className="mb-2 text-sm text-gray-600">
-              On claude.ai or Claude Cowork: Settings → Connectors → Add custom connector, with the
-              URL above.
-              <br />
-              <br />
-              From Claude Code:
-            </p>
-            <pre className="mb-4 overflow-x-auto rounded border border-orange-100 bg-orange-50 p-3 text-xs">
-              <code>claude mcp add --transport http manifund https://manifund.org/api/mcp</code>
-            </pre>
-            <p className="mb-2 text-sm text-gray-600">
-              For clients that only support stdio servers, use{' '}
-              <span className="font-mono">mcp-remote</span>:
-            </p>
-            <pre className="mb-8 overflow-x-auto rounded border border-orange-100 bg-orange-50 p-3 text-xs">
-              <code>{`{
+          <div id="docs-content" className="flex max-w-[680px] flex-col gap-16 pt-8">
+            <section className="flex flex-col gap-5">
+              <h2 id="mcp" className={`${H2} ${ANCHOR}`}>
+                MCP server
+              </h2>
+              <CodeBlock code="https://manifund.org/api/mcp" />
+              <p className={PROSE}>
+                Allow agents and LLMs to interact with Manifund&apos;s data. The server exposes
+                tools for searching projects semantically (&quot;AI safety video projects&quot;),
+                recommending projects to donors based on their interests, reading comment threads,
+                looking up users, and querying donations and balances, so an AI assistant can answer
+                questions like &quot;which projects about forecasting got funded this year?&quot; or
+                &quot;recommend 10 projects I&apos;d like&quot; on its own.
+              </p>
+              <h3 id="mcp-connect" className={`${H3} ${ANCHOR} mt-3`}>
+                Connecting
+              </h3>
+              <p className={PROSE}>
+                On claude.ai or Claude Cowork: Settings → Connectors → Add custom connector, with
+                the URL above.
+              </p>
+              <p className={PROSE}>From Claude Code:</p>
+              <CodeBlock code="claude mcp add --transport http manifund https://manifund.org/api/mcp" />
+              <p className={PROSE}>
+                For clients that only support stdio servers, use <Code>mcp-remote</Code>:
+              </p>
+              <CodeBlock
+                code={`{
   "mcpServers": {
     "manifund": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "https://manifund.org/api/mcp"]
     }
   }
-}`}</code>
-            </pre>
-          </section>
-          {apis.map((api) => (
-            <section key={api.id} id={api.id} className="scroll-mt-24 py-24">
-              <div className="mb-8">
-                <h2 className="mb-2 text-3xl text-gray-900">{api.name}</h2>
-                <span className="mr-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs font-semibold text-orange-600">
-                  {api.method}
-                </span>
-
-                <Link
-                  href={api.path}
-                  className="group inline-block rounded px-2 py-1 text-xs font-semibold text-orange-600"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <div className="flex items-center gap-1">
-                    <span className="font-mono text-sm text-gray-700">{api.path}</span>
-                    <ArrowTopRightOnSquareIcon className="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              </div>
-              <p className="mb-6 whitespace-pre-wrap text-gray-600">{api.description}</p>
-              <h3 className="mb-2 mt-6 font-semibold text-gray-900">Query Parameters</h3>
-              <table className="mb-8 w-full overflow-hidden rounded border text-sm">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="p-2 text-left">Name</th>
-                    <th className="p-2 text-left">Type</th>
-                    <th className="p-2 text-left">Required</th>
-                    <th className="p-2 text-left">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {api.params.map((param) => (
-                    <tr key={param.name} className="border-t">
-                      <td className="p-2 font-mono">{param.name}</td>
-                      <td className="p-2">{param.type}</td>
-                      <td className="p-2">{param.required ? 'Yes' : 'No'}</td>
-                      <td className="p-2">{param.desc}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <h3 className="mb-2 font-semibold text-gray-900">Response</h3>
-              <pre className="mb-8 overflow-x-auto rounded bg-gray-100 p-4 text-xs">
-                <code>{api.response}</code>
-              </pre>
-              <div className="mb-2 text-xs font-semibold text-gray-500">cURL</div>
-              <pre className="mb-8 overflow-x-auto rounded border border-orange-100 bg-orange-50 p-3 text-xs">
-                <code>{api.curl}</code>
-              </pre>
+}`}
+              />
+              <h3 id="mcp-tools" className={`${H3} ${ANCHOR} mt-3`}>
+                Tools
+              </h3>
+              <DefinitionList items={MCP_TOOLS} />
             </section>
-          ))}
-        </div>
-      </main>
 
-      {/* Code samples column removed for simplicity and to keep all content in the center */}
+            <section className="flex flex-col gap-8">
+              <h2 id="rest" className={`${H2} ${ANCHOR}`}>
+                REST API
+              </h2>
+              <div className="flex flex-col gap-16">
+                {apis.map((api) => (
+                  <Endpoint key={api.id} api={api} />
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <aside className="hidden xl:block">
+          <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto">
+            <ProjectOutline containerId="docs-content" />
+          </div>
+        </aside>
+      </div>
     </div>
   )
+}
+
+function Endpoint(props: { api: (typeof apis)[number] }) {
+  const { api } = props
+  return (
+    <section className="flex flex-col gap-5">
+      <div>
+        <h3 id={api.id} className={`${H3} ${ANCHOR}`}>
+          {api.name}
+        </h3>
+        <a
+          href={api.path}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-2 font-mono text-sm text-gray-600 hover:text-gray-900"
+        >
+          <span className="rounded-full bg-orange-100 px-2 font-sans text-xs font-normal leading-5 text-orange-700">
+            {api.method}
+          </span>
+          {api.path}
+          <ArrowTopRightOnSquareIcon className="h-4 w-4 text-gray-400" aria-hidden />
+        </a>
+      </div>
+      {api.description.split('\n\n').map((paragraph) => (
+        <p key={paragraph} className={PROSE}>
+          <WithCode text={paragraph} />
+        </p>
+      ))}
+      <CodeBlock code={api.curl} />
+      <h4 className={H4}>Query parameters</h4>
+      <DefinitionList
+        items={api.params.map((param) => ({
+          name: param.name,
+          note: `${param.type}, ${param.required ? 'required' : 'optional'}`,
+          desc: param.desc,
+        }))}
+      />
+      <h4 className={H4}>Response</h4>
+      <CodeBlock code={api.response} />
+    </section>
+  )
+}
+
+function DefinitionList(props: { items: { name: string; note?: string; desc: string }[] }) {
+  return (
+    <dl className="divide-y divide-gray-200 border-y border-gray-200 text-sm">
+      {props.items.map((item) => (
+        <div key={item.name} className="gap-4 py-3 sm:grid sm:grid-cols-[11rem_minmax(0,1fr)]">
+          <dt className="font-mono text-[13px] leading-5 text-gray-900">{item.name}</dt>
+          <dd className="mt-1 text-gray-600 sm:mt-0">
+            {item.desc}
+            {item.note && <span className="block text-[13px] text-gray-500">{item.note}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Code(props: { children: React.ReactNode }) {
+  return (
+    <code className="break-words rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.85em] text-gray-900">
+      {props.children}
+    </code>
+  )
+}
+
+// Text with `code` in backticks
+function WithCode(props: { text: string }) {
+  return props.text
+    .split('`')
+    .map((part, i) => (i % 2 ? <Code key={i}>{part}</Code> : <span key={i}>{part}</span>))
 }
