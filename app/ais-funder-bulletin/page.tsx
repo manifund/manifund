@@ -1131,8 +1131,8 @@ export default function AisFunderBulletinPage() {
                   <ul>
                     <li>
                       Founded in 2019 and funded by Jaan Tallinn, who was joined by Dustin Moskovitz
-                      as a second Funder in the 2026 Main Round &mdash; the first SFF round run for
-                      more than one Funder.
+                      as a second Funder in the 2026 Main Round &mdash; SFF&apos;s first round with
+                      more than one Funder since 2023.
                     </li>
                   </ul>
                 </li>
@@ -1145,9 +1145,9 @@ export default function AisFunderBulletinPage() {
                       reducing AI x-risk. Jaan Tallinn&apos;s priorities include efforts to restrict
                       AI—datacenter certifications, speed limits, liability laws, labeling
                       requirements, veto committees, and off-switches—as well as constructive
-                      efforts to set examples for the positive use of AI—AI assistance for human
-                      intelligence, AI healthcare tech, positive moralities, safety specs for AI,
-                      and hardware-level AI controls.
+                      efforts to set examples for the positive use of AI—collective intelligence, AI
+                      healthtech, protective moralities, guaranteed-safe AI, and hardware-level
+                      controls.
                     </li>
                   </ul>
                 </li>
