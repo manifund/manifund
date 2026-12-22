@@ -133,6 +133,8 @@ Funder list with primary URLs (update this list too if funders change):
   (you can get the exact funding numbers from https://manifund.org/about)
 - BlueDot Impact — https://bluedot.org/
 - Long-Term Future Fund (LTFF) — https://funds.effectivealtruism.org/funds/far-future
+- AI Risk Mitigation Fund (ARM Fund) — https://www.airiskfund.com/ (grants: https://www.airiskfund.com/grants;
+  count only the grants tagged with a distribution month, not the older LTFF examples listed alongside)
 
 ## Editing rules
 

@@ -176,6 +176,17 @@ const AT_A_GLANCE: Row[] = [
     openRfps: false,
     donations: true,
   },
+  {
+    name: 'AI Risk Mitigation Fund',
+    href: 'https://www.airiskfund.com/',
+    donated2025: { v: '—', n: 27 },
+    grants2025: { v: '—', n: 27 },
+    expected2026: { v: '$2M', n: 27 },
+    fte: '<3',
+    generalApps: false,
+    openRfps: false,
+    donations: true,
+  },
 ]
 
 // Single source of truth for footnotes: `node` renders in the Notes list, `text`
@@ -531,6 +542,18 @@ const NOTES: { node: React.ReactNode; text: string }[] = [
       </>
     ),
   },
+  {
+    text: 'Their grants page says they have made ~$4M of grants since launching in December 2023 but itemizes only their November 2026 distribution, made through Lightcone Commons: 61 grants totalling $1,968,005, from $411 to $682,757. Their earlier grants are not published, so there are no 2025 figures. They now say they distribute monthly, so the 2026 figure is a floor.',
+    node: (
+      <>
+        Their <A href="https://www.airiskfund.com/grants">grants page</A> says they have made ~$4M
+        of grants since launching in December 2023 but itemizes only their November 2026
+        distribution, made through Lightcone Commons: 61 grants totalling $1,968,005, from $411 to
+        $682,757. Their earlier grants are not published, so there are no 2025 figures. They now say
+        they distribute monthly, so the 2026 figure is a floor.
+      </>
+    ),
+  },
 ]
 
 function Footnote({ n }: { n: number }) {
@@ -719,13 +742,7 @@ export default function AisFunderBulletinPage() {
                     </li>
                     <li>
                       note that the public grants database understates their AI giving: their $160m
-                      grant to Resolution, announced in July 2026, does not appear in it, and nor
-                      does the $10m for an institute being established by Fields Medallist Jacob
-                      Tsimerman, named in their{' '}
-                      <A href="https://coefficientgiving.org/research/were-urgently-scaling-our-work-on-ai-and-biosecurity/">
-                        September 2026 scaling post
-                      </A>
-                      .
+                      grant to Resolution, announced in July 2026, does not appear in it
                     </li>
                     <li>
                       staff: 217 total. 43 of the 119 staff working on grants are on AI-focused
@@ -747,6 +764,18 @@ export default function AisFunderBulletinPage() {
                       into a role that is responsive to them, and that outside scrutiny of AI
                       companies, coordination work, slowdown advocacy and communications are the
                       most promising places to go.
+                    </li>
+                    <li>
+                      Their grants list now shows{' '}
+                      <A href="https://coefficientgiving.org/grants/operating-support/">
+                        $50.5m in operating support
+                      </A>{' '}
+                      to the Mathematical AI Safety Institute, dated November 12, 2026: the
+                      institute being established by Fields Medallist Jacob Tsimerman, which their{' '}
+                      <A href="https://coefficientgiving.org/research/were-urgently-scaling-our-work-on-ai-and-biosecurity/">
+                        September 2026 scaling post
+                      </A>{' '}
+                      had put at $10m.
                     </li>
                   </ul>
                 </li>
@@ -2081,6 +2110,74 @@ export default function AisFunderBulletinPage() {
                 </li>
               </ul>
             </Funder>
+
+            <Funder title="AI Risk Mitigation Fund (ARM Fund)">
+              <ul>
+                <li>
+                  <A href="https://www.airiskfund.com/">Website</A>
+                </li>
+                <li>
+                  Background:
+                  <ul>
+                    <li>
+                      Launched in December 2023 as a spinout from the LTFF by some of its fund
+                      managers, and now a project of Lightcone Infrastructure. Since the first{' '}
+                      <A href="https://www.lightconecommons.com/">Lightcone Commons</A> round they
+                      grant through it, backing evaluators there rather than choosing grants
+                      directly.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  Thesis:
+                  <ul>
+                    <li>
+                      Technical alignment research, AI policy, and building AI safety research
+                      capacity, with an explicitly hits-based approach that favors early bets on
+                      people and projects.
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  By the numbers:
+                  <ul>
+                    <li>
+                      donations: ~$4m since December 2023, per their{' '}
+                      <A href="https://www.airiskfund.com/grants">grants page</A>, which itemizes
+                      only the November 2026 distribution: 61 grants totalling $1.97m
+                    </li>
+                    <li>grant sizes: $411 to $683k in November 2026, mostly under $50k</li>
+                    <li>
+                      staff: 3 part-time{' '}
+                      <A href="https://www.airiskfund.com/about">program associates</A> &mdash;
+                      Oliver Habryka, Thomas Larsen and Caleb Parikh
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  Get involved:
+                  <ul>
+                    <li>
+                      Apply for funding: their{' '}
+                      <A href="https://www.airiskfund.com/apply">apply page</A> says they have no
+                      set date for open applications and fund opportunities they find themselves;
+                      you can pitch a project to info@airiskfund.com. Applying to{' '}
+                      <A href="https://www.lightconecommons.com/">Lightcone Commons</A> reaches the
+                      evaluators they back.
+                    </li>
+                    <li>
+                      Donate: through their <A href="https://www.airiskfund.com/">website</A>, or{' '}
+                      <A href="https://calendly.com/oliver-habryka/ai-risk-mitigation-fund-consultation">
+                        book a call
+                      </A>{' '}
+                      first. Donations go to Lightcone Charities, restricted to the fund, and are
+                      granted on the recommendations of the evaluators they back on Lightcone
+                      Commons, with 5% overhead.
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </Funder>
           </div>
         </div>
 
@@ -2122,16 +2219,6 @@ export default function AisFunderBulletinPage() {
               </A>{' '}
               they were giving $20m/year to AI safety, but this seems to have not materialized and
               it&apos;s now gone from their website.
-            </li>
-            <li>
-              <A href="https://www.airiskfund.com/">AI Risk Mitigation Fund</A>: A project of
-              Lightcone Infrastructure, spun out of the LTFF in 2023. They say they have made ~$4m
-              of grants and are now distributing funding monthly; their{' '}
-              <A href="https://www.airiskfund.com/grants">grants page</A> lists a November 2026
-              distribution made through Lightcone Commons, where they were one of the funders of the
-              first round, contributing around $2m. Their{' '}
-              <A href="https://www.airiskfund.com/apply">apply page</A> says they have no set date
-              for opening applications and currently fund only opportunities they source themselves.
             </li>
             <li>
               <A href="https://futureoflife.org/">FLI</A>: Their 2025 grants page, published in July
