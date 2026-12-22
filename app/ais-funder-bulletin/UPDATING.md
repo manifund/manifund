@@ -104,9 +104,11 @@ For each funder:
   claimed.
 - **Make changes consistently in both the At-a-glance table and the funder
   profiles** whenever both apply.
-- **Round extrapolated or derived dollar figures in the At-a-glance table to
-  the nearest million** (e.g. $8.44M → $8M). Keep the precise figure in the
-  footnote.
+- **Keep At-a-glance dollar figures coarse.** The table is a rough summary, so
+  round every dollar cell, exact or estimated, to the nearest million (e.g.
+  $45.1M → $45M, $8.44M → $8M). Use one decimal only below $2M (e.g. $0.2M,
+  $1.2M). Put the precise figure in the footnote. Don't change a cell just
+  because the underlying figure moved within its rounding.
 - Refresh "Recent updates" bullets with notable grants or announcements, and
   "Get involved" with current job openings. Keep only updates from roughly the
   last month; delete older bullets, and drop the "Recent updates" section

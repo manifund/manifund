@@ -105,7 +105,7 @@ const AT_A_GLANCE: Row[] = [
     href: 'https://www.lightconecommons.com/',
     donated2025: { v: '$0' },
     grants2025: { v: '0' },
-    expected2026: { v: '$45.1M', n: 13 },
+    expected2026: { v: '$45M', n: 13 },
     fte: '2',
     generalApps: true,
     openRfps: false,
