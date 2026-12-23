@@ -4,9 +4,11 @@ import type { JSONContent } from '@tiptap/core'
 import { createAdminClient } from '@/db/supabase-admin'
 import { requireAdmin } from '@/lib/require-admin'
 import { toPlaintext } from '@/utils/tiptap-parsing'
+import { Empty, PageHeader } from '../ui'
 import { UpdateActionButton } from '../update-action-button'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Updates to read' }
 
 // P32: progress updates and final reports no admin has read yet. Reacting to one or replying to
 // it on the project page marks it read; so does "Mark read" here.
@@ -24,16 +26,17 @@ export default async function UnreadUpdatesPage() {
     .limit(100)
     .throwOnError()
 
-  if (!updates?.length) {
-    return <p className="text-sm text-gray-500">All caught up: no unread updates.</p>
-  }
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <p className="text-sm text-gray-500">
-        Read each one and reply or react on the project page (either marks it read), or mark it read
-        here.
-      </p>
-      {updates.map((u) => {
+      <div>
+        <PageHeader
+          title="Updates to read"
+          count={updates?.length ?? 0}
+          description="Replying or reacting on the project page marks an update read. So does the button here."
+        />
+        {!updates?.length && <Empty>All caught up: no unread updates.</Empty>}
+      </div>
+      {(updates ?? []).map((u) => {
         const text = toPlaintext(u.content as JSONContent)
         return (
           <div key={u.id} className="rounded-lg border border-gray-200 bg-white p-4">
@@ -46,7 +49,7 @@ export default async function UnreadUpdatesPage() {
                   {u.projects?.title}
                 </Link>
                 <span className="ml-2 text-sm text-gray-500">
-                  {u.special_type} by {u.profiles?.full_name} ·{' '}
+                  {u.special_type} by {u.profiles?.full_name},{' '}
                   {format(new Date(u.created_at), 'MMM d, yyyy')}
                 </span>
               </div>

@@ -121,10 +121,11 @@ describe('M8 M4 /admin/users and /admin/transactions', () => {
   standard('the users page lists the person with their balance, and the CSV export', async () => {
     const listed = await person('listed')
     await admin.post('/api/pay-user', { userId: listed.id, amount: 33 })
-    const r = await rita.get('/admin/users')
+    const r = await rita.get(`/admin/users?q=${listed.username}`)
     expect(r.text).toContain(`${listed.username}@local.test`)
-    expect(r.text).toContain('email,name,username,id,balance')
-    expect(r.text).toContain(
+    const csv = await rita.get('/admin/users/export')
+    expect(csv.text).toStartWith('email,name,username,id,balance\n')
+    expect(csv.text).toContain(
       `${listed.username}@local.test,Test listed,${listed.username},${listed.id},33`
     )
   })

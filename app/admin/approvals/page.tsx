@@ -1,85 +1,114 @@
-import { createAdminClient } from '@/db/edge'
-import { GrantVerdict } from '../grant-verdict'
-import { PauseAlertsButton } from '../pause-alerts-button'
 import Link from 'next/link'
-import clsx from 'clsx'
-import { Table } from '@/components/table-catalyst'
 import { requireAdmin } from '@/lib/require-admin'
 import { checkSanctionedLocations, sanctionsWarning } from '@/utils/sanctions'
+import { listProposalsToApprove } from '../data'
+import { GrantVerdict } from '../grant-verdict'
+import { PauseAlertsButton } from '../pause-alerts-button'
+import { Day, Empty, linkClass, PageHeader, PersonLink, Pill, Table, Td, Th, Tr } from '../ui'
+import { dollars } from '../utils'
+
+export const metadata = { title: 'Approvals' }
+
+type Proposal = Awaited<ReturnType<typeof listProposalsToApprove>>[number]
 
 export default async function ApprovalsPage() {
   await requireAdmin() // before any admin-client read: the layout's check alone doesn't stop the page
-  const supabaseAdmin = createAdminClient()
-  // Instead of using listProjects, only fetch the fields out of the projects that we need
-  const { data: projects } = await supabaseAdmin
-    .from('projects')
-    .select(
-      'id, title, slug, stage, approved, min_funding, lobbying, signed_agreement, alerts_paused, location_description, profiles!projects_creator_fkey(username, full_name), bids(amount, type, status), grant_agreements(recipient_entity_class, recipient_country)'
-    )
-    .eq('stage', 'proposal')
-    .order('created_at', { ascending: false })
-    .throwOnError()
+  const proposals = await listProposalsToApprove()
+  const waiting = proposals.filter((p) => !p.alerts_paused)
+  const paused = proposals.filter((p) => p.alerts_paused)
 
-  const projectsToApprove =
-    projects?.filter(
-      (project) =>
-        project.stage === 'proposal' &&
-        project.approved === null &&
-        project.bids.reduce(
-          (acc, bid) =>
-            bid.status === 'pending' && (bid.type === 'assurance buy' || bid.type === 'donate')
-              ? acc + bid.amount
-              : acc,
-          0
-        ) >= project.min_funding
-    ) ?? []
+  return (
+    <>
+      <PageHeader
+        title="Approvals"
+        count={waiting.length}
+        description="Proposals that reached their minimum funding and have no verdict yet."
+      />
+      {waiting.length ? (
+        <ProposalTable proposals={waiting} />
+      ) : (
+        <Empty>No proposals are waiting for a verdict.</Empty>
+      )}
+      {paused.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-base font-semibold text-gray-900">
+            Alerts paused
+            <span className="ml-2 font-normal tabular-nums text-gray-400">{paused.length}</span>
+          </h2>
+          <p className="mb-3 mt-1 text-sm text-gray-500">
+            Also without a verdict, but nobody gets reminders about them.
+          </p>
+          <ProposalTable proposals={paused} />
+        </section>
+      )}
+    </>
+  )
+}
 
+function ProposalTable(props: { proposals: Proposal[] }) {
   return (
     <Table>
       <thead>
         <tr>
-          <th className="p-2 text-center">Creator</th>
-          <th className="p-2 text-center">Project</th>
-          <th className="p-2 text-center">Alerts</th>
-          <th className="p-2 text-center">Grant verdict</th>
+          <Th>Project</Th>
+          <Th>Creator</Th>
+          <Th right>Offered</Th>
+          <Th right>Minimum</Th>
+          <Th>Closes</Th>
+          <Th>Agreement</Th>
+          <Th />
         </tr>
       </thead>
-      <tbody className="p-2">
-        {projectsToApprove.map((project) => {
+      <tbody>
+        {props.proposals.map((project) => {
+          const agreement = [project.grant_agreements].flat()[0]
           // P36
           const sanctions = sanctionsWarning(
-            checkSanctionedLocations(
-              project.location_description,
-              [project.grant_agreements].flat()[0]?.recipient_country
-            )
+            checkSanctionedLocations(project.location_description, agreement?.recipient_country)
           )
           return (
-            <tr key={project.id} className={clsx(project.alerts_paused && 'opacity-60')}>
-              <td>
-                <Link href={`/${project.profiles?.username}`}>{project.profiles?.full_name}</Link>
-              </td>
-              <td>
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className={clsx(project.signed_agreement ? 'text-gray-900' : 'text-rose-600')}
-                >
+            <Tr key={project.id}>
+              <Td className="min-w-[16rem]">
+                <Link href={`/projects/${project.slug}`} className={linkClass}>
                   {project.title}
                 </Link>
-                {sanctions && <p className="mt-1 text-xs font-medium text-rose-600">{sanctions}</p>}
-              </td>
-              <td>
-                <PauseAlertsButton projectId={project.id} alertsPaused={project.alerts_paused} />
-              </td>
-              <td>
-                <GrantVerdict
-                  projectId={project.id}
-                  lobbying={project.lobbying}
-                  suggestUpdatesOptional={
-                    [project.grant_agreements].flat()[0]?.recipient_entity_class === 'us_501c3'
-                  }
+                {project.lobbying && <p className="mt-0.5 text-xs text-amber-700">Lobbying</p>}
+                {sanctions && (
+                  <p className="mt-0.5 text-xs font-medium text-rose-600">{sanctions}</p>
+                )}
+              </Td>
+              <Td className="max-w-[14rem] truncate">
+                <PersonLink
+                  username={project.profiles?.username}
+                  name={project.profiles?.full_name}
                 />
-              </td>
-            </tr>
+              </Td>
+              <Td right className="font-medium text-gray-900">
+                {dollars(project.offered)}
+              </Td>
+              <Td right>{dollars(project.min_funding)}</Td>
+              <Td className="text-gray-500">
+                <Day date={project.auction_close} />
+              </Td>
+              <Td>
+                {project.signed_agreement ? (
+                  <Pill color="emerald">Signed</Pill>
+                ) : (
+                  <Pill color="amber">Not signed</Pill>
+                )}
+              </Td>
+              <Td>
+                <div className="flex justify-end gap-2">
+                  <PauseAlertsButton projectId={project.id} alertsPaused={project.alerts_paused} />
+                  <GrantVerdict
+                    projectId={project.id}
+                    lobbying={project.lobbying}
+                    buttonContent="Approve or reject"
+                    suggestUpdatesOptional={agreement?.recipient_entity_class === 'us_501c3'}
+                  />
+                </div>
+              </Td>
+            </Tr>
           )
         })}
       </tbody>

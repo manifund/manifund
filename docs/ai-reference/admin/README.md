@@ -29,11 +29,11 @@ intent, for the team to confirm. Suspected bugs are under "Open questions", not 
   comments) calls `isAdmin`.
 - **Admin writes go through server code with the service role** (`createAdminClient`), after an `isAdmin` check in
   the route.
-- **The pages** (`app/admin/`): the layout (`layout.tsx`) draws the tabs, and each page calls `requireAdmin()`
+- **The pages** (`app/admin/`): the layout (`layout.tsx`) draws the side navigation, and each page calls `requireAdmin()`
   (`lib/require-admin.ts`) before reading anything (#274). Tabs: Pending Approval
   (`approvals/`, the agreements area), Users (`users/`), Transactions (`transactions/`), Projects (`projects/`),
-  Reported comments (`comment-reports/`, the comments area), Tools (`tools/`), with counts of accounts, USD txns and
-  public projects on the tabs. `/admin` itself redirects to `/admin/approvals`.
+  Reported comments (`comment-reports/`, the comments area), Tools (`tools/`), with a count of what's waiting on each
+  review queue. Pages that list whole tables read one page of rows at a time (`data.ts`). `/admin` itself redirects to `/admin/approvals`.
 - **Routes only admins may call** (all `app/api/<name>/route.ts`): `pay-user` (credit or debit an account),
   `set-alerts-paused` (the approvals list's pause button), `restore-project` (the projects list's "Restore"),
   `list-users` (every account's email; nothing calls it), and those of other areas (table below).
@@ -87,8 +87,10 @@ Observed (code, 2026-10-08). Ids are stable once merged.
   page's data, because each page checks before it reads anything (A27 says the same of the approvals list). `/admin`
   opens the approvals list.
 - **M4** `/admin/users` lists every account: its email, its username (linking to the profile), the accreditation
-  toggle (E25), its balance with the pay box (M5, M6), and a link to its row in Supabase. A search box filters by
-  email or username; "Export users.csv" downloads email, name, username, id and balance for every account.
+  toggle (E25), its balance with the pay box (M5, M6), and a link to its row in Supabase; 50 to a page, newest or
+  highest balance first. It includes funds and organizations nobody signs in as. A search box finds accounts by
+  email, username or name (the first 100); "Export users.csv" (`/admin/users/export`) downloads email, name,
+  username, id and balance for every account with a login.
 - **M5** The balance shown there is the account's USD txns received minus those sent, with pending offers left out
   (so it can differ from the charity balance the person sees), shown to at most two decimals. Clicking it puts its
   negative in the amount box, ready to record a payout of everything.
@@ -98,11 +100,11 @@ Observed (code, 2026-10-08). Ids are stable once merged.
   is written.
 - **M7** With "Receipt" ticked, the person is also emailed a payment confirmation for the amount, to "your Manifund
   account".
-- **M8** `/admin/transactions` lists every USD txn, newest first: from and to (usernames), amount, token and date,
-  under the "Create txn" form (L15).
+- **M8** `/admin/transactions` lists every USD txn, newest first: from and to (usernames), amount, type, project
+  and date, 100 to a page, with a search by person or project and a filter by type, under the "Create txn" form (L15).
 - **M9** `/admin/projects` lists every project except hidden ones and drafts, newest first: title (linking to the
-  project), creator (linking to the profile), stage, minimum funding, and a link to its row in Supabase, with a search
-  by title or creator. Projects that are "not funded" have a "Restore" button, which asks for confirmation first.
+  project), creator (linking to the profile), stage, minimum funding, and a link to its row in Supabase, 100 to a page, with
+  a search by title or creator and a filter by stage. Projects that are "not funded" have a "Restore" button, which asks for confirmation first.
 - **M10** Restoring a project (admins only; anyone else gets 401) puts it back to proposal, sets its closing date to
   30 days from today, and turns every declined offer on it back to pending.
 - **M11** On the approvals list, the pause button sets or clears the project's `alerts_paused` (admins only; anyone
@@ -171,11 +173,6 @@ From the code's history; the "why" comes from PRs and commit messages where they
    the "Activate" button (`../offers/README.md`).
 7. **The donations tool's date (M13)** starts at today, so it shows $0 everywhere until a date is picked, and the
    date box gets its first value in a format it doesn't display (`app/admin/donations.tsx:12`). Minor.
-
-## Later
-
-- **Whole tables in one request.** The users, transactions and projects pages read whole tables at once. The
-  database API caps a response's rows, so a table that outgrows it would be cut silently, balances included (M5).
 
 ## Tests
 

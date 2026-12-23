@@ -35,7 +35,12 @@ export function MarkOverdueButton(props: { projectId: string; title: string }) {
 
   return (
     <>
-      <Button size="2xs" color="rose" onClick={() => setOpen(true)}>
+      <Button
+        size="2xs"
+        color="override"
+        className="bg-rose-50 text-rose-700 hover:bg-rose-100"
+        onClick={() => setOpen(true)}
+      >
         Mark report overdue
       </Button>
       <Modal open={open} setOpen={setOpen}>
