@@ -5,8 +5,10 @@ import { commentHref, targetTitle, TARGET_EMBEDS } from '@/lib/comments/links'
 import { ResolveReport, ClampedContent } from './resolve-report'
 import { requireAdmin } from '@/lib/require-admin'
 import { categoryText } from '@/utils/moderation-labels'
+import { Empty, PageHeader } from '../ui'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Comments' }
 
 // Open reports, one card per reported comment. Admins only: checked here, before the query (the
 // layout's check doesn't stop the page from rendering).
@@ -33,14 +35,18 @@ export default async function CommentReportsPage() {
   const movedContent = new Map((moved ?? []).map((m) => [m.comment_id, m.content]))
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h2 className="mb-4 text-xl font-medium">Comment review</h2>
-      {byComment.size === 0 && <p className="text-sm text-gray-500">No open reports.</p>}
+    <div className="max-w-3xl">
+      <PageHeader
+        title="Comments"
+        count={byComment.size}
+        description="Comments that readers reported or the AI moderator flagged, oldest first."
+      />
+      {byComment.size === 0 && <Empty>No comments are waiting for review.</Empty>}
       <div className="flex flex-col gap-4">
         {[...byComment.values()].map((reports) => {
           const c = reports[0].comment
           return (
-            <div key={c.id} className="rounded-lg bg-white p-4 shadow">
+            <div key={c.id} className="rounded-lg border border-gray-200 bg-white p-4">
               <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{c.author?.full_name || c.author?.username}</span>
                 <span className="text-gray-500">on</span>

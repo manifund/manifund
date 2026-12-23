@@ -36,6 +36,9 @@ const DEFAULT_PUBLIC_BENEFITS = [
   'Other',
 ]
 
+const choiceClass = 'flex cursor-pointer items-start gap-2 text-sm text-gray-700'
+const radioClass = 'mt-0.5 h-4 w-4 flex-none border-gray-300 text-orange-600 focus:ring-orange-600'
+
 export function GrantVerdict(props: {
   projectId: string
   lobbying: boolean
@@ -47,7 +50,7 @@ export function GrantVerdict(props: {
   const [updatesOptional, setUpdatesOptional] = useState(!!suggestUpdatesOptional)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [approveGrant, setApproveGrant] = useState(true)
-  const [publicBenefitIdx, setPublicBenefitIdx] = useState<number>(0)
+  const [publicBenefitIdx, setPublicBenefitIdx] = useState<number | null>(null)
   const [publicBenefit, setPublicBenefit] = useState<string>('')
   const [defaultMessage, setDefaultMessage] = useState<string | null>('custom')
   const [open, setOpen] = useState(false)
@@ -69,111 +72,109 @@ export function GrantVerdict(props: {
         onClick={() => setOpen(true)}
         size={buttonContent ? '2xs' : undefined}
         color={buttonContent ? 'light-orange' : undefined}
-        className={buttonContent ? 'flex items-center' : undefined}
+        className={buttonContent ? 'flex items-center whitespace-nowrap' : undefined}
       >
         {buttonContent ?? '🔔'}
       </Button>
       <Modal open={open} setOpen={setOpen}>
-        <div className="p-3">
-          <h1 className="text-lg font-semibold">Grant verdict</h1>
-          {lobbying && <p>🚨 This project involves lobbying 🚨</p>}
-          <div>
+        <div>
+          <h1 className="text-lg font-semibold text-gray-900">Grant verdict</h1>
+          {lobbying && (
+            <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              This project involves lobbying.
+            </p>
+          )}
+          <div className="mt-4">
             <HorizontalRadioGroup
               value={approveGrant ? 'approve' : 'reject'}
               onChange={(event) => setApproveGrant(event === 'approve')}
               options={verdictOptions}
             />
-            {approveGrant && (
-              <Row className="mt-5 gap-2">
-                <input
-                  type="checkbox"
-                  id="updates-optional"
-                  checked={updatesOptional}
-                  onChange={(event) => setUpdatesOptional(event.target.checked)}
-                  className="relative top-1 h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-600"
-                />
-                <label htmlFor="updates-optional">
-                  The recipient is a 501(c)(3), or a project fiscally sponsored by one
-                </label>
-              </Row>
-            )}
-            <div className="my-5">
-              <p>Reason for verdict:</p>
-              <p className="text-sm text-gray-500">
-                This will be posted as an admin comment on the project page. Nothing will be posted
-                if this is left empty.
-              </p>
-              {!approveGrant && (
-                <div className="my-5">
-                  <fieldset className="mt-2">
-                    <legend className="sr-only">Message choice</legend>
-                    <div className="space-y-4">
-                      {DEFAULT_REJECT_MESSAGES.map((message) => (
-                        <Row className="gap-2" key={message}>
-                          <input
-                            type="radio"
-                            value={message}
-                            defaultChecked={message === defaultMessage}
-                            checked={message === defaultMessage}
-                            className="relative top-1 h-4 w-4 border-gray-300 text-orange-600 focus:ring-orange-600"
-                            onChange={() => {
-                              setDefaultMessage(message)
-                              editor?.commands.setContent(
-                                `<p>Manifund has declined to fund this project because we believe it ${
-                                  message === 'custom' ? '...' : message
-                                }</p>`
-                              )
-                            }}
-                          />
-                          <label>{message}</label>
-                        </Row>
-                      ))}
-                    </div>
-                  </fieldset>
+          </div>
+
+          {approveGrant && (
+            <>
+              <fieldset className="mt-6">
+                <legend className="text-sm font-medium text-gray-900">
+                  This grant benefits the public by funding
+                </legend>
+                <div className="mt-2 space-y-1.5">
+                  {DEFAULT_PUBLIC_BENEFITS.map((benefit, i) => (
+                    <label key={benefit} className={choiceClass}>
+                      <input
+                        type="radio"
+                        name="public-benefit"
+                        value={benefit}
+                        checked={publicBenefitIdx === i}
+                        className={radioClass}
+                        onChange={() => {
+                          setPublicBenefitIdx(i)
+                          setPublicBenefit(benefit === 'Other' ? '' : benefit)
+                        }}
+                      />
+                      {benefit}
+                    </label>
+                  ))}
                 </div>
-              )}
-              <TextEditor editor={editor} />
-              {approveGrant && (
-                <>
-                  <p>This grant benefits the public by funding:</p>
-                  <div className="mt-1 space-y-4">
-                    {DEFAULT_PUBLIC_BENEFITS.map((benefit) => (
-                      <Row className="gap-2" key={benefit}>
-                        <input
-                          type="radio"
-                          id={benefit}
-                          value={benefit}
-                          checked={DEFAULT_PUBLIC_BENEFITS[publicBenefitIdx] === benefit}
-                          className="relative top-1 h-4 w-4 border-gray-300 text-orange-600 focus:ring-orange-600"
-                          onChange={() => {
-                            setPublicBenefitIdx(DEFAULT_PUBLIC_BENEFITS.indexOf(benefit))
-                            setPublicBenefit(benefit === 'Other' ? '' : benefit)
-                          }}
-                        />
-                        <label htmlFor={benefit}>{benefit}</label>
-                      </Row>
-                    ))}
-                  </div>
-                  {DEFAULT_PUBLIC_BENEFITS[publicBenefitIdx] === 'Other' && (
+                {publicBenefitIdx !== null &&
+                  DEFAULT_PUBLIC_BENEFITS[publicBenefitIdx] === 'Other' && (
                     <Input
                       placeholder="Other public benefit"
-                      className="mt-4 w-full"
+                      className="mt-3 w-full"
+                      value={publicBenefit}
                       onChange={(event) => setPublicBenefit(event.target.value)}
                     />
                   )}
-                </>
-              )}
-            </div>
+              </fieldset>
+              <label className={`${choiceClass} mt-5`}>
+                <input
+                  type="checkbox"
+                  checked={updatesOptional}
+                  onChange={(event) => setUpdatesOptional(event.target.checked)}
+                  className={`${radioClass} rounded`}
+                />
+                The recipient is a 501(c)(3), or a project fiscally sponsored by one
+              </label>
+            </>
+          )}
+
+          {!approveGrant && (
+            <fieldset className="mt-6">
+              <legend className="text-sm font-medium text-gray-900">
+                Manifund has declined to fund this project because we believe it
+              </legend>
+              <div className="mt-2 space-y-1.5">
+                {DEFAULT_REJECT_MESSAGES.map((message) => (
+                  <label key={message} className={choiceClass}>
+                    <input
+                      type="radio"
+                      name="reject-message"
+                      value={message}
+                      checked={message === defaultMessage}
+                      className={radioClass}
+                      onChange={() => {
+                        setDefaultMessage(message)
+                        editor?.commands.setContent(
+                          `<p>${REJECT_MESSAGE_INTRO} ${message === 'custom' ? '...' : message}</p>`
+                        )
+                      }}
+                    />
+                    {message === 'custom' ? '… (write your own below)' : message}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <div className="mb-6 mt-6">
+            <p className="text-sm font-medium text-gray-900">Reason for the verdict</p>
+            <p className="mb-2 mt-0.5 text-sm text-gray-500">
+              Posted as an admin comment on the project page. Leave it empty to post nothing.
+            </p>
+            <TextEditor editor={editor} />
           </div>
           <Row className="justify-between">
-            <Button
-              color="gray-outline"
-              loading={isSubmitting}
-              onClick={() => {
-                console.log(editor?.getJSON())
-                setOpen(false)
-              }}
-            >
+            <Button color="gray-outline" loading={isSubmitting} onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button
@@ -206,7 +207,7 @@ export function GrantVerdict(props: {
                 router.refresh()
               }}
             >
-              Submit
+              {approveGrant ? 'Approve grant' : 'Reject proposal'}
             </Button>
           </Row>
         </div>

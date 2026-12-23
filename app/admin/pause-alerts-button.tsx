@@ -13,9 +13,9 @@ export function PauseAlertsButton(props: { projectId: string; alertsPaused: bool
   return (
     <Button
       size="2xs"
-      color={alertsPaused ? 'gray' : 'light-orange'}
+      color="gray"
       loading={isSubmitting}
-      className="flex items-center gap-1"
+      className="flex items-center gap-1 whitespace-nowrap"
       onClick={async () => {
         setIsSubmitting(true)
         const response = await fetch('/api/set-alerts-paused', {
@@ -34,11 +34,11 @@ export function PauseAlertsButton(props: { projectId: string; alertsPaused: bool
     >
       {alertsPaused ? (
         <>
-          <BellSlashIcon className="h-4 w-4" /> Paused
+          <BellAlertIcon className="h-4 w-4" /> Resume alerts
         </>
       ) : (
         <>
-          <BellAlertIcon className="h-4 w-4" /> Pause
+          <BellSlashIcon className="h-4 w-4" /> Pause alerts
         </>
       )}
     </Button>

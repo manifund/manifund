@@ -7,6 +7,7 @@ import { smoke, standard } from '../helpers/levels'
 
 const PAGES = [
   '/admin/users',
+  '/admin/users/export',
   '/admin/transactions',
   '/admin/approvals',
   '/admin/projects',
