@@ -14,6 +14,7 @@ import { Row } from '@/components/layout/row'
 import { Input } from '@/components/input'
 import { WithdrawalRequest } from '@/db/withdrawal-request'
 import { mercuryMinWithdrawal } from '@/utils/constants'
+import type { BankAccountSummary } from '@/utils/mercury'
 // Precise, not formatMoney: abbreviating a balance to "$12.4K" would hide the
 // exact amount someone is allowed to withdraw.
 import { formatMoneyPrecise } from '@/utils/formatting'
@@ -36,8 +37,10 @@ export function WithdrawRequestForm(props: {
   // Set when we already know which method their recipient accepts, so there's
   // nothing to ask. Null for a first-time withdrawer.
   knownPaymentMethod?: 'ach' | 'internationalWire' | null
+  // The account on file. Null when there's none, or when Mercury couldn't tell us.
+  savedAccount: BankAccountSummary | null
 }) {
-  const { openRequest, hasRecipient, knownPaymentMethod } = props
+  const { openRequest, hasRecipient, knownPaymentMethod, savedAccount } = props
   // Floor to cents: the raw float sum can carry dust Mercury would reject.
   const withdrawBalance = Math.floor(props.withdrawBalance * 100) / 100
   const router = useRouter()
@@ -45,6 +48,7 @@ export function WithdrawRequestForm(props: {
   // cleared field back to "0" and typing would then build "01000".
   const [amountText, setAmountText] = useState(String(withdrawBalance))
   const [destination, setDestination] = useState<Destination>('us')
+  const [useDifferentAccount, setUseDifferentAccount] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -64,6 +68,7 @@ export function WithdrawRequestForm(props: {
   const amount = amountText === '' ? NaN : Number(amountText)
   const minWithdrawal = mercuryMinWithdrawal(withdrawBalance)
   const awaitingDetails = pending?.status === 'awaiting_recipient'
+  const needsBankDetails = !hasRecipient || useDifferentAccount
 
   // Defensive refresh only: nothing in the flow requires the grantee to come
   // back here, but if they do, don't show a stale "we need your bank details".
@@ -141,7 +146,12 @@ export function WithdrawRequestForm(props: {
       const response = await fetch('/api/mercury-withdraw', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dollarAmount: amount, destination, feedback }),
+        body: JSON.stringify({
+          dollarAmount: amount,
+          destination,
+          feedback,
+          useNewAccount: needsBankDetails,
+        }),
       })
       const json = await response.json()
       if (!response.ok) {
@@ -203,7 +213,31 @@ export function WithdrawRequestForm(props: {
         </span>
       </Col>
 
-      {!knownPaymentMethod && (
+      {hasRecipient && (
+        <Col className="mt-6 gap-2">
+          <span className="text-sm font-medium text-gray-900">Send it to</span>
+          <RadioCard
+            name="account"
+            checked={!useDifferentAccount}
+            onChange={() => setUseDifferentAccount(false)}
+            label={savedAccount?.holderName ?? 'The bank account you used last time'}
+            detail={
+              savedAccount
+                ? savedAccount.bankName
+                : "We couldn't load its details just now. If you're not sure it's the right one, enter them again."
+            }
+          />
+          <RadioCard
+            name="account"
+            checked={useDifferentAccount}
+            onChange={() => setUseDifferentAccount(true)}
+            label="A different bank account"
+            detail="You'll enter its details with Mercury, and we'll use it from then on."
+          />
+        </Col>
+      )}
+
+      {(needsBankDetails || !knownPaymentMethod) && (
         <Col className="mt-6 gap-2">
           <span className="text-sm font-medium text-gray-900">Where is your bank account?</span>
           {(
@@ -212,24 +246,13 @@ export function WithdrawRequestForm(props: {
               ['international', 'International'],
             ] as const
           ).map(([value, label]) => (
-            <label
+            <RadioCard
               key={value}
-              className={clsx(
-                'flex cursor-pointer items-start gap-3 rounded-md border p-3',
-                destination === value
-                  ? 'border-orange-500 bg-orange-50'
-                  : 'border-gray-300 hover:bg-gray-50'
-              )}
-            >
-              <input
-                type="radio"
-                name="destination"
-                className="mt-1 text-orange-600"
-                checked={destination === value}
-                onChange={() => setDestination(value)}
-              />
-              <span className="text-sm font-medium text-gray-900">{label}</span>
-            </label>
+              name="destination"
+              checked={destination === value}
+              onChange={() => setDestination(value)}
+              label={label}
+            />
           ))}
         </Col>
       )}
@@ -266,13 +289,13 @@ export function WithdrawRequestForm(props: {
           loading={submitting}
           size="lg"
         >
-          {hasRecipient ? 'Request withdrawal' : 'Continue to bank details'}
+          {needsBankDetails ? 'Continue to bank details' : 'Request withdrawal'}
         </Button>
       </Row>
       <p className="mt-3 text-right text-xs text-gray-400">
-        {hasRecipient
-          ? "We already have your bank details, so this is the last step. We'll email you when the money is on its way."
-          : "Next you'll enter your bank details with Mercury. That's the last thing you need to do — we'll email you when the money is on its way."}
+        {needsBankDetails
+          ? "Next you'll enter your bank details with Mercury. That's the last thing you need to do — we'll email you when the money is on its way."
+          : "This is the last step. We'll email you when the money is on its way."}
       </p>
     </Shell>
   )
@@ -283,6 +306,36 @@ export function WithdrawRequestForm(props: {
 function cleanAmount(raw: string) {
   const digitsAndDot = raw.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
   return digitsAndDot.replace(/^0+(?=\d)/, '')
+}
+
+function RadioCard(props: {
+  name: string
+  checked: boolean
+  onChange: () => void
+  label: string
+  detail?: string | null
+}) {
+  const { name, checked, onChange, label, detail } = props
+  return (
+    <label
+      className={clsx(
+        'flex cursor-pointer items-start gap-3 rounded-md border p-3',
+        checked ? 'border-orange-500 bg-orange-50' : 'border-gray-300 hover:bg-gray-50'
+      )}
+    >
+      <input
+        type="radio"
+        name={name}
+        className="mt-1 text-orange-600"
+        checked={checked}
+        onChange={onChange}
+      />
+      <Col className="min-w-0">
+        <span className="break-words text-sm font-medium text-gray-900">{label}</span>
+        {detail && <span className="text-xs text-gray-500">{detail}</span>}
+      </Col>
+    </label>
+  )
 }
 
 function Shell(props: { children: React.ReactNode }) {

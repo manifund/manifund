@@ -103,14 +103,37 @@ export type Recipient = {
   name: string
   status: string
   address?: { country?: string | null } | null
+  electronicRoutingInfo?: { bankName?: string | null } | null
   internationalWireRoutingInfo?: {
+    bankDetails?: { bankName?: string | null } | null
     address?: { country?: string | null } | null
     countrySpecific?: Record<string, unknown> | null
   } | null
 }
 
-export async function getRecipient(recipientId: string) {
-  return await mercuryFetch<Recipient>(`/recipient/${recipientId}`)
+export async function getRecipient(recipientId: string, init?: RequestInit) {
+  return await mercuryFetch<Recipient>(`/recipient/${recipientId}`, init)
+}
+
+// What the withdrawal page shows of the account we have on file, so people can
+// catch a wrong one. Only these two fields go to the browser.
+export type BankAccountSummary = { holderName: string; bankName: string | null }
+
+// A recipient holds details for the one method it was onboarded with; go by that
+// method when we know it, in case someone added the other in the dashboard.
+export function summarizeBankAccount(
+  recipient: Recipient,
+  paymentMethod: PaymentMethod | null
+): BankAccountSummary {
+  const achBank = recipient.electronicRoutingInfo?.bankName
+  const wireBank = recipient.internationalWireRoutingInfo?.bankDetails?.bankName
+  const bankName =
+    paymentMethod === 'ach'
+      ? achBank
+      : paymentMethod === 'internationalWire'
+        ? wireBank
+        : achBank || wireBank
+  return { holderName: recipient.name, bankName: bankName || null }
 }
 
 // Wires to these countries need a regulatory purpose code (India's P1302,

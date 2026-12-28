@@ -22,6 +22,8 @@ export type MercuryWithdrawProps = {
   dollarAmount: number
   destination: 'us' | 'international'
   feedback?: string
+  // Ignore the account on file and collect new bank details
+  useNewAccount?: boolean
 }
 
 export async function POST(req: NextRequest) {
@@ -102,8 +104,11 @@ export async function POST(req: NextRequest) {
   // A returning grantee's recipient only holds routing details for the one
   // method it was onboarded with, so use that rather than whatever the client
   // sent -- an ACH send to an international-only recipient would just fail.
-  const knownPaymentMethod = profile.mercury_recipient_id
-    ? await getKnownPaymentMethod(supabaseAdmin, user.id, profile.mercury_recipient_id)
+  // With useNewAccount they go through onboarding again; the sync then replaces the
+  // recipient on their profile, so the old one stays on file until the new one is in.
+  const recipientId = body.useNewAccount === true ? null : profile.mercury_recipient_id
+  const knownPaymentMethod = recipientId
+    ? await getKnownPaymentMethod(supabaseAdmin, user.id, recipientId)
     : null
   const paymentMethod: PaymentMethod =
     knownPaymentMethod ?? (destination === 'us' ? 'ach' : 'internationalWire')
@@ -206,11 +211,11 @@ export async function POST(req: NextRequest) {
 
   // A returning grantee already has a recipient on file, so skip onboarding
   // entirely and queue the payment for approval right away.
-  if (profile.mercury_recipient_id) {
+  if (recipientId) {
     try {
       await supabaseAdmin
         .from('withdrawal_requests')
-        .update({ mercury_recipient_id: profile.mercury_recipient_id, status: 'ready_to_pay' })
+        .update({ mercury_recipient_id: recipientId, status: 'ready_to_pay' })
         .eq('id', request.id)
         .throwOnError()
     } catch (e) {
@@ -223,7 +228,7 @@ export async function POST(req: NextRequest) {
     try {
       const sent = await routePayment(supabaseAdmin, {
         ...request,
-        mercury_recipient_id: profile.mercury_recipient_id,
+        mercury_recipient_id: recipientId,
       })
       return NextResponse.json({ status: sent ? 'pending_approval' : 'needs_manual' })
     } catch (e) {
