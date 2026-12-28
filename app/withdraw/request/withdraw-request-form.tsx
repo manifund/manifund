@@ -220,6 +220,8 @@ export function WithdrawRequestForm(props: {
             name="account"
             checked={!useDifferentAccount}
             onChange={() => setUseDifferentAccount(false)}
+            size={savedAccount ? 'large' : 'normal'}
+            badge={savedAccount ? 'Saved account' : undefined}
             label={savedAccount?.holderName ?? 'The bank account you used last time'}
             detail={
               savedAccount
@@ -231,6 +233,7 @@ export function WithdrawRequestForm(props: {
             name="account"
             checked={useDifferentAccount}
             onChange={() => setUseDifferentAccount(true)}
+            size={savedAccount ? 'small' : 'normal'}
             label="A different bank account"
             detail="You'll enter its details with Mercury, and we'll use it from then on."
           />
@@ -314,26 +317,55 @@ function RadioCard(props: {
   onChange: () => void
   label: string
   detail?: string | null
+  badge?: string
+  // Large for the option most people want, small for the one few do
+  size?: 'small' | 'normal' | 'large'
 }) {
-  const { name, checked, onChange, label, detail } = props
+  const { name, checked, onChange, label, detail, badge, size = 'normal' } = props
   return (
     <label
       className={clsx(
-        'flex cursor-pointer items-start gap-3 rounded-md border p-3',
-        checked ? 'border-orange-500 bg-orange-50' : 'border-gray-300 hover:bg-gray-50'
+        'flex cursor-pointer items-start gap-3 rounded-md border',
+        size === 'large' ? 'p-4' : size === 'small' ? 'px-4 py-2' : 'p-3',
+        checked
+          ? 'border-orange-500 bg-orange-50'
+          : size === 'small'
+            ? 'border-transparent hover:bg-gray-100'
+            : 'border-gray-300 hover:bg-gray-50',
+        checked && size === 'large' && 'ring-1 ring-orange-500'
       )}
     >
       <input
         type="radio"
         name={name}
-        className="mt-1 text-orange-600"
+        className={clsx('text-orange-600', size === 'large' ? 'mt-1.5' : 'mt-1')}
         checked={checked}
         onChange={onChange}
       />
       <Col className="min-w-0">
-        <span className="break-words text-sm font-medium text-gray-900">{label}</span>
-        {detail && <span className="text-xs text-gray-500">{detail}</span>}
+        <span
+          className={clsx(
+            'break-words',
+            size === 'large'
+              ? 'text-lg font-semibold text-gray-900'
+              : size === 'small' && !checked
+                ? 'text-sm text-gray-600'
+                : 'text-sm font-medium text-gray-900'
+          )}
+        >
+          {label}
+        </span>
+        {detail && (
+          <span className={clsx('text-gray-500', size === 'large' ? 'text-sm' : 'text-xs')}>
+            {detail}
+          </span>
+        )}
       </Col>
+      {badge && (
+        <span className="ml-auto shrink-0 rounded-full bg-orange-100 px-2 text-xs font-semibold leading-5 text-orange-700">
+          {badge}
+        </span>
+      )}
     </label>
   )
 }
