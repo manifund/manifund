@@ -1,5 +1,4 @@
 'use client'
-import type { JSONContent } from '@tiptap/core'
 import Link from 'next/link'
 import { type Comment } from '@/db/comment'
 import { categoryText } from '@/utils/moderation-labels'
@@ -32,15 +31,4 @@ export function HeldNotice(props: { comment: Comment; isAuthor: boolean; onRevea
       )}
     </div>
   )
-}
-
-// The same document with every link mark dropped, so its links read as plain text.
-export function withoutLinks(content: JSONContent | null | unknown): JSONContent | null {
-  if (!content || typeof content !== 'object') return null
-  const strip = (node: JSONContent): JSONContent => ({
-    ...node,
-    marks: node.marks?.filter((m) => m.type !== 'link'),
-    content: node.content?.map(strip),
-  })
-  return strip(content as JSONContent)
 }
