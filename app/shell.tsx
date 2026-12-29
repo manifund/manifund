@@ -6,7 +6,7 @@ import { ReactNode, useEffect } from 'react'
 
 // Routes that render as a standalone page: no sidebar, no bottom nav, white
 // background, their own small header. Everything else keeps the app shell.
-const STANDALONE_PREFIXES = ['/donor-survey']
+const STANDALONE_PREFIXES = ['/donor-survey', '/admin']
 
 export function useStandalone() {
   const pathname = usePathname() ?? ''

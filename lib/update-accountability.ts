@@ -198,19 +198,23 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
 const CHUNK = 50
 const PAGE = 1000
 
-// Every row of a query filtered on a long list of ids: runs it per chunk of ids, paging each.
+// Every row of a query filtered on a long list of ids: runs it per chunk of ids, side by side,
+// paging each.
 async function selectAllIn<T>(
   ids: string[],
   query: (chunk: string[], from: number, to: number) => PromiseLike<{ data: T[] | null }>
 ): Promise<T[]> {
-  const out: T[] = []
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const chunk = ids.slice(i, i + CHUNK)
-    for (let from = 0; ; from += PAGE) {
-      const { data } = await query(chunk, from, from + PAGE - 1)
-      out.push(...(data ?? []))
-      if (!data || data.length < PAGE) break
-    }
-  }
-  return out
+  const chunks: string[][] = []
+  for (let i = 0; i < ids.length; i += CHUNK) chunks.push(ids.slice(i, i + CHUNK))
+  const rows = await Promise.all(
+    chunks.map(async (chunk) => {
+      const out: T[] = []
+      for (let from = 0; ; from += PAGE) {
+        const { data } = await query(chunk, from, from + PAGE - 1)
+        out.push(...(data ?? []))
+        if (!data || data.length < PAGE) return out
+      }
+    })
+  )
+  return rows.flat()
 }

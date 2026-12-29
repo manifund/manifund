@@ -1,12 +1,14 @@
 'use client'
+import { useState } from 'react'
 import { AmountInput } from '@/components/input'
 import { formatLargeNumber, roundLargeNumber } from '@/utils/formatting'
-import { useState } from 'react'
 
 export function RoundBidAmounts() {
   const [amount, setAmount] = useState<number>()
   return (
-    <div>
+    <section>
+      <h2 className="text-base font-semibold text-gray-900">Round bid amounts</h2>
+      <p className="mb-3 mt-1 text-sm text-gray-500">How the site shortens and rounds a number.</p>
       <AmountInput
         id="amount"
         name="amount"
@@ -14,8 +16,12 @@ export function RoundBidAmounts() {
         onChangeAmount={setAmount}
         allowFloat={false}
       />
-      <p>Format Large Number says: {formatLargeNumber(amount ?? 0)}</p>
-      <p>Round Large Number says: {roundLargeNumber(amount ?? 0)}</p>
-    </div>
+      <dl className="mt-3 grid w-fit grid-cols-[auto_auto] gap-x-6 gap-y-1 text-sm">
+        <dt className="text-gray-500">Formatted</dt>
+        <dd className="tabular-nums text-gray-900">{formatLargeNumber(amount ?? 0)}</dd>
+        <dt className="text-gray-500">Rounded</dt>
+        <dd className="tabular-nums text-gray-900">{roundLargeNumber(amount ?? 0)}</dd>
+      </dl>
+    </section>
   )
 }

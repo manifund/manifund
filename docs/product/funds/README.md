@@ -164,7 +164,8 @@ claim by self-attested roles. It ran first in 2024 as the "EA Community Choice" 
   error); an edit by the author checks it again. The allowance records the comment, its project or org, and the
   Pangram score. Code: `lib/community-choice-review.ts`, called from `lib/comments`.
 - **F41** `/admin/community-choice` lists every allowance in the fund, newest first: the person, reason, amount, the
-  roles claimed or a link to the review, when it was created and when revoked; and totals: claimed against the cap,
+  roles claimed or a link to the review, when it was created and when revoked, 100 to a page, with a search by
+  person; and totals: claimed against the cap,
   revoked, and what participants have given and offered as the fund.
 - **F42** A site admin can revoke an allowance there, or undo that (`/api/fund-allowances/<id>`). A revoked allowance
   stops counting toward the person's remaining allowance and the cap; money already given stays given. Undoing is

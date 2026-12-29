@@ -28,7 +28,7 @@ export function RecomputeKarmaButton() {
         router.refresh()
       }}
     >
-      Recompute now
+      {isSubmitting ? 'Recomputing…' : 'Recompute now'}
     </Button>
   )
 }

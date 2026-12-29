@@ -24,13 +24,23 @@ describe('M4 M5 /admin/users: one row per account', () => {
   const html = renderToStaticMarkup(
     <UserTable
       users={[
-        { id: ANN, email: 'ann@example.test', username: 'ann', accredited: true, balance: 10.126 },
+        {
+          id: ANN,
+          email: 'ann@example.test',
+          username: 'ann',
+          fullName: 'Ann',
+          accredited: true,
+          balance: 10.126,
+          lifetimeDeposits: 0,
+        },
         {
           id: NONAME,
           email: 'noname@example.test',
           username: null,
+          fullName: null,
           accredited: false,
           balance: -3,
+          lifetimeDeposits: 0,
         },
       ]}
     />
@@ -40,16 +50,15 @@ describe('M4 M5 /admin/users: one row per account', () => {
     expect(html).toContain('href="/ann"')
     expect(html).toContain('noname@example.test')
     expect(html).toContain('—') // no username
-    expect(html).toContain('✅')
-    expect(html).toContain('❌')
+    expect(html.match(/is an accredited investor/g)).toHaveLength(2)
+    expect(html.match(/checked=""/g)).toHaveLength(1)
     expect(html).toContain(`filter=id%3Aeq%3A${ANN}`)
-    expect(html).toContain('placeholder="Search email or username"')
   })
-  test('the balance, to at most two decimals, with the pay box and the receipt option', () => {
-    expect(html).toContain('>10.13<')
-    expect(html).toContain('>-3<')
-    expect(html).toContain('Receipt')
-    expect(html.match(/>Add</g)).toHaveLength(2)
+  test('the balance, to at most two decimals, with the pay box (its button and receipt option appear with an amount)', () => {
+    expect(html).toContain('>$10.13<')
+    expect(html).toContain('>-$3<')
+    expect(html.match(/Amount to deposit to/g)).toHaveLength(2)
+    expect(html).not.toContain('Email a receipt')
   })
 })
 
@@ -59,8 +68,10 @@ describe('M9 /admin/projects: one row per project, "Restore" only on projects th
     slug: `slug-${stage.replace(' ', '-')}`,
     title: `Project ${stage}`,
     username: 'ann',
+    creatorName: 'Ann',
     minFunding: 1500,
     stage,
+    createdAt: '2026-01-02T00:00:00Z',
   })
   const html = renderToStaticMarkup(
     <ProjectTable
@@ -71,9 +82,8 @@ describe('M9 /admin/projects: one row per project, "Restore" only on projects th
     expect(html).toContain('href="/projects/slug-active"')
     expect(html).toContain('Project active')
     expect(html).toContain('href="/ann"')
-    expect(html).toContain('>1500<')
+    expect(html).toContain('>$1,500<')
     expect(html).toContain('filter=id%3Aeq%3Ap2')
-    expect(html).toContain('placeholder="Search title or creator"')
   })
   test('one Restore button, on the "not funded" project', () => {
     expect(html.match(/<button[^>]*>Restore<\/button>/g)).toHaveLength(1)
