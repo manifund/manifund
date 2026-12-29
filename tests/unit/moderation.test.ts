@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { checkLinks, extractLinks, suspiciousLink } from '@/app/utils/link-check'
-import { withoutLinks } from '@/components/comments/held-notice'
+import { withoutLinks } from '@/utils/without-links'
 import { isStale } from '@/lib/account-hold-status'
 import { doc, docWithLink } from '../helpers/content'
 
