@@ -99,10 +99,18 @@ export function getAmountRaised(project: Project, bids?: Bid[], txns?: Txn[]) {
               bid.status === 'pending'
           )
           .reduce((acc, bid) => acc + bid.amount, 0)
-      : txns
-          ?.filter((txn) => countsAsRaised(txn, project))
-          .reduce((acc, txn) => acc + txn.amount, 0)) ?? 0
+      : sumRaised(txns ?? [], project)) ?? 0
   )
+}
+
+type RaisedTxn = Pick<Txn, 'token' | 'to_id' | 'from_id' | 'type' | 'amount'>
+
+// The money actually paid to a project through Manifund (P37). Unlike getAmountRaised, a 'dummy' project
+// (funded elsewhere) counts only what went through Manifund, usually nothing.
+export function sumRaised(txns: RaisedTxn[], project: Pick<Project, 'creator'>) {
+  return txns
+    .filter((txn) => countsAsRaised(txn, project))
+    .reduce((acc, txn) => acc + txn.amount, 0)
 }
 
 // A USD payment counts toward what a project raised (P37) when it went to the project's owner, or when it's a

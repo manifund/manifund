@@ -16,6 +16,7 @@ import {
 import { monthlyReminderEmail, reminderEmail } from '@/lib/update-reminder-email'
 import { getUpdateAudience } from '@/lib/update-audience'
 import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
+import { sumRaised } from '@/utils/math'
 
 export const maxDuration = 300
 
@@ -23,7 +24,7 @@ export const maxDuration = 300
 // date, a week later and two weeks later, each once (P25, P26). Projects on the 3-month agreement
 // also get one optional reminder a month in between, creator only (P34). If someone else signed the grant
 // agreement, they get the same email (P29). After the last one, required updates show up for the
-// admins at /admin/overdue-updates (P27).
+// admins at /admin/overdue-updates (P27). Projects that raised nothing are skipped.
 //
 // ?dryRun=1 lists what a run would send, without sending or logging anything (and works outside
 // production); ?now=YYYY-MM-DD simulates another day in a dry run. Same cron secret as a real run.
@@ -40,10 +41,11 @@ async function handler(req: NextRequest) {
   const { data: projects } = await supabase
     .from('projects')
     .select(
-      'id, creator, title, type, slug, created_at, update_interval_months, updates_optional, report_overdue_at, comments(created_at, special_type), grant_agreements(approved_at), profiles!projects_creator_fkey(username)'
+      'id, creator, title, type, slug, created_at, update_interval_months, updates_optional, report_overdue_at, comments(created_at, special_type), txns(token, to_id, from_id, type, amount), grant_agreements(approved_at), profiles!projects_creator_fkey(username)'
     )
     .eq('stage', 'active')
     .is('report_overdue_at', null)
+    .eq('txns.token', 'USD')
     .throwOnError()
 
   const simulated = dryRun && params.get('now') ? new Date(`${params.get('now')}T15:00:00Z`) : null
@@ -58,6 +60,8 @@ async function handler(req: NextRequest) {
   const due = (projects ?? []).flatMap((project): Entry[] => {
     // O22: an org's placeholder owes no updates; Manifund pays the org itself.
     if (project.profiles?.username === UNCLAIMED_USERNAME) return []
+    // Nothing raised through Manifund, nothing to report on (P26).
+    if (sumRaised(project.txns, project) <= 0) return []
     const updates = project.comments
       .filter((c) => c.special_type === 'progress update')
       .map((c) => c.created_at)

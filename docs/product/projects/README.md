@@ -133,12 +133,14 @@ paying out money. Schedule maths in `utils/update-schedule.ts`; the rest in `lib
   recorded approval. Final reports don't count: they close the project.
 - **P26** The creator is emailed on the due date, a week later and two weeks later, each once per deadline
   (`update_reminders`). Only active projects, and only deadlines from 1 December 2026: projects already overdue
-  before then get no automatic reminders.
+  before then get no automatic reminders. Projects that raised nothing through Manifund (P37) get no reminders,
+  monthly ones (P34) included.
 - **P27** After the third reminder, a project whose updates are required appears at `/admin/overdue-updates`;
   projects already overdue before 1 December 2026 appear there straight away. So do approved projects that were hidden
   without a final report (they still owe updates, but can't post until unhidden, so they can't be marked overdue). An admin emails the creator (and
   signatory) and records the follow-up; if they still don't post, the admin marks the report overdue. Nothing is
-  marked automatically. The page shows what the agreement says the recipient is, so admins can spot 501(c)(3)s
+  marked automatically. Projects that raised nothing through Manifund (P37) aren't listed, unless already marked:
+  there's no money to report on. The page shows what the agreement says the recipient is, so admins can spot 501(c)(3)s
   (P28).
 - **P28** Updates are optional for a 501(c)(3), or a project fiscally sponsored by one: an admin ticks this when
   approving the grant (pre-ticked when the agreement says `us_501c3`) or from the follow-up page

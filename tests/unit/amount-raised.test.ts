@@ -1,6 +1,6 @@
 // P37: what a project raised counts payments to its owner and donations that went to an earlier owner.
 import { describe, expect, test } from 'bun:test'
-import { countsAsRaised, getAmountRaised } from '@/utils/math'
+import { countsAsRaised, getAmountRaised, sumRaised } from '@/utils/math'
 
 const OWNER = 'owner'
 const project = { creator: OWNER, stage: 'active', type: 'grant' } as any
@@ -24,6 +24,12 @@ describe('P37 a project raised what was paid to its owner, past or present', () 
   })
   test("the owner's own payouts tagged with the project do not count", () => {
     expect(countsAsRaised(txn('someone', 51000, 'project donation', OWNER), project)).toBe(false)
+  })
+  test('P26 P27 a dummy project has raised only what went through Manifund', () => {
+    const dummy = { ...project, type: 'dummy', funding_goal: 65000 } as any
+    expect(getAmountRaised(dummy, [], [])).toBe(65000)
+    expect(sumRaised([], dummy)).toBe(0)
+    expect(sumRaised([txn('earlier-owner', 40, 'project donation')], dummy)).toBe(40)
   })
   test('only USD counts', () => {
     expect(countsAsRaised(txn(OWNER, 1e7, 'mint cert', 'x', 'cert-token'), project)).toBe(false)
