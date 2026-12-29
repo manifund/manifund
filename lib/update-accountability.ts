@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/db/supabase-admin'
 import { nextUpdateDue, needsAdminFollowUp } from '@/utils/update-schedule'
 import { UNCLAIMED_USERNAME } from '@/utils/org-pledge'
+import { sumRaised } from '@/utils/math'
 
 // Progress-update accountability (docs/product/projects/README.md, P24-P31): the admin
 // follow-up queue, the "report overdue" mark and what it blocks, and which updates an admin
@@ -82,7 +83,7 @@ export type OverdueProject = {
   creatorEmail: string | null
   // From the grant agreement: 'individual', or the organization's entity class (us_501c3...).
   recipientKind: string | null
-  // Money given to the project (USD donations to its creator), as on its funding card.
+  // Money paid to the project through Manifund (P37).
   amountRaised: number
   // Hidden from the public: its creator can't post on it until it's unhidden.
   hidden: boolean
@@ -91,15 +92,17 @@ export type OverdueProject = {
 // P27: the admins' follow-up queue. Active projects whose required update is two weeks past due
 // (after the last reminder), plus every project already marked overdue. Also funded projects
 // that were hidden without a final report: they still owe updates (hiding an approved project
-// was allowed until P7 changed in November 2026).
+// was allowed until P7 changed in November 2026). Projects that raised nothing through Manifund
+// have nothing to report on: they're only listed if already marked overdue.
 export async function listOverdueProjects(now = new Date()): Promise<OverdueProject[]> {
   const admin = createAdminClient()
   const { data: projects } = await admin
     .from('projects')
     .select(
-      'id, title, slug, stage, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), grant_agreements(approved_at, recipient_type, recipient_entity_class)'
+      'id, title, slug, stage, creator, created_at, update_interval_months, updates_optional, update_followup_at, report_overdue_at, profiles!projects_creator_fkey(id, username, full_name), comments(created_at, special_type), txns(token, to_id, from_id, type, amount), grant_agreements(approved_at, recipient_type, recipient_entity_class)'
     )
     .or('stage.eq.active,and(stage.eq.hidden,approved.eq.true)')
+    .eq('txns.token', 'USD')
     .throwOnError()
 
   const rows = (projects ?? []).flatMap((p) => {
@@ -120,17 +123,19 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
       approvedAt: agreement?.approved_at ?? null,
       createdAt: p.created_at,
     })
+    const amountRaised = sumRaised(p.txns, p)
     const listed =
-      !!p.report_overdue_at || needsAdminFollowUp({ due, now, updatesOptional: p.updates_optional })
+      !!p.report_overdue_at ||
+      (amountRaised > 0 && needsAdminFollowUp({ due, now, updatesOptional: p.updates_optional }))
     if (!listed || !p.profiles) return []
-    return [{ p, due, agreement }]
+    return [{ p, due, agreement, amountRaised }]
   })
   if (!rows.length) return []
 
   const ids = rows.map((r) => r.p.id)
   const creatorIds = [...new Set(rows.map((r) => r.p.profiles!.id))]
   // Hundreds of ids: chunked so the URL stays short, and paged past the 1,000-row cap.
-  const [reminders, signatories, users, txns] = await Promise.all([
+  const [reminders, signatories, users] = await Promise.all([
     selectAllIn(ids, (chunk, from, to) =>
       admin
         .from('update_reminders')
@@ -153,23 +158,13 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
     selectAllIn(creatorIds, (chunk, from, to) =>
       admin.from('users').select('id, email').in('id', chunk).range(from, to).throwOnError()
     ),
-    selectAllIn(ids, (chunk, from, to) =>
-      admin
-        .from('txns')
-        .select('id, project, to_id, amount')
-        .in('project', chunk)
-        .eq('token', 'USD')
-        .order('id')
-        .range(from, to)
-        .throwOnError()
-    ),
   ])
   const signatoryOf = new Map(signatories.map((s) => [s.project_id, s.signatory_email]))
   const emailOf = new Map(users.map((u) => [u.id, u.email]))
 
   return (
     rows
-      .map(({ p, due, agreement }) => ({
+      .map(({ p, due, agreement, amountRaised }) => ({
         id: p.id,
         title: p.title,
         slug: p.slug,
@@ -182,9 +177,7 @@ export async function listOverdueProjects(now = new Date()): Promise<OverdueProj
         signatoryEmail: signatoryOf.get(p.id) ?? null,
         creatorEmail: emailOf.get(p.profiles!.id) ?? null,
         hidden: p.stage === 'hidden',
-        amountRaised: txns
-          .filter((t) => t.project === p.id && t.to_id === p.profiles!.id)
-          .reduce((sum, t) => sum + t.amount, 0),
+        amountRaised,
         recipientKind:
           agreement?.recipient_type === 'organization'
             ? (agreement.recipient_entity_class ?? 'organization')
